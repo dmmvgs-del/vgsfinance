@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import Navbar from './Navbar';
 import PopularCategoriesSection from './PopularCategoriesSection';
 import LoanProducts from './LoanProducts';
-import QuickEnquirySection from './QuickEnquirySection';
 import Footer from './Footer';
 import logoImg from '../assets/Logo.jpeg';
 
@@ -82,13 +81,7 @@ export default function ServicesPage({
         searchFilter={searchFilterData}
       />
 
-      {/* 5. SECTION C: QUICK ENQUIRY ASSISTANCE DESK */}
-      <QuickEnquirySection
-        categories={categories}
-        onLeadSubmitted={onLeadSubmitted}
-      />
-
-      {/* 6. SERVICES PAGE PREMIUM MODULAR FOOTER */}
+      {/* 5. SERVICES PAGE PREMIUM MODULAR FOOTER */}
       <Footer onSwitchView={onSwitchToAdmin} />
     </div>
   );

@@ -304,7 +304,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#quick-enquiry" className="hover:text-white transition-colors flex items-center justify-between group">
+                <a href="#contact-enquiry" className="hover:text-white transition-colors flex items-center justify-between group">
                   <span className="flex items-center gap-2">
                     <Clock className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#6EA928] transition-colors" />
                     <span>Instant Lead Registration</span>

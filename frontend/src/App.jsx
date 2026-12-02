@@ -8,7 +8,6 @@ import DocumentsInfo from './components/DocumentsInfo';
 import CustomerContactWorkflow from './components/CustomerContactWorkflow';
 import PartnersSection from './components/PartnersSection';
 import TestimonialsSection from './components/TestimonialsSection';
-import QuickEnquirySection from './components/QuickEnquirySection';
 import ContactEnquiryForm from './components/ContactEnquiryForm';
 import AboutCompany from './components/AboutCompany';
 import Footer from './components/Footer';
@@ -309,7 +308,7 @@ function App() {
             productName: data?.product?.name || (detailedProduct || defaultMedicalLoanProduct).name
           });
           handleSwitchView('website');
-          setTimeout(() => scrollToSection('quick-enquiry'), 100);
+          setTimeout(() => scrollToSection('contact-enquiry'), 100);
         }}
       />
     );
@@ -381,14 +380,7 @@ function App() {
           testimonials={landingData.testimonials || []}
         />
 
-        {/* 8. Quick Enquiry Section */}
-        <QuickEnquirySection
-          prefillData={prefillData}
-          categories={landingData.categories || []}
-          onLeadSubmitted={fetchLandingData}
-        />
-
-        {/* 9. Contact Section & Detailed Application Desk */}
+        {/* 8. Contact Section & Detailed Application Desk */}
         <ContactEnquiryForm
           selectedProduct={selectedProduct}
           prefillData={prefillData}
