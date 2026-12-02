@@ -321,23 +321,6 @@ export default function FinancialCalculatorSuite({ onApplyWithCalculation, onApp
                     onChange={(e) => setLoanAmount(Number(e.target.value))}
                     className="w-full accent-blue-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
                   />
-                  {/* Quick Amount Chips (Single Line) */}
-                  <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1 sm:gap-1.5 pt-0.5 w-full">
-                    {[100000, 300000, 500000, 1000000, 2500000, 5000000, 10000000].map((amt) => (
-                      <button
-                        key={amt}
-                        type="button"
-                        onClick={() => setLoanAmount(amt)}
-                        className={`flex-1 min-w-[46px] sm:min-w-0 py-1 px-1 rounded-md text-[11px] font-semibold border transition-all cursor-pointer text-center whitespace-nowrap shrink-0 sm:shrink ${
-                          loanAmount === amt
-                            ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
-                            : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-                        }`}
-                      >
-                        ₹{amt >= 10000000 ? `${amt / 10000000}Cr` : amt >= 100000 ? `${amt / 100000}L` : `${amt / 1000}K`}
-                      </button>
-                    ))}
-                  </div>
                 </div>
 
                 {/* 2. Interest Rate */}
@@ -375,29 +358,6 @@ export default function FinancialCalculatorSuite({ onApplyWithCalculation, onApp
                     onChange={(e) => setInterestRate(Number(e.target.value))}
                     className="w-full accent-blue-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
                   />
-                  {/* Preset Rates (Single Line) */}
-                  <div className="flex flex-nowrap overflow-x-auto no-scrollbar gap-1 sm:gap-1.5 pt-0.5 w-full">
-                    {[
-                      { label: 'Home: 8.5%', rate: 8.5 },
-                      { label: 'Personal: 9%', rate: 9.0 },
-                      { label: 'Personal: 11.5%', rate: 11.5 },
-                      { label: 'Business: 14%', rate: 14.0 },
-                      { label: 'Car: 9%', rate: 9.0 }
-                    ].map((p, idx) => (
-                      <button
-                        key={`${p.rate}-${idx}`}
-                        type="button"
-                        onClick={() => setInterestRate(p.rate)}
-                        className={`flex-1 min-w-[70px] sm:min-w-0 py-1 px-1 rounded-md text-[11px] font-semibold border transition-all cursor-pointer text-center whitespace-nowrap shrink-0 sm:shrink ${
-                          interestRate === p.rate
-                            ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
-                            : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-                        }`}
-                      >
-                        {p.label}
-                      </button>
-                    ))}
-                  </div>
                 </div>
 
                 {/* 3. Tenure */}
