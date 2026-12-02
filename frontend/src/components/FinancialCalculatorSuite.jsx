@@ -1,8 +1,27 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export default function FinancialCalculatorSuite({ onApplyWithCalculation, onApplyWithEligibleAmount }) {
   // Active Tab: 'emi' | 'eligibility' | 'transfer'
   const [activeTab, setActiveTab] = useState('emi');
+  const [calcDropdownOpen, setCalcDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  const calculatorOptions = [
+    { id: 'emi', label: '1. EMI Calculator', icon: '🧮', desc: 'Monthly installment & interest' },
+    { id: 'eligibility', label: '2. Loan Eligibility', icon: '🛡️', desc: '50% FOIR borrowing capacity' },
+    { id: 'transfer', label: '3. Balance Transfer', icon: '🔄', desc: 'Compare & save on interest' }
+  ];
+  const currentOption = calculatorOptions.find((o) => o.id === activeTab) || calculatorOptions[0];
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setCalcDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Check URL hash on load
   useEffect(() => {
@@ -185,60 +204,75 @@ export default function FinancialCalculatorSuite({ onApplyWithCalculation, onApp
       {/* Compact Container (max-w-7xl to align with other section headings) */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
-        {/* Section Header */}
-        <div className="text-left space-y-1.5 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F5D4] border border-[#6EA928]/30 text-[#0A5C80] text-[11px] font-black tracking-wide uppercase">
-            <span>📊 Financial Calculation Suite</span>
+        {/* Section Header with Side Calculator Dropdown */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="text-left space-y-1.5 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F5D4] border border-[#6EA928]/30 text-[#0A5C80] text-[11px] font-black tracking-wide uppercase">
+              <span>📊 Financial Calculation Suite</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#041E2B] tracking-tight">
+              Interactive Financial & Loan Calculators
+            </h2>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Estimate monthly EMIs, maximum loan eligibility (50% FOIR), or balance transfer savings in one click.
+            </p>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#041E2B] tracking-tight">
-            Interactive Financial & Loan Calculators
-          </h2>
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Estimate monthly EMIs, maximum loan eligibility (50% FOIR), or balance transfer savings in one click.
-          </p>
-        </div>
 
-        {/* UNIFIED SWITCHER TABS (Compact, Centered & Sleek) */}
-        <div className="bg-white p-1 rounded-2xl border border-slate-200 shadow-xs max-w-2xl mx-auto w-full">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
+          {/* Calculator Switcher Dropdown (Side of Heading) */}
+          <div ref={dropdownRef} className="relative w-full sm:w-72 shrink-0">
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+              Select Calculator Tool
+            </label>
             <button
               type="button"
-              onClick={() => setActiveTab('emi')}
-              className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer text-center ${
-                activeTab === 'emi'
-                  ? 'bg-gradient-to-r from-[#0A5C80] to-[#0D749E] text-white shadow-xs'
-                  : 'bg-transparent text-slate-600 hover:text-[#0A5C80] hover:bg-slate-50'
-              }`}
+              onClick={() => setCalcDropdownOpen((prev) => !prev)}
+              aria-expanded={calcDropdownOpen}
+              className="w-full px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#0A5C80] to-[#0D749E] hover:from-[#094e6d] hover:to-[#0A5C80] text-white font-bold text-xs sm:text-sm flex items-center justify-between gap-2 shadow-md shadow-[#0A5C80]/20 transition-all cursor-pointer"
             >
-              <span className="text-base">🧮</span>
-              <span>1. EMI Calculator</span>
+              <span className="flex items-center gap-2 truncate">
+                <span className="text-base">{currentOption.icon}</span>
+                <span>{currentOption.label}</span>
+              </span>
+              <svg
+                className={`w-4 h-4 shrink-0 transition-transform duration-200 ${calcDropdownOpen ? 'rotate-180' : ''}`}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2.5}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('eligibility')}
-              className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer text-center ${
-                activeTab === 'eligibility'
-                  ? 'bg-gradient-to-r from-[#0A5C80] to-[#0D749E] text-white shadow-xs'
-                  : 'bg-transparent text-slate-600 hover:text-[#0A5C80] hover:bg-slate-50'
-              }`}
-            >
-              <span className="text-base">🛡️</span>
-              <span>2. Loan Eligibility</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('transfer')}
-              className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer text-center ${
-                activeTab === 'transfer'
-                  ? 'bg-gradient-to-r from-[#0A5C80] to-[#0D749E] text-white shadow-xs'
-                  : 'bg-transparent text-slate-600 hover:text-[#0A5C80] hover:bg-slate-50'
-              }`}
-            >
-              <span className="text-base">🔄</span>
-              <span>3. Balance Transfer</span>
-            </button>
+            {calcDropdownOpen && (
+              <div className="absolute right-0 top-full mt-2 w-full bg-white border border-slate-200 rounded-2xl p-1.5 shadow-2xl z-40 space-y-1">
+                {calculatorOptions.map((opt) => {
+                  const isActive = activeTab === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(opt.id);
+                        setCalcDropdownOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-2.5 rounded-xl transition-all flex items-center gap-2.5 cursor-pointer ${
+                        isActive
+                          ? 'bg-[#E8F5D4] text-[#041E2B] border border-[#6EA928]/40 font-extrabold'
+                          : 'text-slate-700 hover:bg-slate-50 hover:text-[#0A5C80] font-semibold'
+                      }`}
+                    >
+                      <span className="text-base shrink-0">{opt.icon}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs sm:text-sm leading-tight">{opt.label}</div>
+                        <div className="text-[10px] text-slate-500 font-normal truncate">{opt.desc}</div>
+                      </div>
+                      {isActive && <span className="text-xs text-[#6EA928] font-black">✓</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
 
