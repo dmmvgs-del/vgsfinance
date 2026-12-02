@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
-import LoanSearchSection from './components/LoanSearchSection';
 import LoanProcessSteps from './components/LoanProcessSteps';
 import WhyChooseUs from './components/WhyChooseUs';
 import FinancialCalculatorSuite from './components/FinancialCalculatorSuite';
@@ -348,14 +347,7 @@ function App() {
           }}
         />
 
-        {/* 2. Loan Search / Enquiry Section */}
-        <LoanSearchSection
-          categories={landingData.categories || []}
-          onSearchFilter={handleSearchFilter}
-          onQuickApply={handleQuickApply}
-        />
-
-        {/* 3. Fast Loan Disbursal 3-Step Process Flow (30 Mins - 6 Hours) */}
+        {/* 2. Fast Loan Disbursal 3-Step Process Flow (30 Mins - 6 Hours) */}
         <LoanProcessSteps
           onApplyClick={handleApplyClick}
         />
@@ -376,7 +368,7 @@ function App() {
 
         {/* 6. Customer Contact & Loan Lifecycle Tracker */}
         <CustomerContactWorkflow
-          onSelectProductClick={() => scrollToSection('loan-search')}
+          onSelectProductClick={() => scrollToSection('featured-products')}
         />
 
         {/* 6. Financial Partner Section */}
