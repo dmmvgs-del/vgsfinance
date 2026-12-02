@@ -111,17 +111,17 @@ export default function LoanProcessSteps({ onApplyClick }) {
               We make loans possible in just 3 simple steps to provide a fast, flexible and friendly customer experience
             </p>
           </div>
-          <div className="hidden sm:inline-flex items-center gap-2 text-xs font-semibold text-[#0A5C80] bg-[#E8F5D4]/40 px-3.5 py-2 rounded-xl border border-[#6EA928]/30 shrink-0 self-start md:self-end">
+          <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-semibold text-[#0A5C80] bg-[#E8F5D4]/40 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl border border-[#6EA928]/30 shrink-0 self-start md:self-end">
             <span className="w-2 h-2 rounded-full bg-[#6EA928] animate-pulse"></span>
             <span>100% Digital & Paperless Approval</span>
           </div>
         </div>
 
-        {/* Compact 3-Step V-Shape Process Container */}
+        {/* Compact 3-Step V-Shape Process Container (Same V-Shape on Mobile & Desktop) */}
         <div className="relative max-w-5xl mx-auto">
           
           {/* SVG Connecting V-Path (Soft Light Greenish Tone Matching Logo) */}
-          <div className="hidden md:block absolute inset-0 pointer-events-none -z-0">
+          <div className="block absolute inset-0 pointer-events-none -z-0">
             <svg 
               className="w-full h-full" 
               viewBox="0 0 800 240" 
@@ -148,21 +148,21 @@ export default function LoanProcessSteps({ onApplyClick }) {
             </svg>
           </div>
 
-          {/* Stepper Grid (Compact Size with Real 3D Extruded Tiles) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6 items-start relative z-10">
+          {/* Stepper Grid (3-Column V-Shape on both Mobile and Desktop) */}
+          <div className="grid grid-cols-3 gap-2 sm:gap-5 md:gap-6 items-start relative z-10">
             
             {/* Step 01 */}
             <div className="flex flex-col items-center text-center group">
-              <div className="relative mb-5 pt-3">
+              <div className="relative mb-3 sm:mb-5 pt-2 sm:pt-3">
                 {/* Slanted Bold 3D Number 01 in Teal Blue */}
-                <span className={`absolute -top-3 -left-5 sm:-top-4 sm:-left-6 text-3xl sm:text-4xl font-black italic ${steps[0].numberColor} tracking-tighter select-none ${steps[0].numberShadow} transition-transform duration-300 group-hover:-translate-y-1 z-20`}>
+                <span className={`absolute -top-2 -left-2 sm:-top-4 sm:-left-6 text-xl sm:text-3xl md:text-4xl font-black italic ${steps[0].numberColor} tracking-tighter select-none ${steps[0].numberShadow} transition-transform duration-300 group-hover:-translate-y-1 z-20`}>
                   01
                 </span>
                 
                 {/* 3D Isometric Diamond Tile in Logo Teal */}
                 <div 
                   onClick={onApplyClick}
-                  className={`w-24 h-24 sm:w-28 sm:h-28 rounded-2xl sm:rounded-3xl bg-white border-2 ${steps[0].borderColor} ${steps[0].shadow3D} ${steps[0].hoverShadow3D} flex items-center justify-center transition-all duration-300 cursor-pointer relative overflow-hidden group-hover:-translate-y-1.5`}
+                  className={`w-14 h-14 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-xl sm:rounded-3xl bg-white border-2 ${steps[0].borderColor} ${steps[0].shadow3D} ${steps[0].hoverShadow3D} flex items-center justify-center transition-all duration-300 cursor-pointer relative overflow-hidden group-hover:-translate-y-1.5`}
                   style={{
                     transform: 'scaleY(0.76) rotate(45deg)',
                     transformOrigin: 'center center'
@@ -173,7 +173,7 @@ export default function LoanProcessSteps({ onApplyClick }) {
                   
                   {/* Icon Wrapper: Counter-rotated & scaled to remain upright and crisp */}
                   <div 
-                    className="relative z-10 flex items-center justify-center filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.12)]"
+                    className="relative z-10 flex items-center justify-center filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.12)] scale-75 sm:scale-100"
                     style={{
                       transform: 'rotate(-45deg) scaleY(1.31)',
                       transformOrigin: 'center center'
@@ -185,23 +185,23 @@ export default function LoanProcessSteps({ onApplyClick }) {
               </div>
               
               {/* Step Title Label */}
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-tight tracking-tight mt-1">
+              <h3 className="text-[11px] sm:text-sm md:text-base font-bold text-slate-900 leading-tight tracking-tight mt-1">
                 {steps[0].line1}<br />{steps[0].line2}
               </h3>
             </div>
 
-            {/* Step 02 (Dipped Downwards for the "V" shape layout) */}
-            <div className="flex flex-col items-center text-center group md:translate-y-16">
-              <div className="relative mb-5 pt-3">
+            {/* Step 02 (Dipped Downwards for the "V" shape layout on all screens) */}
+            <div className="flex flex-col items-center text-center group translate-y-10 sm:translate-y-14 md:translate-y-16">
+              <div className="relative mb-3 sm:mb-5 pt-2 sm:pt-3">
                 {/* Slanted Bold 3D Number 02 in Logo Green */}
-                <span className={`absolute -top-3 -left-5 sm:-top-4 sm:-left-6 text-3xl sm:text-4xl font-black italic ${steps[1].numberColor} tracking-tighter select-none ${steps[1].numberShadow} transition-transform duration-300 group-hover:-translate-y-1 z-20`}>
+                <span className={`absolute -top-2 -left-2 sm:-top-4 sm:-left-6 text-xl sm:text-3xl md:text-4xl font-black italic ${steps[1].numberColor} tracking-tighter select-none ${steps[1].numberShadow} transition-transform duration-300 group-hover:-translate-y-1 z-20`}>
                   02
                 </span>
                 
                 {/* 3D Isometric Diamond Tile in Logo Green */}
                 <div 
                   onClick={onApplyClick}
-                  className={`w-24 h-24 sm:w-28 sm:h-28 rounded-2xl sm:rounded-3xl bg-white border-2 ${steps[1].borderColor} ${steps[1].shadow3D} ${steps[1].hoverShadow3D} flex items-center justify-center transition-all duration-300 cursor-pointer relative overflow-hidden group-hover:-translate-y-1.5`}
+                  className={`w-14 h-14 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-xl sm:rounded-3xl bg-white border-2 ${steps[1].borderColor} ${steps[1].shadow3D} ${steps[1].hoverShadow3D} flex items-center justify-center transition-all duration-300 cursor-pointer relative overflow-hidden group-hover:-translate-y-1.5`}
                   style={{
                     transform: 'scaleY(0.76) rotate(45deg)',
                     transformOrigin: 'center center'
@@ -212,7 +212,7 @@ export default function LoanProcessSteps({ onApplyClick }) {
                   
                   {/* Icon Wrapper */}
                   <div 
-                    className="relative z-10 flex items-center justify-center filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.12)]"
+                    className="relative z-10 flex items-center justify-center filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.12)] scale-75 sm:scale-100"
                     style={{
                       transform: 'rotate(-45deg) scaleY(1.31)',
                       transformOrigin: 'center center'
@@ -224,23 +224,23 @@ export default function LoanProcessSteps({ onApplyClick }) {
               </div>
               
               {/* Step Title Label */}
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-tight tracking-tight mt-1">
+              <h3 className="text-[11px] sm:text-sm md:text-base font-bold text-slate-900 leading-tight tracking-tight mt-1">
                 {steps[1].line1}
               </h3>
             </div>
 
             {/* Step 03 */}
             <div className="flex flex-col items-center text-center group">
-              <div className="relative mb-5 pt-3">
+              <div className="relative mb-3 sm:mb-5 pt-2 sm:pt-3">
                 {/* Slanted Bold 3D Number 03 in Teal Blue */}
-                <span className={`absolute -top-3 -left-5 sm:-top-4 sm:-left-6 text-3xl sm:text-4xl font-black italic ${steps[2].numberColor} tracking-tighter select-none ${steps[2].numberShadow} transition-transform duration-300 group-hover:-translate-y-1 z-20`}>
+                <span className={`absolute -top-2 -left-2 sm:-top-4 sm:-left-6 text-xl sm:text-3xl md:text-4xl font-black italic ${steps[2].numberColor} tracking-tighter select-none ${steps[2].numberShadow} transition-transform duration-300 group-hover:-translate-y-1 z-20`}>
                   03
                 </span>
                 
                 {/* 3D Isometric Diamond Tile in Logo Teal */}
                 <div 
                   onClick={onApplyClick}
-                  className={`w-24 h-24 sm:w-28 sm:h-28 rounded-2xl sm:rounded-3xl bg-white border-2 ${steps[2].borderColor} ${steps[2].shadow3D} ${steps[2].hoverShadow3D} flex items-center justify-center transition-all duration-300 cursor-pointer relative overflow-hidden group-hover:-translate-y-1.5`}
+                  className={`w-14 h-14 sm:w-24 sm:h-24 md:w-28 md:h-28 rounded-xl sm:rounded-3xl bg-white border-2 ${steps[2].borderColor} ${steps[2].shadow3D} ${steps[2].hoverShadow3D} flex items-center justify-center transition-all duration-300 cursor-pointer relative overflow-hidden group-hover:-translate-y-1.5`}
                   style={{
                     transform: 'scaleY(0.76) rotate(45deg)',
                     transformOrigin: 'center center'
@@ -251,7 +251,7 @@ export default function LoanProcessSteps({ onApplyClick }) {
                   
                   {/* Icon Wrapper */}
                   <div 
-                    className="relative z-10 flex items-center justify-center filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.12)]"
+                    className="relative z-10 flex items-center justify-center filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.12)] scale-75 sm:scale-100"
                     style={{
                       transform: 'rotate(-45deg) scaleY(1.31)',
                       transformOrigin: 'center center'
@@ -263,15 +263,15 @@ export default function LoanProcessSteps({ onApplyClick }) {
               </div>
               
               {/* Step Title Label */}
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-tight tracking-tight mt-1">
+              <h3 className="text-[11px] sm:text-sm md:text-base font-bold text-slate-900 leading-tight tracking-tight mt-1">
                 {steps[2].line1}<br />{steps[2].line2}
               </h3>
             </div>
 
           </div>
 
-          {/* Compact bottom spacing spacer for desktop translate-y */}
-          <div className="hidden md:block h-16"></div>
+          {/* Bottom spacing spacer for V-shape translate-y across all screens */}
+          <div className="block h-10 sm:h-14 md:h-16"></div>
 
         </div>
 
