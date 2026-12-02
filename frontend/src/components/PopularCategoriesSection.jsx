@@ -239,9 +239,6 @@ export default function PopularCategoriesSection({ categories, products = [], on
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#041E2B] tracking-tight">
             Explore All 16 Loan Categories
           </h2>
-          <p className="text-sm sm:text-base text-slate-600">
-            From retail and housing finance to medical, enterprise working capital, and heavy machinery — discover tailored loan solutions across India.
-          </p>
         </div>
 
         {/* Category Family Filter Pills */}
