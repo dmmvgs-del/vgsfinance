@@ -233,12 +233,6 @@ export default function PartnersSection({ partners }) {
           ))}
         </div>
 
-        {/* Co-lending disclaimer */}
-        <div className="p-3.5 rounded-xl bg-white border border-slate-200 text-center text-xs text-slate-600 max-w-2xl mx-auto shadow-2xs flex items-center justify-center gap-2">
-          <span className="text-sm">🤝</span>
-          <span>VGS Finance operates in co-lending alignment with RBI guidelines and premier partner banks and NBFCs.</span>
-        </div>
-
       </div>
     </section>
   );
