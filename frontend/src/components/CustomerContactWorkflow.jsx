@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import workflowComicImg from '../assets/workflow-comic-journey.jpg';
+
 const workflowSteps = [
   {
     step: 1,
@@ -50,60 +53,129 @@ const workflowSteps = [
 ];
 
 export default function CustomerContactWorkflow({ onSelectProductClick }) {
+  const [activeStep, setActiveStep] = useState(1);
+  const currentStepObj = workflowSteps.find((s) => s.step === activeStep) || workflowSteps[0];
+
   return (
-    <section id="workflow" className="py-16 sm:py-20 bg-white border-t border-b border-slate-200/80 relative">
-      <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16 space-y-10 sm:space-y-12">
+    <section id="workflow" className="py-14 sm:py-18 bg-white border-t border-b border-slate-200/80 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
         
-        {/* Header */}
-        <div className="text-left max-w-4xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8F5D4] border border-[#6EA928]/30 text-[#0A5C80] text-xs font-black tracking-wide uppercase">
-            <span>Workflow</span>
-            <span>•</span>
-            <span>End-to-End Customer Contact Journey</span>
+        {/* Header (Left-Aligned) */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 text-left">
+          <div className="max-w-3xl space-y-2.5">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8F5D4] border border-[#6EA928]/30 text-[#0A5C80] text-xs font-black tracking-wide uppercase">
+              <span>Workflow</span>
+              <span>•</span>
+              <span>End-to-End Customer Contact Journey</span>
+            </div>
+            
+            <h2 className="text-3xl sm:text-4xl font-black text-[#041E2B] tracking-tight">
+              How Your Loan Journey Moves from <span className="text-[#6EA928]">Enquiry to Bank Disbursement</span>
+            </h2>
           </div>
-          
-          <h2 className="text-3xl sm:text-4xl font-black text-[#041E2B] tracking-tight">
-            How Your Loan Journey Moves from <span className="text-[#6EA928]">Enquiry to Bank Disbursement</span>
-          </h2>
+
+          <div className="inline-flex items-center gap-2 text-xs font-bold text-[#0A5C80] bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200 shrink-0 self-start md:self-end">
+            <span>↕️ Scroll Steps (01 – 06)</span>
+          </div>
         </div>
 
-        {/* 6-Step Workflow Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {workflowSteps.map((ws) => (
-            <div
-              key={ws.step}
-              className="relative bg-slate-50 border border-slate-200/90 hover:border-[#6EA928] rounded-3xl p-6 transition-all duration-300 shadow-sm hover:shadow-xl group hover:-translate-y-1"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <div className={`w-12 h-12 rounded-2xl bg-gradient-to-tr ${ws.accent} flex items-center justify-center text-2xl shadow-md text-white`}>
-                  {ws.icon}
-                </div>
-                <span className="text-xs font-black px-3 py-1 rounded-full bg-white text-slate-600 border border-slate-200 group-hover:text-[#6EA928] group-hover:border-[#6EA928]/40 transition-colors shadow-sm">
-                  Step 0{ws.step}
+        {/* 2-Column Layout: Left Vertically Scrolling Cards + Right Related Comic Storyboard */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+          
+          {/* Left Side: Vertically Scrolling Workflow Cards */}
+          <div className="lg:col-span-6 relative">
+            <div className="max-h-[460px] sm:max-h-[500px] overflow-y-auto pr-2 space-y-3.5">
+              {workflowSteps.map((ws) => {
+                const isActive = activeStep === ws.step;
+                return (
+                  <div
+                    key={ws.step}
+                    onMouseEnter={() => setActiveStep(ws.step)}
+                    onClick={() => setActiveStep(ws.step)}
+                    className={`relative rounded-2xl p-4 sm:p-5 transition-all duration-200 cursor-pointer border ${
+                      isActive
+                        ? 'bg-[#E8F5D4]/35 border-[#6EA928] shadow-md shadow-[#6EA928]/10'
+                        : 'bg-slate-50 border-slate-200/90 hover:border-[#6EA928]/60 hover:bg-white shadow-xs'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <div className={`w-11 h-11 rounded-xl bg-gradient-to-tr ${ws.accent} flex items-center justify-center text-xl shadow-sm text-white shrink-0`}>
+                        {ws.icon}
+                      </div>
+
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <h3 className="text-base font-bold text-slate-900 leading-tight">
+                              {ws.title}
+                            </h3>
+                            <div className="text-[11px] font-bold text-[#6EA928] uppercase tracking-wide">
+                              {ws.subtitle}
+                            </div>
+                          </div>
+                          <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full border shrink-0 ${
+                            isActive
+                              ? 'bg-[#6EA928] text-white border-[#6EA928]'
+                              : 'bg-white text-slate-600 border-slate-200'
+                          }`}>
+                            Step 0{ws.step}
+                          </span>
+                        </div>
+
+                        <p className="text-slate-600 text-xs sm:text-[13px] leading-relaxed pt-1">
+                          {ws.description}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right Side: Related Comic Illustration Panel */}
+          <div className="lg:col-span-6 flex flex-col">
+            <div className="bg-slate-50 border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-md flex-1 flex flex-col justify-between space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-[#0A5C80] text-[11px] font-black uppercase tracking-wider shadow-2xs">
+                  <span>🎨</span>
+                  <span>Visual Comic Journey</span>
+                </span>
+                <span className="text-[11px] font-bold text-[#466E18] bg-[#E8F5D4] px-2.5 py-1 rounded-full border border-[#6EA928]/30">
+                  Step 0{currentStepObj.step}: {currentStepObj.title}
                 </span>
               </div>
 
-              <div className="space-y-1.5 mb-3">
-                <h3 className="text-lg font-bold text-slate-900 group-hover:text-[#0A5C80] transition-colors">
-                  {ws.title}
-                </h3>
-                <div className="text-xs font-semibold text-[#6EA928] uppercase tracking-wide">
-                  {ws.subtitle}
-                </div>
+              <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-inner flex-1 flex items-center justify-center">
+                <img
+                  src={workflowComicImg}
+                  alt="End-to-End Customer Loan Journey Comic Illustration"
+                  className="w-full h-full max-h-[370px] object-cover"
+                />
               </div>
 
-              <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                {ws.description}
-              </p>
-
-              {/* Connecting arrow visual */}
-              {ws.step < 6 && (
-                <div className="hidden lg:block absolute -right-3 top-1/2 -translate-y-1/2 text-slate-300 font-black text-lg z-10">
-                  ➔
+              <div className="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-xs font-extrabold text-[#041E2B]">
+                    {currentStepObj.icon} Step 0{currentStepObj.step} — {currentStepObj.subtitle}
+                  </div>
+                  <div className="text-[11px] text-slate-500 line-clamp-1">
+                    {currentStepObj.description}
+                  </div>
                 </div>
-              )}
+                {onSelectProductClick && (
+                  <button
+                    type="button"
+                    onClick={onSelectProductClick}
+                    className="px-4 py-2 rounded-xl bg-[#6EA928] hover:bg-[#5A8B1F] text-white text-xs font-bold shadow-sm transition-all cursor-pointer shrink-0 whitespace-nowrap"
+                  >
+                    Explore Loans ➔
+                  </button>
+                )}
+              </div>
             </div>
-          ))}
+          </div>
+
         </div>
 
       </div>
