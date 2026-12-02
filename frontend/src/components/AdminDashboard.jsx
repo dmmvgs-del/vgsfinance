@@ -541,12 +541,12 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
   ];
 
   const getStageBadgeStyle = (status) => {
-    if (['NEW_ENQUIRY', 'NEW'].includes(status)) return 'bg-sky-500/10 text-sky-400 border-sky-500/30';
-    if (status === 'CONTACTED') return 'bg-amber-500/10 text-amber-400 border-amber-500/30';
-    if (status === 'FOLLOW_UP') return 'bg-purple-500/10 text-purple-400 border-purple-500/30';
-    if (['PROCESSING', 'DOCUMENT_COLLECTION'].includes(status)) return 'bg-blue-500/10 text-blue-400 border-blue-500/30';
-    if (['COMPLETED_CLOSED', 'CONVERTED_DISBURSED'].includes(status)) return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
-    return 'bg-rose-500/10 text-rose-400 border-rose-500/30';
+    if (['NEW_ENQUIRY', 'NEW'].includes(status)) return 'bg-sky-50 text-sky-700 border-sky-200';
+    if (status === 'CONTACTED') return 'bg-amber-50 text-amber-700 border-amber-200';
+    if (status === 'FOLLOW_UP') return 'bg-purple-50 text-purple-700 border-purple-200';
+    if (['PROCESSING', 'DOCUMENT_COLLECTION'].includes(status)) return 'bg-blue-50 text-blue-700 border-blue-200';
+    if (['COMPLETED_CLOSED', 'CONVERTED_DISBURSED'].includes(status)) return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    return 'bg-rose-50 text-rose-700 border-rose-200';
   };
 
   const formatStageLabel = (status) => {
@@ -562,29 +562,29 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
   // If unauthenticated, render the Executive Admin Login screen
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 max-w-md w-full space-y-6 shadow-2xl">
+      <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-4">
+        <div className="bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full space-y-6 shadow-2xl">
           <div className="text-center space-y-2">
             <img
               src={logoImg}
               alt="VGS Finance Logo"
-              className="w-16 h-16 object-contain rounded-2xl bg-white p-1.5 mx-auto shadow-xl border border-slate-700"
+              className="w-16 h-16 object-contain rounded-2xl bg-white p-1.5 mx-auto shadow-xl border border-slate-300"
             />
-            <h2 className="text-2xl font-black text-white tracking-tight">Admin Portal Login</h2>
-            <p className="text-xs text-slate-400">
+            <h2 className="text-2xl font-black text-slate-900 tracking-tight">Admin Portal Login</h2>
+            <p className="text-xs text-slate-500">
               VGS Finance & Loans Management System • Restricted Access
             </p>
           </div>
 
           {authError && (
-            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs text-center font-semibold">
+            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 text-xs text-center font-semibold">
               ⚠️ {authError}
             </div>
           )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase text-slate-400 mb-1">
+              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
                 Admin Username / Email
               </label>
               <input
@@ -592,12 +592,12 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 required
                 value={authForm.username}
                 onChange={(e) => setAuthForm({ ...authForm, username: e.target.value })}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-slate-400 mb-1">
+              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
                 Password
               </label>
               <input
@@ -605,7 +605,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 required
                 value={authForm.password}
                 onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500"
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
               />
             </div>
 
@@ -618,12 +618,12 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
             </button>
           </form>
 
-          <div className="pt-2 border-t border-slate-800 flex justify-between items-center text-xs">
+          <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
             <span className="text-slate-500 text-[11px]">Demo: admin / admin123</span>
             <button
               type="button"
               onClick={onSwitchToWebsite}
-              className="text-emerald-400 hover:underline font-bold cursor-pointer"
+              className="text-emerald-700 hover:underline font-bold cursor-pointer"
             >
               Return to Website ➔
             </button>
@@ -634,24 +634,24 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#061D28] text-slate-100 flex flex-col font-sans">
+    <div className="min-h-screen bg-[#061D28] text-slate-900 flex flex-col font-sans">
 
       {/* Admin Top Bar */}
-      <div className="bg-[#041E2B] border-b border-[#0A5C80]/30 px-6 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="bg-[#041E2B] border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="flex items-center gap-3">
           <img
             src={logoImg}
             alt="VGS Finance Logo"
-            className="w-10 h-10 object-contain rounded-xl bg-white p-1 border border-[#0A5C80]/40 shadow-md shrink-0"
+            className="w-10 h-10 object-contain rounded-xl bg-white p-1 border border-slate-200 shadow-md shrink-0"
           />
           <div>
-            <h1 className="text-lg font-black text-white tracking-tight flex items-center gap-2">
+            <h1 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
               VGS Finance Admin Portal
               <span className="text-[10px] bg-[#6EA928]/20 text-[#94CF45] border border-[#6EA928]/40 px-2.5 py-0.5 rounded-full font-bold">
                 Phase 6: Customer Contact & Institution Routing
               </span>
             </h1>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Customer ➔ Loan Product ➔ Enquiry ➔ Admin ➔ Follow-up ➔ Financial Institution / Bank Process
             </p>
           </div>
@@ -669,7 +669,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           </button>
           <button
             onClick={fetchAdminData}
-            className="px-3 py-2 rounded-xl text-xs font-semibold bg-[#062433] hover:bg-[#0A5C80]/30 text-slate-300 border border-[#0A5C80]/40 cursor-pointer transition-colors"
+            className="px-3 py-2 rounded-xl text-xs font-semibold bg-[#062433] hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer transition-colors"
           >
             🔄 Refresh Pipeline
           </button>
@@ -681,7 +681,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           </button>
           <button
             onClick={handleLogout}
-            className="px-3 py-2 rounded-xl text-xs font-bold bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/60 cursor-pointer flex items-center gap-1"
+            className="px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer flex items-center gap-1"
           >
             🔒 Sign Out
           </button>
@@ -689,12 +689,12 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
       </div>
 
       {/* Admin Tabs */}
-      <div className="bg-[#03141D] border-b border-[#0A5C80]/30 px-6 flex flex-wrap gap-4 sm:gap-6">
+      <div className="bg-[#03141D] border-b border-slate-200 px-6 flex flex-wrap gap-4 sm:gap-6">
         <button
           onClick={() => setActiveAdminTab('leads')}
           className={`py-3.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeAdminTab === 'leads'
             ? 'border-[#6EA928] text-[#94CF45]'
-            : 'border-transparent text-slate-400 hover:text-white'
+            : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
         >
           <span>📋 Lead Pipeline & Workflow</span>
@@ -707,7 +707,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           onClick={() => setActiveAdminTab('overview')}
           className={`py-3.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeAdminTab === 'overview'
             ? 'border-[#6EA928] text-[#94CF45]'
-            : 'border-transparent text-slate-400 hover:text-white'
+            : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
         >
           <span>📊 Stage Reports & Conversion</span>
@@ -717,7 +717,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           onClick={() => setActiveAdminTab('products')}
           className={`py-3.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeAdminTab === 'products'
             ? 'border-[#6EA928] text-[#94CF45]'
-            : 'border-transparent text-slate-400 hover:text-white'
+            : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
         >
           <span>⚙️ Products & Categories</span>
@@ -727,7 +727,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           onClick={() => setActiveAdminTab('partners')}
           className={`py-3.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeAdminTab === 'partners'
             ? 'border-[#6EA928] text-[#94CF45]'
-            : 'border-transparent text-slate-400 hover:text-white'
+            : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
         >
           <span>🏦 Partner Institutions</span>
@@ -737,11 +737,11 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           onClick={() => setActiveAdminTab('customers')}
           className={`py-3.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeAdminTab === 'customers'
             ? 'border-[#6EA928] text-[#94CF45]'
-            : 'border-transparent text-slate-400 hover:text-white'
+            : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
         >
           <span>👤 Customers & KYC</span>
-          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px]">
+          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 text-[10px]">
             {customers.length}
           </span>
         </button>
@@ -749,12 +749,12 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         <button
           onClick={() => setActiveAdminTab('admins')}
           className={`py-3.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeAdminTab === 'admins'
-            ? 'border-emerald-500 text-emerald-400'
-            : 'border-transparent text-slate-400 hover:text-white'
+            ? 'border-emerald-500 text-emerald-700'
+            : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
         >
           <span>🛡️ Staff & Roles</span>
-          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px]">
+          <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 text-[10px]">
             {adminUsers.length}
           </span>
         </button>
@@ -762,8 +762,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         <button
           onClick={() => setActiveAdminTab('cms')}
           className={`py-3.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeAdminTab === 'cms'
-            ? 'border-emerald-500 text-emerald-400'
-            : 'border-transparent text-slate-400 hover:text-white'
+            ? 'border-emerald-500 text-emerald-700'
+            : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
         >
           <span>📝 Website Content</span>
@@ -772,8 +772,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         <button
           onClick={() => setActiveAdminTab('cloud')}
           className={`py-3.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeAdminTab === 'cloud'
-            ? 'border-emerald-500 text-emerald-400'
-            : 'border-transparent text-slate-400 hover:text-white'
+            ? 'border-emerald-500 text-emerald-700'
+            : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
         >
           <span>☁️ Cloud & Integrations</span>
@@ -788,10 +788,10 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           <div className="space-y-6">
 
             {/* Visual 5-Stage Pipeline Stepper */}
-            <div className="bg-slate-900 border border-slate-800 p-5 rounded-3xl space-y-3 shadow-xl">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
                 <span>Phase 4 Lead Stage Lifecycle Pipeline</span>
-                <span className="text-emerald-400">Click any stage to filter</span>
+                <span className="text-emerald-700">Click any stage to filter</span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -812,18 +812,18 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                       key={st.key}
                       onClick={() => setStatusFilter(isSelected ? 'ALL' : st.key)}
                       className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden ${isSelected
-                        ? 'bg-slate-800 border-emerald-400 shadow-lg shadow-emerald-500/10'
-                        : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
+                        ? 'bg-slate-50 border-emerald-400 shadow-lg shadow-emerald-500/10'
+                        : 'bg-white/50 border-slate-200 hover:border-slate-300'
                         }`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xl">{st.icon}</span>
-                        <span className={`text-sm font-black px-2 py-0.5 rounded-full ${isSelected ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-300'
+                        <span className={`text-sm font-black px-2 py-0.5 rounded-full ${isSelected ? 'bg-emerald-500 text-white' : 'bg-slate-50 text-slate-700'
                           }`}>
                           {count}
                         </span>
                       </div>
-                      <div className="font-bold text-white text-xs mt-2 truncate">{st.label}</div>
+                      <div className="font-bold text-slate-900 text-xs mt-2 truncate">{st.label}</div>
                       {idx < 4 && (
                         <div className="hidden sm:block absolute right-1 top-1/2 -translate-y-1/2 text-slate-700 font-bold text-xs">
                           ➔
@@ -836,11 +836,11 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
             </div>
 
             {/* Filter, Search & Status Bar */}
-            <div className="flex flex-col sm:flex-row justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+            <div className="flex flex-col sm:flex-row justify-between gap-3 bg-white border border-slate-200 p-4 rounded-2xl">
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setStatusFilter('ALL')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${statusFilter === 'ALL' ? 'bg-indigo-600 text-white shadow-md' : 'bg-slate-800 text-slate-400 hover:text-white'
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${statusFilter === 'ALL' ? 'bg-indigo-600 text-white shadow-md' : 'bg-slate-50 text-slate-500 hover:text-white'
                     }`}
                 >
                   All ({leads.length})
@@ -849,7 +849,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   <button
                     key={st.key}
                     onClick={() => setStatusFilter(st.key)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${statusFilter === st.key ? 'bg-indigo-600 text-white shadow-md' : 'bg-slate-800 text-slate-400 hover:text-white'
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${statusFilter === st.key ? 'bg-indigo-600 text-white shadow-md' : 'bg-slate-50 text-slate-500 hover:text-white'
                       }`}
                   >
                     {st.label.split('. ')[1]}
@@ -863,17 +863,17 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   placeholder="Search customer, phone, location..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
 
             {/* Phase 6: Financial Institution Filter Strip */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-              <span className="text-slate-400 font-bold uppercase text-[10px] whitespace-nowrap">🏦 Lending Partner:</span>
+              <span className="text-slate-500 font-bold uppercase text-[10px] whitespace-nowrap">🏦 Lending Partner:</span>
               <button
                 onClick={() => setBankFilter('ALL')}
-                className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer ${bankFilter === 'ALL' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'
+                className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer ${bankFilter === 'ALL' ? 'bg-emerald-600 text-white' : 'bg-slate-50 text-slate-500 hover:text-white'
                   }`}
               >
                 All Partners
@@ -882,7 +882,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 <button
                   key={p.id}
                   onClick={() => setBankFilter(p.name)}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer ${bankFilter === p.name ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'
+                  className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer ${bankFilter === p.name ? 'bg-emerald-600 text-white' : 'bg-slate-50 text-slate-500 hover:text-white'
                     }`}
                 >
                   {p.name}
@@ -890,7 +890,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               ))}
               <button
                 onClick={() => setBankFilter('UNASSIGNED')}
-                className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer ${bankFilter === 'UNASSIGNED' ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'
+                className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer ${bankFilter === 'UNASSIGNED' ? 'bg-amber-600 text-white' : 'bg-slate-50 text-slate-500 hover:text-white'
                   }`}
               >
                 Unassigned
@@ -898,10 +898,10 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
             </div>
 
             {/* Leads Workflow Table */}
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xl">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-300">
-                  <thead className="bg-slate-800/80 uppercase text-[11px] text-slate-400 border-b border-slate-800 font-bold">
+                <table className="w-full text-left text-xs text-slate-700">
+                  <thead className="bg-slate-100 uppercase text-[11px] text-slate-500 border-b border-slate-200 font-bold">
                     <tr>
                       <th className="px-4 py-3.5">Lead ID</th>
                       <th className="px-4 py-3.5">Customer & City</th>
@@ -913,21 +913,21 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                       <th className="px-4 py-3.5 text-right">Outreach & Institution</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 font-medium">
+                  <tbody className="divide-y divide-slate-200/60 font-medium">
                     {filteredLeads.map((lead) => (
-                      <tr key={lead.id} className="hover:bg-slate-800/30 transition-colors">
-                        <td className="px-4 py-3.5 font-mono text-indigo-400 font-bold">{lead.id}</td>
+                      <tr key={lead.id} className="hover:bg-slate-100/30 transition-colors">
+                        <td className="px-4 py-3.5 font-mono text-indigo-700 font-bold">{lead.id}</td>
                         <td className="px-4 py-3.5">
-                          <div className="font-bold text-white text-sm">{lead.customerName}</div>
-                          <div className="text-[11px] text-slate-400 mt-0.5">📞 {lead.phone} • 📍 {lead.city}</div>
+                          <div className="font-bold text-slate-900 text-sm">{lead.customerName}</div>
+                          <div className="text-[11px] text-slate-500 mt-0.5">📞 {lead.phone} • 📍 {lead.city}</div>
                         </td>
                         <td className="px-4 py-3.5">
-                          <div className="font-bold text-white text-sm">{formatCurrency(lead.requestedAmount)}</div>
-                          <div className="text-[11px] text-sky-400">{lead.productName}</div>
+                          <div className="font-bold text-slate-900 text-sm">{formatCurrency(lead.requestedAmount)}</div>
+                          <div className="text-[11px] text-sky-700">{lead.productName}</div>
                         </td>
                         <td className="px-4 py-3.5">
                           <div>{lead.employmentType}</div>
-                          <div className="text-emerald-400 font-bold">{formatCurrency(lead.monthlyIncome)}/m</div>
+                          <div className="text-emerald-700 font-bold">{formatCurrency(lead.monthlyIncome)}/m</div>
                         </td>
 
                         {/* Current Status Dropdown */}
@@ -950,22 +950,22 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                         <td className="px-4 py-3.5">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className={`text-[11px] font-bold px-2 py-0.5 rounded-lg border ${lead.assignedBank && lead.assignedBank !== 'Not Assigned Yet'
-                              ? 'bg-sky-500/10 text-sky-300 border-sky-500/30'
-                              : 'bg-slate-800 text-slate-400 border-slate-700'
+                              ? 'bg-sky-500/10 text-sky-700 border-sky-500/30'
+                              : 'bg-slate-50 text-slate-500 border-slate-300'
                               }`}>
                               🏦 {lead.assignedBank || 'Not Assigned Yet'}
                             </span>
                           </div>
                           {lead.bankProcessStage && lead.bankProcessStage !== 'NOT_ROUTED' && (
-                            <div className="text-[10px] text-emerald-400 font-semibold mt-1 flex items-center gap-1">
+                            <div className="text-[10px] text-emerald-700 font-semibold mt-1 flex items-center gap-1">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
                               <span>{lead.bankProcessStage}</span>
-                              {lead.bankApplicationNo && <span className="font-mono text-slate-400">({lead.bankApplicationNo})</span>}
+                              {lead.bankApplicationNo && <span className="font-mono text-slate-500">({lead.bankApplicationNo})</span>}
                             </div>
                           )}
                           <button
                             onClick={() => handleOpenBankRoutingModal(lead)}
-                            className="mt-1 text-[11px] font-bold text-indigo-400 hover:text-indigo-300 underline cursor-pointer inline-flex items-center gap-1"
+                            className="mt-1 text-[11px] font-bold text-indigo-700 hover:text-indigo-700 underline cursor-pointer inline-flex items-center gap-1"
                           >
                             ⚙️ Route / Update Bank ➔
                           </button>
@@ -976,7 +976,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                           {['NEW_ENQUIRY', 'NEW'].includes(lead.status) && (
                             <button
                               onClick={() => handleUpdateStatus(lead.id, 'CONTACTED')}
-                              className="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold text-[11px] cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 border border-amber-500/30 font-bold text-[11px] cursor-pointer"
                             >
                               Mark Contacted ➔
                             </button>
@@ -1003,13 +1003,13 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                           {['PROCESSING', 'DOCUMENT_COLLECTION'].includes(lead.status) && (
                             <button
                               onClick={() => handleUpdateStatus(lead.id, 'COMPLETED_CLOSED')}
-                              className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold text-[11px] cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 font-bold text-[11px] cursor-pointer"
                             >
                               Complete / Disburse ✔
                             </button>
                           )}
                           {['COMPLETED_CLOSED', 'CONVERTED_DISBURSED'].includes(lead.status) && (
-                            <span className="text-[11px] font-bold text-emerald-400">
+                            <span className="text-[11px] font-bold text-emerald-700">
                               🎉 Disbursed
                             </span>
                           )}
@@ -1019,7 +1019,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                         <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                           <a
                             href={`tel:${lead.phone}`}
-                            className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 font-bold text-xs inline-flex items-center gap-1"
+                            className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-700 border border-emerald-500/30 font-bold text-xs inline-flex items-center gap-1"
                             title="Call customer via phone"
                           >
                             📞
@@ -1038,13 +1038,13 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                               setSelectedLead(lead);
                               setFollowUpNewStatus(lead.status);
                             }}
-                            className="px-2.5 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 font-bold text-xs cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-700 border border-indigo-500/30 font-bold text-xs cursor-pointer"
                           >
                             📝 Follow-up ({lead.followUps?.length || 0})
                           </button>
                           <button
                             onClick={() => handleOpenBankRoutingModal(lead)}
-                            className="px-2.5 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/40 text-sky-300 border border-sky-500/30 font-bold text-xs cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/40 text-sky-700 border border-sky-500/30 font-bold text-xs cursor-pointer"
                             title="Route to Bank / NBFC"
                           >
                             🏦 Bank
@@ -1064,40 +1064,40 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         {activeAdminTab === 'overview' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
-                <div className="text-xs uppercase text-slate-400 font-bold">Total Enquiries</div>
-                <div className="text-3xl font-black text-white mt-1">{reports?.metrics?.totalLeads || 0}</div>
-                <div className="text-xs text-sky-400 mt-1">Total Leads In Database</div>
+              <div className="bg-white border border-slate-200 p-5 rounded-2xl">
+                <div className="text-xs uppercase text-slate-500 font-bold">Total Enquiries</div>
+                <div className="text-3xl font-black text-slate-900 mt-1">{reports?.metrics?.totalLeads || 0}</div>
+                <div className="text-xs text-sky-700 mt-1">Total Leads In Database</div>
               </div>
 
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
-                <div className="text-xs uppercase text-slate-400 font-bold">Completed / Closed</div>
-                <div className="text-3xl font-black text-emerald-400 mt-1">
+              <div className="bg-white border border-slate-200 p-5 rounded-2xl">
+                <div className="text-xs uppercase text-slate-500 font-bold">Completed / Closed</div>
+                <div className="text-3xl font-black text-emerald-700 mt-1">
                   {reports?.metrics?.stageCounts?.COMPLETED_CLOSED || 0}
                 </div>
                 <div className="text-xs text-slate-500 mt-1">Conversion: {reports?.metrics?.conversionRate || '0%'}</div>
               </div>
 
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
-                <div className="text-xs uppercase text-slate-400 font-bold">Pipeline Requested</div>
-                <div className="text-2xl font-black text-amber-400 mt-1">
+              <div className="bg-white border border-slate-200 p-5 rounded-2xl">
+                <div className="text-xs uppercase text-slate-500 font-bold">Pipeline Requested</div>
+                <div className="text-2xl font-black text-amber-700 mt-1">
                   {formatCurrency(reports?.metrics?.totalRequestedVolume)}
                 </div>
                 <div className="text-xs text-slate-500 mt-1">Across all loan applications</div>
               </div>
 
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
-                <div className="text-xs uppercase text-slate-400 font-bold">Disbursed Capital</div>
-                <div className="text-2xl font-black text-emerald-400 mt-1">
+              <div className="bg-white border border-slate-200 p-5 rounded-2xl">
+                <div className="text-xs uppercase text-slate-500 font-bold">Disbursed Capital</div>
+                <div className="text-2xl font-black text-emerald-700 mt-1">
                   {formatCurrency(reports?.metrics?.totalDisbursedVolume)}
                 </div>
-                <div className="text-xs text-emerald-400 mt-1">Completed Loans Volume</div>
+                <div className="text-xs text-emerald-700 mt-1">Completed Loans Volume</div>
               </div>
             </div>
 
             {/* Funnel Stage Visualization */}
-            <div className="bg-slate-900 border border-slate-800 p-6 rounded-3xl space-y-4">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-300">
+            <div className="bg-white border border-slate-200 p-6 rounded-3xl space-y-4">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
                 Phase 4 Funnel Conversion Analysis
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
@@ -1107,10 +1107,10 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   const pct = Math.round((count / total) * 100);
 
                   return (
-                    <div key={st.key} className="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-center space-y-2">
+                    <div key={st.key} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-2">
                       <div className="text-2xl">{st.icon}</div>
-                      <div className="text-xs font-bold text-white">{st.label.split('. ')[1]}</div>
-                      <div className="text-xl font-black text-emerald-400">{count}</div>
+                      <div className="text-xs font-bold text-slate-900">{st.label.split('. ')[1]}</div>
+                      <div className="text-xl font-black text-emerald-700">{count}</div>
                       <div className="text-[11px] text-slate-500">{pct}% of pipeline</div>
                     </div>
                   );
@@ -1125,8 +1125,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           <div className="space-y-8">
             <div className="flex justify-between items-center">
               <div>
-                <h2 className="text-lg font-bold text-white">Loan Product Portfolio Management</h2>
-                <p className="text-xs text-slate-400">Configure interest rates, tenure limits, and loan criteria</p>
+                <h2 className="text-lg font-bold text-slate-900">Loan Product Portfolio Management</h2>
+                <p className="text-xs text-slate-500">Configure interest rates, tenure limits, and loan criteria</p>
               </div>
               <button
                 onClick={() => setShowAddProduct(true)}
@@ -1138,17 +1138,17 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {products.map((p) => (
-                <div key={p.id} className="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-3">
+                <div key={p.id} className="bg-white border border-slate-200 p-5 rounded-2xl space-y-3">
                   <div className="flex justify-between items-start">
-                    <h3 className="font-bold text-white text-base">{p.name}</h3>
-                    <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-black">
+                    <h3 className="font-bold text-slate-900 text-base">{p.name}</h3>
+                    <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 border border-emerald-500/30 text-xs font-black">
                       {p.interestRate}% p.a.
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400">{p.tagline}</p>
-                  <div className="pt-2 border-t border-slate-800 text-xs space-y-1 text-slate-300">
-                    <div>Limit: <span className="font-bold text-white">{formatCurrency(p.minAmount)} - {formatCurrency(p.maxAmount)}</span></div>
-                    <div>Tenure: <span className="text-sky-400 font-bold">{p.minTenure} - {p.maxTenure} Months</span></div>
+                  <p className="text-xs text-slate-500">{p.tagline}</p>
+                  <div className="pt-2 border-t border-slate-200 text-xs space-y-1 text-slate-700">
+                    <div>Limit: <span className="font-bold text-slate-900">{formatCurrency(p.minAmount)} - {formatCurrency(p.maxAmount)}</span></div>
+                    <div>Tenure: <span className="text-sky-700 font-bold">{p.minTenure} - {p.maxTenure} Months</span></div>
                   </div>
                 </div>
               ))}
@@ -1161,8 +1161,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           <div className="space-y-4">
             <div className="flex justify-between items-center">
               <div>
-                <h2 className="text-lg font-bold text-white">Partner / Bank / NBFC Information Management</h2>
-                <p className="text-xs text-slate-400">Manage participating financial institutions</p>
+                <h2 className="text-lg font-bold text-slate-900">Partner / Bank / NBFC Information Management</h2>
+                <p className="text-xs text-slate-500">Manage participating financial institutions</p>
               </div>
               <button
                 onClick={() => setShowAddPartner(true)}
@@ -1174,24 +1174,24 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {partners.map((pt) => (
-                <div key={pt.id} className="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex flex-col justify-between space-y-4">
+                <div key={pt.id} className="bg-white border border-slate-200 p-5 rounded-2xl flex flex-col justify-between space-y-4">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-white">
+                      <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-300 flex items-center justify-center font-bold text-slate-900">
                         {pt.logoText}
                       </div>
                       <div>
-                        <h4 className="font-bold text-white text-sm">{pt.name}</h4>
-                        <span className="text-[11px] text-slate-400">{pt.type}</span>
+                        <h4 className="font-bold text-slate-900 text-sm">{pt.name}</h4>
+                        <span className="text-[11px] text-slate-500">{pt.type}</span>
                       </div>
                     </div>
-                    <button onClick={() => handleDeletePartner(pt.id)} className="text-xs text-rose-400 hover:text-rose-300">
+                    <button onClick={() => handleDeletePartner(pt.id)} className="text-xs text-rose-700 hover:text-rose-700">
                       🗑️
                     </button>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-800 text-slate-300">
-                    <div>Max LTV: <span className="font-bold text-emerald-400">{pt.maxLtv}</span></div>
-                    <div>Approval Rate: <span className="font-bold text-sky-400">{pt.approvalRate}</span></div>
+                  <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-200 text-slate-700">
+                    <div>Max LTV: <span className="font-bold text-emerald-700">{pt.maxLtv}</span></div>
+                    <div>Approval Rate: <span className="font-bold text-sky-700">{pt.approvalRate}</span></div>
                   </div>
                 </div>
               ))}
@@ -1204,23 +1204,23 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
               <div>
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                   <span>👤</span> Customer Profiles & KYC Management
-                  <span className="text-[10px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2.5 py-0.5 rounded-full font-bold">
+                  <span className="text-[10px] bg-indigo-500/20 text-indigo-700 border border-indigo-500/30 px-2.5 py-0.5 rounded-full font-bold">
                     Database Layer: Customer Tables
                   </span>
                 </h2>
-                <p className="text-xs text-slate-400">Borrower profile directory, CIBIL credit scores, KYC status, and linked enquiries</p>
+                <p className="text-xs text-slate-500">Borrower profile directory, CIBIL credit scores, KYC status, and linked enquiries</p>
               </div>
-              <span className="text-xs text-emerald-400 font-bold bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/20">
+              <span className="text-xs text-emerald-700 font-bold bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/20">
                 Total Borrowers: {customers.length}
               </span>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xl">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-300">
-                  <thead className="bg-slate-800/80 uppercase text-[11px] text-slate-400 border-b border-slate-800 font-bold">
+                <table className="w-full text-left text-xs text-slate-700">
+                  <thead className="bg-slate-100 uppercase text-[11px] text-slate-500 border-b border-slate-200 font-bold">
                     <tr>
                       <th className="px-4 py-3.5">Customer ID</th>
                       <th className="px-4 py-3.5">Borrower Name & Location</th>
@@ -1231,42 +1231,42 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                       <th className="px-4 py-3.5 text-right">Direct Outreach</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 font-medium">
+                  <tbody className="divide-y divide-slate-200/60 font-medium">
                     {customers.map((cust) => (
-                      <tr key={cust.id} className="hover:bg-slate-800/30 transition-colors">
-                        <td className="px-4 py-3.5 font-mono text-indigo-400 font-bold">{cust.id}</td>
+                      <tr key={cust.id} className="hover:bg-slate-100/30 transition-colors">
+                        <td className="px-4 py-3.5 font-mono text-indigo-700 font-bold">{cust.id}</td>
                         <td className="px-4 py-3.5">
-                          <div className="font-bold text-white text-sm">{cust.fullName}</div>
-                          <div className="text-[11px] text-slate-400 mt-0.5">📞 {cust.phone} • 📍 {cust.city}</div>
+                          <div className="font-bold text-slate-900 text-sm">{cust.fullName}</div>
+                          <div className="text-[11px] text-slate-500 mt-0.5">📞 {cust.phone} • 📍 {cust.city}</div>
                           {cust.email && <div className="text-[10px] text-slate-500">✉️ {cust.email}</div>}
                         </td>
                         <td className="px-4 py-3.5">
                           <div>{cust.employmentType}</div>
-                          <div className="text-emerald-400 font-bold">{formatCurrency(cust.monthlyIncome)}/m</div>
+                          <div className="text-emerald-700 font-bold">{formatCurrency(cust.monthlyIncome)}/m</div>
                         </td>
                         <td className="px-4 py-3.5">
-                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${cust.cibilScore >= 750 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' :
-                              cust.cibilScore >= 700 ? 'bg-sky-500/10 text-sky-400 border-sky-500/30' :
-                                'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${cust.cibilScore >= 750 ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30' :
+                              cust.cibilScore >= 700 ? 'bg-sky-500/10 text-sky-700 border-sky-500/30' :
+                                'bg-amber-500/10 text-amber-700 border-amber-500/30'
                             }`}>
                             {cust.cibilScore} Score
                           </span>
                         </td>
                         <td className="px-4 py-3.5">
-                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${cust.kycStatus === 'VERIFIED' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' :
-                              'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${cust.kycStatus === 'VERIFIED' ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30' :
+                              'bg-amber-500/10 text-amber-700 border-amber-500/30'
                             }`}>
                             {cust.kycStatus === 'VERIFIED' ? '✔ KYC Verified' : '⏳ Pending KYC'}
                           </span>
                         </td>
                         <td className="px-4 py-3.5">
-                          <div className="font-bold text-white">{cust.totalLoansEnquired || 1} Application(s)</div>
-                          <div className="text-[11px] text-emerald-400 font-semibold">{formatCurrency(cust.totalAmountEnquired)}</div>
+                          <div className="font-bold text-slate-900">{cust.totalLoansEnquired || 1} Application(s)</div>
+                          <div className="text-[11px] text-emerald-700 font-semibold">{formatCurrency(cust.totalAmountEnquired)}</div>
                         </td>
                         <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                           <a
                             href={`tel:${cust.phone}`}
-                            className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 font-bold text-xs inline-flex items-center gap-1"
+                            className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-700 border border-emerald-500/30 font-bold text-xs inline-flex items-center gap-1"
                             title="Call customer"
                           >
                             📞
@@ -1295,15 +1295,15 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
            ========================================================================= */}
         {activeAdminTab === 'admins' && (
           <div className="space-y-6">
-            <div className="bg-slate-900 border border-slate-800 p-6 rounded-3xl shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
               <div>
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                   🛡️ Administrative Staff & Roles Management
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 font-bold border border-emerald-500/30">
                     admin_users Table
                   </span>
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Manage executive loan officers, credit underwriting managers, role-based access control (RBAC), and authentication credentials.
                 </p>
               </div>
@@ -1315,10 +1315,10 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               </button>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+            <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xl">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-300">
-                  <thead className="bg-slate-800/80 uppercase text-[11px] text-slate-400 border-b border-slate-800 font-bold">
+                <table className="w-full text-left text-xs text-slate-700">
+                  <thead className="bg-slate-100 uppercase text-[11px] text-slate-500 border-b border-slate-200 font-bold">
                     <tr>
                       <th className="px-4 py-3.5">Staff ID</th>
                       <th className="px-4 py-3.5">Officer Name & Contact</th>
@@ -1329,19 +1329,19 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                       <th className="px-4 py-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 font-medium">
+                  <tbody className="divide-y divide-slate-200/60 font-medium">
                     {adminUsers.map((u) => (
-                      <tr key={u.id} className="hover:bg-slate-800/30 transition-colors">
-                        <td className="px-4 py-3.5 font-mono text-indigo-400 font-bold">{u.id}</td>
+                      <tr key={u.id} className="hover:bg-slate-100/30 transition-colors">
+                        <td className="px-4 py-3.5 font-mono text-indigo-700 font-bold">{u.id}</td>
                         <td className="px-4 py-3.5">
-                          <div className="font-bold text-white text-sm">{u.fullName}</div>
-                          <div className="text-[11px] text-slate-400 mt-0.5">✉️ {u.email} {u.phone && `• 📞 ${u.phone}`}</div>
+                          <div className="font-bold text-slate-900 text-sm">{u.fullName}</div>
+                          <div className="text-[11px] text-slate-500 mt-0.5">✉️ {u.email} {u.phone && `• 📞 ${u.phone}`}</div>
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-slate-300">{u.username}</td>
+                        <td className="px-4 py-3.5 font-mono text-slate-700">{u.username}</td>
                         <td className="px-4 py-3.5">
                           <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${u.role === 'SUPER_ADMIN' ? 'bg-purple-500/10 text-purple-400 border-purple-500/30' :
-                              u.role === 'CREDIT_MANAGER' ? 'bg-sky-500/10 text-sky-400 border-sky-500/30' :
-                                'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                              u.role === 'CREDIT_MANAGER' ? 'bg-sky-500/10 text-sky-700 border-sky-500/30' :
+                                'bg-emerald-500/10 text-emerald-700 border-emerald-500/30'
                             }`}>
                             {u.role}
                           </span>
@@ -1349,14 +1349,14 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                         <td className="px-4 py-3.5">
                           <div className="flex flex-wrap gap-1 max-w-xs">
                             {(u.permissions || ['ALL']).map((p, idx) => (
-                              <span key={idx} className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-300 border border-slate-700">
+                              <span key={idx} className="px-1.5 py-0.5 rounded bg-slate-50 text-[10px] text-slate-700 border border-slate-300">
                                 {p}
                               </span>
                             ))}
                           </div>
                         </td>
                         <td className="px-4 py-3.5">
-                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${u.isActive ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${u.isActive ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30' : 'bg-rose-500/10 text-rose-700 border-rose-500/30'
                             }`}>
                             {u.isActive ? '✔ Active' : '✕ Suspended'}
                           </span>
@@ -1364,7 +1364,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                         <td className="px-4 py-3.5 text-right">
                           <button
                             onClick={() => handleToggleAdminStatus(u.id, u.isActive)}
-                            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
                           >
                             {u.isActive ? 'Suspend' : 'Activate'}
                           </button>
@@ -1383,20 +1383,20 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
            ========================================================================= */}
         {activeAdminTab === 'cms' && (
           <div className="space-y-6">
-            <div className="bg-slate-900 border border-slate-800 p-6 rounded-3xl shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
               <div>
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                   📝 Website Content & Corporate Disclosures Management
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 font-bold border border-emerald-500/30">
                     website_content Table
                   </span>
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-500 mt-0.5">
                   Dynamic administrative control over corporate profile, contact desks, statutory disclaimers, and service settings.
                 </p>
               </div>
               {cmsSaveStatus && (
-                <div className="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold animate-pulse">
+                <div className="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 text-xs font-bold animate-pulse">
                   {cmsSaveStatus}
                 </div>
               )}
@@ -1405,69 +1405,69 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Card 1: Company Profile */}
               {webContent.company_profile && (
-                <div className="bg-slate-900 border border-slate-800 p-5 rounded-3xl space-y-4 shadow-xl">
-                  <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-                    <h3 className="font-bold text-white text-sm flex items-center gap-2">
+                <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-4 shadow-xl">
+                  <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+                    <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
                       🏛️ Corporate Profile & Details
                     </h3>
                     <span className="text-[10px] font-mono text-slate-500">key: company_profile</span>
                   </div>
                   <div className="space-y-3 text-xs">
                     <div>
-                      <label className="text-slate-400 block font-semibold mb-1">Company Registered Name</label>
+                      <label className="text-slate-500 block font-semibold mb-1">Company Registered Name</label>
                       <input
                         type="text"
                         defaultValue={webContent.company_profile.content?.companyName}
                         onChange={(e) => {
                           webContent.company_profile.content.companyName = e.target.value;
                         }}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                       />
                     </div>
                     <div>
-                      <label className="text-slate-400 block font-semibold mb-1">Corporate Tagline</label>
+                      <label className="text-slate-500 block font-semibold mb-1">Corporate Tagline</label>
                       <input
                         type="text"
                         defaultValue={webContent.company_profile.content?.tagline}
                         onChange={(e) => {
                           webContent.company_profile.content.tagline = e.target.value;
                         }}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-slate-400 block font-semibold mb-1">CIN Number</label>
+                        <label className="text-slate-500 block font-semibold mb-1">CIN Number</label>
                         <input
                           type="text"
                           defaultValue={webContent.company_profile.content?.cin}
                           onChange={(e) => {
                             webContent.company_profile.content.cin = e.target.value;
                           }}
-                          className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                         />
                       </div>
                       <div>
-                        <label className="text-slate-400 block font-semibold mb-1">GST Registration</label>
+                        <label className="text-slate-500 block font-semibold mb-1">GST Registration</label>
                         <input
                           type="text"
                           defaultValue={webContent.company_profile.content?.gstNumber}
                           onChange={(e) => {
                             webContent.company_profile.content.gstNumber = e.target.value;
                           }}
-                          className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="text-slate-400 block font-semibold mb-1">Headquarters Address</label>
+                      <label className="text-slate-500 block font-semibold mb-1">Headquarters Address</label>
                       <textarea
                         rows={2}
                         defaultValue={webContent.company_profile.content?.headquarters}
                         onChange={(e) => {
                           webContent.company_profile.content.headquarters = e.target.value;
                         }}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                       ></textarea>
                     </div>
                   </div>
@@ -1482,9 +1482,9 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
               {/* Card 2: Contact Desk */}
               {webContent.contact_desk && (
-                <div className="bg-slate-900 border border-slate-800 p-5 rounded-3xl space-y-4 shadow-xl">
-                  <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-                    <h3 className="font-bold text-white text-sm flex items-center gap-2">
+                <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-4 shadow-xl">
+                  <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+                    <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
                       📞 Customer Contact & Advisory Desk
                     </h3>
                     <span className="text-[10px] font-mono text-slate-500">key: contact_desk</span>
@@ -1492,61 +1492,61 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   <div className="space-y-3 text-xs">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-slate-400 block font-semibold mb-1">Hotline / Direct Number</label>
+                        <label className="text-slate-500 block font-semibold mb-1">Hotline / Direct Number</label>
                         <input
                           type="text"
                           defaultValue={webContent.contact_desk.content?.hotline}
                           onChange={(e) => {
                             webContent.contact_desk.content.hotline = e.target.value;
                           }}
-                          className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                         />
                       </div>
                       <div>
-                        <label className="text-slate-400 block font-semibold mb-1">WhatsApp Advisory Desk</label>
+                        <label className="text-slate-500 block font-semibold mb-1">WhatsApp Advisory Desk</label>
                         <input
                           type="text"
                           defaultValue={webContent.contact_desk.content?.whatsappDesk}
                           onChange={(e) => {
                             webContent.contact_desk.content.whatsappDesk = e.target.value;
                           }}
-                          className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                         />
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-slate-400 block font-semibold mb-1">Customer Support Email</label>
+                        <label className="text-slate-500 block font-semibold mb-1">Customer Support Email</label>
                         <input
                           type="email"
                           defaultValue={webContent.contact_desk.content?.supportEmail}
                           onChange={(e) => {
                             webContent.contact_desk.content.supportEmail = e.target.value;
                           }}
-                          className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                         />
                       </div>
                       <div>
-                        <label className="text-slate-400 block font-semibold mb-1">Grievance / Nodal Email</label>
+                        <label className="text-slate-500 block font-semibold mb-1">Grievance / Nodal Email</label>
                         <input
                           type="email"
                           defaultValue={webContent.contact_desk.content?.grievanceEmail}
                           onChange={(e) => {
                             webContent.contact_desk.content.grievanceEmail = e.target.value;
                           }}
-                          className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                         />
                       </div>
                     </div>
                     <div>
-                      <label className="text-slate-400 block font-semibold mb-1">Operating Working Hours</label>
+                      <label className="text-slate-500 block font-semibold mb-1">Operating Working Hours</label>
                       <input
                         type="text"
                         defaultValue={webContent.contact_desk.content?.workingHours}
                         onChange={(e) => {
                           webContent.contact_desk.content.workingHours = e.target.value;
                         }}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                       />
                     </div>
                   </div>
@@ -1561,46 +1561,46 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
               {/* Card 3: Regulatory & Indicative Calculations Disclaimer */}
               {webContent.regulatory_disclaimer && (
-                <div className="bg-slate-900 border border-slate-800 p-5 rounded-3xl space-y-4 shadow-xl lg:col-span-2">
-                  <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-                    <h3 className="font-bold text-white text-sm flex items-center gap-2">
+                <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-4 shadow-xl lg:col-span-2">
+                  <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+                    <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
                       ⚖️ Statutory Regulatory & Indicative Calculations Disclaimer
                     </h3>
                     <span className="text-[10px] font-mono text-slate-500">key: regulatory_disclaimer</span>
                   </div>
                   <div className="space-y-3 text-xs">
                     <div>
-                      <label className="text-slate-400 block font-semibold mb-1">Mandatory Financial Disclaimer Text</label>
+                      <label className="text-slate-500 block font-semibold mb-1">Mandatory Financial Disclaimer Text</label>
                       <textarea
                         rows={3}
                         defaultValue={webContent.regulatory_disclaimer.content?.disclaimerText}
                         onChange={(e) => {
                           webContent.regulatory_disclaimer.content.disclaimerText = e.target.value;
                         }}
-                        className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono text-xs"
+                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-mono text-xs"
                       ></textarea>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-slate-400 block font-semibold mb-1">Lending Facilitator (DSA) Policy Note</label>
+                        <label className="text-slate-500 block font-semibold mb-1">Lending Facilitator (DSA) Policy Note</label>
                         <textarea
                           rows={2}
                           defaultValue={webContent.regulatory_disclaimer.content?.rbiComplianceNote}
                           onChange={(e) => {
                             webContent.regulatory_disclaimer.content.rbiComplianceNote = e.target.value;
                           }}
-                          className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs"
+                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 text-xs"
                         ></textarea>
                       </div>
                       <div>
-                        <label className="text-slate-400 block font-semibold mb-1">Data Privacy Statement (DPDP Act)</label>
+                        <label className="text-slate-500 block font-semibold mb-1">Data Privacy Statement (DPDP Act)</label>
                         <textarea
                           rows={2}
                           defaultValue={webContent.regulatory_disclaimer.content?.dataPrivacyStatement}
                           onChange={(e) => {
                             webContent.regulatory_disclaimer.content.dataPrivacyStatement = e.target.value;
                           }}
-                          className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs"
+                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 text-xs"
                         ></textarea>
                       </div>
                     </div>
@@ -1622,14 +1622,14 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
            ========================================================================= */}
         {activeAdminTab === 'cloud' && (
           <div className="space-y-6">
-            <div className="bg-slate-900 border border-slate-800 p-6 rounded-3xl shadow-xl">
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
+            <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-xl">
+              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                 ☁️ Cloud Infrastructure & External Services Registry
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold border border-sky-500/30">
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-700 font-bold border border-sky-500/30">
                   Step 5 Integration Layer
                 </span>
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 Overview of VPS Hosting, Nginx Reverse Proxy, OTP / SMS Providers, WhatsApp Business API, SMTP Business Email, and Third-Party Financial Bureau APIs.
               </p>
             </div>
@@ -1638,18 +1638,18 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
 
               {/* 1. VPS / Hosting Server */}
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-3xl space-y-3 shadow-xl">
+              <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
                 <div className="flex justify-between items-center">
                   <span className="text-xl">🖥️</span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/30 text-[10px] font-bold">
                     ONLINE (Port 5000)
                   </span>
                 </div>
-                <h3 className="font-bold text-white text-sm">VPS / Hosting Server</h3>
-                <p className="text-xs text-slate-400">
+                <h3 className="font-bold text-slate-900 text-sm">VPS / Hosting Server</h3>
+                <p className="text-xs text-slate-500">
                   Node.js Express runtime with PM2 cluster support (`ecosystem.config.js`) and Docker container configuration.
                 </p>
-                <div className="text-[11px] font-mono text-slate-300 bg-slate-800/80 p-2.5 rounded-xl space-y-1">
+                <div className="text-[11px] font-mono text-slate-700 bg-slate-100 p-2.5 rounded-xl space-y-1">
                   <div>OS: Linux Ubuntu 24.04 LTS / Win</div>
                   <div>Process: PM2 Cluster Engine</div>
                   <div>DB: Multi-Dialect (SQLite / MySQL)</div>
@@ -1657,18 +1657,18 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               </div>
 
               {/* 2. Nginx Reverse Proxy */}
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-3xl space-y-3 shadow-xl">
+              <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
                 <div className="flex justify-between items-center">
                   <span className="text-xl">🛡️</span>
-                  <span className="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/30 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 border border-sky-500/30 text-[10px] font-bold">
                     CONFIGURED
                   </span>
                 </div>
-                <h3 className="font-bold text-white text-sm">Nginx Reverse Proxy</h3>
-                <p className="text-xs text-slate-400">
+                <h3 className="font-bold text-slate-900 text-sm">Nginx Reverse Proxy</h3>
+                <p className="text-xs text-slate-500">
                   Production reverse proxy file (`deploy/nginx.conf`) handling SSL, rate limiting, and SPA routing.
                 </p>
-                <div className="text-[11px] font-mono text-slate-300 bg-slate-800/80 p-2.5 rounded-xl space-y-1">
+                <div className="text-[11px] font-mono text-slate-700 bg-slate-100 p-2.5 rounded-xl space-y-1">
                   <div>SSL: Let's Encrypt / Certbot</div>
                   <div>Rate Limit: 30r/m API, 5r/m Leads</div>
                   <div>Headers: HSTS, CSP, X-Frame</div>
@@ -1676,15 +1676,15 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               </div>
 
               {/* 3. OTP / SMS Provider */}
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-3xl space-y-3 shadow-xl">
+              <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
                 <div className="flex justify-between items-center">
                   <span className="text-xl">📱</span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/30 text-[10px] font-bold">
                     ACTIVE GATEWAY
                   </span>
                 </div>
-                <h3 className="font-bold text-white text-sm">OTP / SMS Provider</h3>
-                <p className="text-xs text-slate-400">
+                <h3 className="font-bold text-slate-900 text-sm">OTP / SMS Provider</h3>
+                <p className="text-xs text-slate-500">
                   Multi-provider adapter supporting Fast2SMS, MSG91, Twilio, and console simulation for phone verification.
                 </p>
                 <div className="space-y-2 pt-1">
@@ -1692,7 +1692,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     type="text"
                     value={otpTestPhone}
                     onChange={(e) => setOtpTestPhone(e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
                     placeholder="Enter Phone Number"
                   />
                   <div className="flex gap-2">
@@ -1710,12 +1710,12 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     </button>
                   </div>
                   {otpSentData && (
-                    <div className="text-[10px] bg-slate-800 p-2 rounded-lg text-slate-300">
-                      OTP Sent: <span className="text-amber-400 font-bold">{otpSentData.demoOtp || 'Delivered'}</span>
+                    <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-slate-700">
+                      OTP Sent: <span className="text-amber-700 font-bold">{otpSentData.demoOtp || 'Delivered'}</span>
                     </div>
                   )}
                   {otpVerifyResult && (
-                    <div className={`text-[10px] p-2 rounded-lg ${otpVerifyResult.success ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}`}>
+                    <div className={`text-[10px] p-2 rounded-lg ${otpVerifyResult.success ? 'bg-emerald-500/20 text-emerald-700' : 'bg-rose-500/20 text-rose-700'}`}>
                       {otpVerifyResult.message}
                     </div>
                   )}
@@ -1723,15 +1723,15 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               </div>
 
               {/* 4. WhatsApp Business API */}
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-3xl space-y-3 shadow-xl">
+              <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
                 <div className="flex justify-between items-center">
                   <span className="text-xl">💬</span>
                   <span className="px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/30 text-[10px] font-bold">
                     CLOUD API + WA.ME
                   </span>
                 </div>
-                <h3 className="font-bold text-white text-sm">WhatsApp Business API</h3>
-                <p className="text-xs text-slate-400">
+                <h3 className="font-bold text-slate-900 text-sm">WhatsApp Business API</h3>
+                <p className="text-xs text-slate-500">
                   Meta WhatsApp Cloud API v19.0 with transactional templates and 1-click fallback URL generation.
                 </p>
                 <div className="space-y-2 pt-1">
@@ -1739,18 +1739,18 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     type="text"
                     value={waTestPhone}
                     onChange={(e) => setWaTestPhone(e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
                   />
                   <button
                     onClick={handleTestWhatsApp}
-                    className="w-full py-2 rounded-xl bg-green-600 hover:bg-green-500 text-[11px] font-bold text-white cursor-pointer flex items-center justify-center gap-1"
+                    className="w-full py-2 rounded-xl bg-green-600 hover:bg-green-500 text-[11px] font-bold text-slate-900 cursor-pointer flex items-center justify-center gap-1"
                   >
                     💬 Dispatch WhatsApp Template
                   </button>
                   {waTestResult && (
-                    <div className="text-[10px] bg-slate-800 p-2 rounded-lg text-slate-300 space-y-1">
+                    <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-slate-700 space-y-1">
                       <div>Channel: {waTestResult.channel}</div>
-                      <a href={waTestResult.directWaUrl} target="_blank" rel="noreferrer" className="text-emerald-400 underline block font-bold">
+                      <a href={waTestResult.directWaUrl} target="_blank" rel="noreferrer" className="text-emerald-700 underline block font-bold">
                         Open WhatsApp Direct Chat ➔
                       </a>
                     </div>
@@ -1759,15 +1759,15 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               </div>
 
               {/* 5. SMTP / Business Email */}
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-3xl space-y-3 shadow-xl">
+              <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
                 <div className="flex justify-between items-center">
                   <span className="text-xl">✉️</span>
-                  <span className="px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 border border-indigo-500/30 text-[10px] font-bold">
                     SMTP GATEWAY
                   </span>
                 </div>
-                <h3 className="font-bold text-white text-sm">SMTP / Business Email</h3>
-                <p className="text-xs text-slate-400">
+                <h3 className="font-bold text-slate-900 text-sm">SMTP / Business Email</h3>
+                <p className="text-xs text-slate-500">
                   Transactional HTML email dispatcher for borrower loan receipts, sanction letters, and admin alerts.
                 </p>
                 <div className="space-y-2 pt-1">
@@ -1775,12 +1775,12 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     type="email"
                     value={emailTestAddress}
                     onChange={(e) => setEmailTestAddress(e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
                   />
                   <select
                     value={emailTestType}
                     onChange={(e) => setEmailTestType(e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
                   >
                     <option value="ENQUIRY_ACKNOWLEDGEMENT">Enquiry Acknowledgement</option>
                     <option value="SANCTION_APPROVED">Sanction Letter Approved</option>
@@ -1793,7 +1793,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     ✉️ Dispatch Branded Email
                   </button>
                   {emailTestResult && (
-                    <div className="text-[10px] bg-slate-800 p-2 rounded-lg text-emerald-300">
+                    <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-emerald-700">
                       Dispatched! ID: {emailTestResult.messageId}
                     </div>
                   )}
@@ -1801,15 +1801,15 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               </div>
 
               {/* 6. Third-Party Financial APIs */}
-              <div className="bg-slate-900 border border-slate-800 p-5 rounded-3xl space-y-3 shadow-xl">
+              <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
                 <div className="flex justify-between items-center">
                   <span className="text-xl">🏦</span>
                   <span className="px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/30 text-[10px] font-bold">
                     BUREAU & KYC READY
                   </span>
                 </div>
-                <h3 className="font-bold text-white text-sm">Third-Party Financial APIs</h3>
-                <p className="text-xs text-slate-400">
+                <h3 className="font-bold text-slate-900 text-sm">Third-Party Financial APIs</h3>
+                <p className="text-xs text-slate-500">
                   Credit bureau integration (CIBIL/Experian), NSDL PAN card verification, and NPCI penny drop bank account checking.
                 </p>
                 <div className="space-y-2 pt-1">
@@ -1819,7 +1819,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                       value={cibilTestPan}
                       onChange={(e) => setCibilTestPan(e.target.value)}
                       placeholder="PAN Number"
-                      className="w-2/3 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white"
+                      className="w-2/3 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
                     />
                     <button
                       onClick={handleTestCibil}
@@ -1834,7 +1834,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                       value={panTestNumber}
                       onChange={(e) => setPanTestNumber(e.target.value)}
                       placeholder="Verify PAN"
-                      className="w-2/3 bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white"
+                      className="w-2/3 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
                     />
                     <button
                       onClick={handleTestPan}
@@ -1844,12 +1844,12 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     </button>
                   </div>
                   {cibilTestResult && (
-                    <div className="text-[10px] bg-slate-800 p-2 rounded-lg text-slate-300">
-                      Score: <span className="text-emerald-400 font-bold">{cibilTestResult.cibilScore}</span> ({cibilTestResult.riskBand}) • Approval: {cibilTestResult.approvalProbability}
+                    <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-slate-700">
+                      Score: <span className="text-emerald-700 font-bold">{cibilTestResult.cibilScore}</span> ({cibilTestResult.riskBand}) • Approval: {cibilTestResult.approvalProbability}
                     </div>
                   )}
                   {panTestResult && (
-                    <div className="text-[10px] bg-slate-800 p-2 rounded-lg text-sky-300">
+                    <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-sky-700">
                       PAN Status: {panTestResult.status} ({panTestResult.holderCategory})
                     </div>
                   )}
@@ -1867,12 +1867,12 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
          ========================================================================= */}
       {showAddAdmin && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 max-w-md w-full rounded-3xl p-6 shadow-2xl space-y-4">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h3 className="font-bold text-white text-base">🛡️ Add Administrative Officer</h3>
+          <div className="bg-white border border-slate-200 max-w-md w-full rounded-3xl p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+              <h3 className="font-bold text-slate-900 text-base">🛡️ Add Administrative Officer</h3>
               <button
                 onClick={() => setShowAddAdmin(false)}
-                className="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold cursor-pointer"
+                className="w-8 h-8 rounded-full bg-slate-50 text-slate-500 hover:text-slate-900 flex items-center justify-center text-sm font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -1880,71 +1880,71 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
             <form onSubmit={handleCreateAdmin} className="space-y-3 text-xs">
               <div>
-                <label className="text-slate-300 block font-semibold mb-1">Full Name *</label>
+                <label className="text-slate-700 block font-semibold mb-1">Full Name *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Ramesh Varma"
                   value={newAdminForm.fullName}
                   onChange={(e) => setNewAdminForm({ ...newAdminForm, fullName: e.target.value })}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-slate-300 block font-semibold mb-1">Username *</label>
+                  <label className="text-slate-700 block font-semibold mb-1">Username *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. officer2"
                     value={newAdminForm.username}
                     onChange={(e) => setNewAdminForm({ ...newAdminForm, username: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-300 block font-semibold mb-1">Password *</label>
+                  <label className="text-slate-700 block font-semibold mb-1">Password *</label>
                   <input
                     type="password"
                     required
                     placeholder="••••••••"
                     value={newAdminForm.password}
                     onChange={(e) => setNewAdminForm({ ...newAdminForm, password: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-slate-300 block font-semibold mb-1">Email Address *</label>
+                <label className="text-slate-700 block font-semibold mb-1">Email Address *</label>
                 <input
                   type="email"
                   required
                   placeholder="e.g. ramesh.varma@vgsfinance.com"
                   value={newAdminForm.email}
                   onChange={(e) => setNewAdminForm({ ...newAdminForm, email: e.target.value })}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-slate-300 block font-semibold mb-1">Phone Number</label>
+                  <label className="text-slate-700 block font-semibold mb-1">Phone Number</label>
                   <input
                     type="text"
                     placeholder="+91 98480 XXXXX"
                     value={newAdminForm.phone}
                     onChange={(e) => setNewAdminForm({ ...newAdminForm, phone: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-300 block font-semibold mb-1">Role</label>
+                  <label className="text-slate-700 block font-semibold mb-1">Role</label>
                   <select
                     value={newAdminForm.role}
                     onChange={(e) => setNewAdminForm({ ...newAdminForm, role: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-bold"
                   >
                     <option value="LOAN_OFFICER">Loan Officer</option>
                     <option value="CREDIT_MANAGER">Credit Manager</option>
@@ -1953,11 +1953,11 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 </div>
               </div>
 
-              <div className="flex gap-3 pt-2 border-t border-slate-800">
+              <div className="flex gap-3 pt-2 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setShowAddAdmin(false)}
-                  className="w-1/3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold"
+                  className="w-1/3 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-200 text-slate-700 font-bold"
                 >
                   Cancel
                 </button>
@@ -1978,19 +1978,19 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
          ========================================================================= */}
       {selectedLead && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 max-w-xl w-full rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+          <div className="bg-white border border-slate-200 max-w-xl w-full rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
 
-            <div className="flex justify-between items-start border-b border-slate-800 pb-4">
+            <div className="flex justify-between items-start border-b border-slate-200 pb-4">
               <div>
                 <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${getStageBadgeStyle(selectedLead.status)}`}>
                   Current Stage: {formatStageLabel(selectedLead.status)}
                 </span>
-                <h3 className="text-xl font-bold text-white mt-1">{selectedLead.customerName}</h3>
-                <p className="text-xs text-slate-400">ID: {selectedLead.id} • Mobile: {selectedLead.phone}</p>
+                <h3 className="text-xl font-bold text-slate-900 mt-1">{selectedLead.customerName}</h3>
+                <p className="text-xs text-slate-500">ID: {selectedLead.id} • Mobile: {selectedLead.phone}</p>
               </div>
               <button
                 onClick={() => setSelectedLead(null)}
-                className="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold cursor-pointer"
+                className="w-8 h-8 rounded-full bg-slate-50 text-slate-500 hover:text-slate-900 flex items-center justify-center text-sm font-bold cursor-pointer"
               >
                 ✕
               </button>
@@ -1998,7 +1998,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
             {/* Quick Outreach Buttons & Bank Routing Trigger */}
             <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex flex-wrap gap-2 items-center justify-between text-xs">
-              <span className="font-bold text-emerald-300">Contact Borrower:</span>
+              <span className="font-bold text-emerald-700">Contact Borrower:</span>
               <div className="flex gap-2">
                 <a
                   href={`tel:${selectedLead.phone}`}
@@ -2018,7 +2018,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   href={`https://wa.me/${selectedLead.phone.replace(/\D/g, '')}?text=Dear%20${encodeURIComponent(selectedLead.customerName)},%20Greetings%20from%20VGS%20Finance.%20Your%20loan%20enquiry%20(${selectedLead.id})%20for%20${encodeURIComponent(selectedLead.productName)}%20is%20currently%20under%20review.`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white font-bold inline-flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-slate-900 font-bold inline-flex items-center gap-1"
                 >
                   💬 WhatsApp
                 </a>
@@ -2035,40 +2035,40 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
             </div>
 
             {/* Phase 6: 6-Stage Customer Contact Workflow Stepper */}
-            <div className="p-3.5 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-2">
-              <div className="flex justify-between items-center text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div className="flex justify-between items-center text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 <span>Phase 6 Workflow Journey:</span>
-                <span className="text-emerald-400">
+                <span className="text-emerald-700">
                   {selectedLead.assignedBank && selectedLead.assignedBank !== 'Not Assigned Yet'
                     ? `Routed to ${selectedLead.assignedBank} (${selectedLead.bankProcessStage || 'SUBMITTED'})`
                     : 'Awaiting Bank Routing'}
                 </span>
               </div>
               <div className="grid grid-cols-6 gap-1 text-center text-[10px] font-bold">
-                <div className="p-1.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <div className="p-1.5 rounded bg-emerald-500/20 text-emerald-700 border border-emerald-500/30">
                   1. Customer
                 </div>
-                <div className="p-1.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <div className="p-1.5 rounded bg-emerald-500/20 text-emerald-700 border border-emerald-500/30">
                   2. Product
                 </div>
-                <div className="p-1.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <div className="p-1.5 rounded bg-emerald-500/20 text-emerald-700 border border-emerald-500/30">
                   3. Enquiry
                 </div>
                 <div className={`p-1.5 rounded ${['CONTACTED', 'FOLLOW_UP', 'PROCESSING', 'COMPLETED_CLOSED'].includes(selectedLead.status)
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                  : 'bg-slate-800 text-slate-500 border border-slate-700'
+                  ? 'bg-emerald-500/20 text-emerald-700 border border-emerald-500/30'
+                  : 'bg-slate-50 text-slate-500 border border-slate-300'
                   }`}>
                   4. Admin
                 </div>
                 <div className={`p-1.5 rounded ${['FOLLOW_UP', 'PROCESSING', 'COMPLETED_CLOSED'].includes(selectedLead.status)
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                  : 'bg-slate-800 text-slate-500 border border-slate-700'
+                  ? 'bg-emerald-500/20 text-emerald-700 border border-emerald-500/30'
+                  : 'bg-slate-50 text-slate-500 border border-slate-300'
                   }`}>
                   5. Follow-up
                 </div>
                 <div className={`p-1.5 rounded ${['PROCESSING', 'COMPLETED_CLOSED'].includes(selectedLead.status) || (selectedLead.bankProcessStage && selectedLead.bankProcessStage !== 'NOT_ROUTED')
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                  : 'bg-slate-800 text-slate-500 border border-slate-700'
+                  ? 'bg-emerald-500/20 text-emerald-700 border border-emerald-500/30'
+                  : 'bg-slate-50 text-slate-500 border border-slate-300'
                   }`}>
                   6. Institution
                 </div>
@@ -2077,28 +2077,28 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
             {/* Follow-up remarks history */}
             <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
-              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                 Follow-up History & Logged Remarks:
               </div>
               {selectedLead.followUps?.length === 0 ? (
                 <p className="text-xs text-slate-500 italic">No previous follow-up remarks recorded.</p>
               ) : (
                 selectedLead.followUps.map((fu, idx) => (
-                  <div key={idx} className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs space-y-1">
-                    <div className="flex justify-between text-slate-400 text-[10px]">
+                  <div key={idx} className="p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs space-y-1">
+                    <div className="flex justify-between text-slate-500 text-[10px]">
                       <span>Date: {fu.date}</span>
-                      {fu.nextDate && <span className="text-amber-400">Next Action: {fu.nextDate}</span>}
+                      {fu.nextDate && <span className="text-amber-700">Next Action: {fu.nextDate}</span>}
                     </div>
-                    <p className="text-slate-200">{fu.notes}</p>
+                    <p className="text-slate-800">{fu.notes}</p>
                   </div>
                 ))
               )}
             </div>
 
             {/* Form to Maintain Follow-up Information and Status */}
-            <form onSubmit={handleAddFollowUp} className="space-y-3 pt-2 border-t border-slate-800">
+            <form onSubmit={handleAddFollowUp} className="space-y-3 pt-2 border-t border-slate-200">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Add Interaction / Call Remarks *
                 </label>
                 <textarea
@@ -2107,27 +2107,27 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   placeholder="Summarize interaction with customer (e.g. Document verification completed, ready for sanction)..."
                   value={followUpNotes}
                   onChange={(e) => setFollowUpNotes(e.target.value)}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
                 ></textarea>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Next Follow-up Date</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Next Follow-up Date</label>
                   <input
                     type="date"
                     value={followUpNextDate}
                     onChange={(e) => setFollowUpNextDate(e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Transition Workflow Stage</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Transition Workflow Stage</label>
                   <select
                     value={followUpNewStatus}
                     onChange={(e) => setFollowUpNewStatus(e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none font-bold"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none font-bold"
                   >
                     <option value="NEW_ENQUIRY">1. New Enquiry</option>
                     <option value="CONTACTED">2. Contacted</option>
@@ -2156,20 +2156,20 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
          ========================================================================= */}
       {showBankRoutingModal && bankRoutingLead && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 max-w-2xl w-full rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 max-h-[92vh] overflow-y-auto animate-fadeIn">
+          <div className="bg-white border border-slate-200 max-w-2xl w-full rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 max-h-[92vh] overflow-y-auto animate-fadeIn">
 
-            <div className="flex justify-between items-start border-b border-slate-800 pb-4">
+            <div className="flex justify-between items-start border-b border-slate-200 pb-4">
               <div>
-                <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-500/10 text-sky-700 border border-sky-500/20">
                   <span>Phase 6 Workflow</span>
                   <span>•</span>
                   <span>Financial Institution Routing Desk</span>
                 </div>
-                <h3 className="text-xl font-bold text-white mt-1">
+                <h3 className="text-xl font-bold text-slate-900 mt-1">
                   Route to Lending Bank / NBFC
                 </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Lead: <span className="font-mono text-indigo-400 font-bold">{bankRoutingLead.id}</span> • Customer: <span className="text-white font-bold">{bankRoutingLead.customerName}</span> (📞 {bankRoutingLead.phone})
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Lead: <span className="font-mono text-indigo-700 font-bold">{bankRoutingLead.id}</span> • Customer: <span className="text-slate-900 font-bold">{bankRoutingLead.customerName}</span> (📞 {bankRoutingLead.phone})
                 </p>
               </div>
               <button
@@ -2177,29 +2177,29 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   setShowBankRoutingModal(false);
                   setBankRoutingLead(null);
                 }}
-                className="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-sm font-bold cursor-pointer"
+                className="w-8 h-8 rounded-full bg-slate-50 text-slate-500 hover:text-slate-900 flex items-center justify-center text-sm font-bold cursor-pointer"
               >
                 ✕
               </button>
             </div>
 
             {/* Borrower Snapshot Card */}
-            <div className="p-4 rounded-2xl bg-slate-800/60 border border-slate-700/60 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase">Loan Scheme</span>
-                <span className="font-bold text-sky-400">{bankRoutingLead.productName}</span>
+                <span className="text-slate-500 block text-[10px] uppercase">Loan Scheme</span>
+                <span className="font-bold text-sky-700">{bankRoutingLead.productName}</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase">Requested Amount</span>
-                <span className="font-bold text-emerald-400">{formatCurrency(bankRoutingLead.requestedAmount)}</span>
+                <span className="text-slate-500 block text-[10px] uppercase">Requested Amount</span>
+                <span className="font-bold text-emerald-700">{formatCurrency(bankRoutingLead.requestedAmount)}</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase">Monthly Income</span>
-                <span className="font-bold text-white">{formatCurrency(bankRoutingLead.monthlyIncome)}/m</span>
+                <span className="text-slate-500 block text-[10px] uppercase">Monthly Income</span>
+                <span className="font-bold text-slate-900">{formatCurrency(bankRoutingLead.monthlyIncome)}/m</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px] uppercase">Current Pipeline Stage</span>
-                <span className="font-bold text-amber-400">{bankRoutingLead.status}</span>
+                <span className="text-slate-500 block text-[10px] uppercase">Current Pipeline Stage</span>
+                <span className="font-bold text-amber-700">{bankRoutingLead.status}</span>
               </div>
             </div>
 
@@ -2210,7 +2210,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
                 {/* 1. Select Partner Bank / NBFC */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Select Financial Institution / Bank *
                   </label>
                   <select
@@ -2226,7 +2226,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                         bankApplicationNo: `${partnerCode}-${bankRoutingLead.id.replace('LD-', '')}-${Date.now().toString().slice(-4)}`
                       });
                     }}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500 font-bold"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-sky-500 font-bold"
                   >
                     {partners.map(p => (
                       <option key={p.id} value={p.name}>
@@ -2244,7 +2244,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
                 {/* 2. Partner Bank Application Reference */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Bank Application Reference Number *
                   </label>
                   <input
@@ -2253,7 +2253,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     value={bankRoutingForm.bankApplicationNo}
                     onChange={(e) => setBankRoutingForm({ ...bankRoutingForm, bankApplicationNo: e.target.value })}
                     placeholder="e.g. HDFC-PL-2026-9041"
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white font-mono focus:outline-none focus:border-sky-500"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-900 font-mono focus:outline-none focus:border-sky-500"
                   />
                 </div>
 
@@ -2263,13 +2263,13 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
                 {/* 3. Bank Process Stage */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Applicable Bank Loan Process Stage *
                   </label>
                   <select
                     value={bankRoutingForm.bankProcessStage}
                     onChange={(e) => setBankRoutingForm({ ...bankRoutingForm, bankProcessStage: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500 font-bold"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-sky-500 font-bold"
                   >
                     <option value="SUBMITTED_TO_BANK">1. Lodged with Financial Institution (Submitted)</option>
                     <option value="DOC_VERIFICATION">2. Document Verification & Credit Underwriting</option>
@@ -2281,13 +2281,13 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
                 {/* 4. Sync Lead Pipeline Status */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Update Lead Pipeline Status
                   </label>
                   <select
                     value={bankRoutingForm.updateStatus}
                     onChange={(e) => setBankRoutingForm({ ...bankRoutingForm, updateStatus: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500 font-bold"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-sky-500 font-bold"
                   >
                     <option value="PROCESSING">Keep in Processing (Stage 4)</option>
                     <option value="COMPLETED_CLOSED">Completed / Closed (Stage 5 - Disbursed)</option>
@@ -2302,7 +2302,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
                 {/* 5. Sanctioned Amount */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Sanctioned / Approved Amount (₹)
                   </label>
                   <input
@@ -2310,13 +2310,13 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     value={bankRoutingForm.sanctionedAmount}
                     onChange={(e) => setBankRoutingForm({ ...bankRoutingForm, sanctionedAmount: e.target.value })}
                     placeholder="e.g. 500000"
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-sky-500"
                   />
                 </div>
 
                 {/* 6. Sanctioned Interest Rate */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Approved Interest Rate (% p.a.)
                   </label>
                   <input
@@ -2325,7 +2325,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     value={bankRoutingForm.sanctionedRate}
                     onChange={(e) => setBankRoutingForm({ ...bankRoutingForm, sanctionedRate: e.target.value })}
                     placeholder="e.g. 10.75"
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-sky-500"
                   />
                 </div>
 
@@ -2333,7 +2333,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
               {/* 7. Underwriting / Bank Remarks */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Bank Underwriting & Processing Remarks
                 </label>
                 <textarea
@@ -2341,23 +2341,23 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   value={bankRoutingForm.bankRemarks}
                   onChange={(e) => setBankRoutingForm({ ...bankRoutingForm, bankRemarks: e.target.value })}
                   placeholder="Enter notes from the bank loan manager, sanction terms, conditions precedent, or disbursement details..."
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-500"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-sky-500"
                 ></textarea>
               </div>
 
               {/* Statutory Indicative Notice */}
-              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs flex items-start gap-2">
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 text-xs flex items-start gap-2">
                 <span className="text-xs mt-0.5">⚠️</span>
                 <p className="text-[11px] leading-relaxed">
                   <strong>Important:</strong> EMI calculations and loan information displayed on the website are indicative. Final interest rates, eligibility, approval, sanction, tenure, processing fees and loan terms are subject to the respective lender / financial institution.
                 </p>
               </div>
 
-              <div className="flex gap-3 pt-2 border-t border-slate-800">
+              <div className="flex gap-3 pt-2 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setShowBankRoutingModal(false)}
-                  className="w-1/3 py-3 rounded-xl font-bold text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                  className="w-1/3 py-3 rounded-xl font-bold text-xs bg-slate-50 hover:bg-slate-200 text-slate-700 cursor-pointer"
                 >
                   Cancel
                 </button>
