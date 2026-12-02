@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import workflowComicImg from '../assets/workflow-comic-journey.jpg';
 import workflowComicStep1 from '../assets/workflow-comic-step1.jpg';
 
@@ -42,23 +42,16 @@ function AdminDeskComicSvg() {
       <path d="M405 144 L413 152 L428 136" fill="none" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
 
       {/* Admin Officer Character (Comic Ink Style) */}
-      {/* Chair */}
       <rect x="108" y="116" width="76" height="100" rx="16" fill="#94A3B8" stroke="#0F172A" strokeWidth="3" />
-      {/* Body / Suit */}
       <path d="M98 232 C98 175, 198 175, 198 232 Z" fill="#0A5C80" stroke="#0F172A" strokeWidth="3" />
-      {/* Shirt & Tie */}
       <polygon points="136,184 160,184 148,225" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.5" />
       <polygon points="145,190 151,190 153,218 148,224 143,218" fill="#6EA928" stroke="#0F172A" strokeWidth="2" />
-      {/* Neck & Head */}
       <rect x="140" y="160" width="16" height="22" rx="6" fill="#D99B72" stroke="#0F172A" strokeWidth="2.5" />
       <circle cx="148" cy="134" r="28" fill="#E3A882" stroke="#0F172A" strokeWidth="3" />
-      {/* Hair */}
       <path d="M120 130 C120 100, 176 100, 176 128 C168 115, 132 115, 120 130 Z" fill="#1E293B" stroke="#0F172A" strokeWidth="2.5" />
-      {/* Glasses */}
       <rect x="130" y="128" width="15" height="10" rx="3" fill="#FFFFFF" fillOpacity="0.4" stroke="#0F172A" strokeWidth="2.2" />
       <rect x="151" y="128" width="15" height="10" rx="3" fill="#FFFFFF" fillOpacity="0.4" stroke="#0F172A" strokeWidth="2.2" />
       <line x1="145" y1="133" x2="151" y2="133" stroke="#0F172A" strokeWidth="2.2" />
-      {/* Smile */}
       <path d="M140 146 Q148 153 156 146" fill="none" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
 
       {/* Floating Comic Shield Callout */}
@@ -94,7 +87,7 @@ const workflowSteps = [
     accent: 'from-cyan-500 to-emerald-500',
     image: workflowComicImg,
     renderType: 'panel',
-    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '198% 202%', backgroundPosition: '2% 8%' },
+    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '245% 245%', backgroundPosition: '8% 9%' },
     description: 'Selects the exact product suited to needs: Personal, Business, Gold, Vehicle, or Housing Loan with lowest interest rates.'
   },
   {
@@ -105,7 +98,7 @@ const workflowSteps = [
     accent: 'from-emerald-500 to-green-500',
     image: workflowComicImg,
     renderType: 'panel',
-    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '198% 202%', backgroundPosition: '98% 8%' },
+    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '245% 245%', backgroundPosition: '92% 9%' },
     description: 'Enters name, phone, email, income, and requested amount. An official Lead ID is instantly generated and stored in the database.'
   },
   {
@@ -125,7 +118,7 @@ const workflowSteps = [
     accent: 'from-purple-500 to-indigo-500',
     image: workflowComicImg,
     renderType: 'panel',
-    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '198% 202%', backgroundPosition: '2% 92%' },
+    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '245% 245%', backgroundPosition: '8% 92%' },
     description: 'Loan officer calls borrower, logs conversation remarks, collects required documents (PAN, Aadhaar, salary/ITR), and prepares credit note.'
   },
   {
@@ -136,7 +129,7 @@ const workflowSteps = [
     accent: 'from-emerald-600 to-teal-500',
     image: workflowComicImg,
     renderType: 'panel',
-    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '198% 202%', backgroundPosition: '98% 92%' },
+    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '245% 245%', backgroundPosition: '92% 92%' },
     description: 'VGS routes application to the optimal partner Bank or NBFC (SBI, HDFC, ICICI, Bajaj, Tata, Kotak) for fast underwriting and direct disbursement.'
   }
 ];
@@ -144,30 +137,15 @@ const workflowSteps = [
 export default function CustomerContactWorkflow({ onSelectProductClick }) {
   const [activeStep, setActiveStep] = useState(1);
   const [isPaused, setIsPaused] = useState(false);
-  const scrollContainerRef = useRef(null);
-  const cardRefs = useRef({});
 
   // Auto-advance steps one by one (pauses on hover)
   useEffect(() => {
     if (isPaused) return;
     const timer = setInterval(() => {
       setActiveStep((prev) => (prev >= workflowSteps.length ? 1 : prev + 1));
-    }, 3000);
+    }, 3200);
     return () => clearInterval(timer);
   }, [isPaused]);
-
-  // Smoothly scroll the left card container vertically to keep the active card centered/visible
-  useEffect(() => {
-    const container = scrollContainerRef.current;
-    const card = cardRefs.current[activeStep];
-    if (container && card) {
-      const targetTop = card.offsetTop - container.offsetTop;
-      container.scrollTo({
-        top: targetTop,
-        behavior: 'smooth'
-      });
-    }
-  }, [activeStep]);
 
   return (
     <section
@@ -211,66 +189,79 @@ export default function CustomerContactWorkflow({ onSelectProductClick }) {
           </div>
         </div>
 
-        {/* Compact 2-Column Layout: Left Vertical Auto-Scroll Cards + Right Horizontal Auto-Scroll Comic Illustrations */}
+        {/* Compact 2-Column Layout: Left Vertical Auto-Scroll Card + Right Horizontal Auto-Scroll Comic Image */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
 
-          {/* Left Side: Vertically Auto-Scrolling Cards (Compact Height to Save Space) */}
-          <div className="lg:col-span-6 relative">
-            <div
-              ref={scrollContainerRef}
-              className="h-[250px] sm:h-[275px] overflow-y-auto no-scrollbar pr-1 space-y-3 scroll-smooth"
-            >
-              {workflowSteps.map((ws) => {
-                const isActive = activeStep === ws.step;
-                return (
+          {/* Left Side: Smooth Vertical Auto-Scrolling Single-Card Viewport (Zero Top/Bottom Cropping) */}
+          <div className="lg:col-span-6">
+            <div className="relative h-[250px] sm:h-[275px] overflow-hidden rounded-3xl border border-slate-200 bg-slate-50/70 shadow-sm">
+              <div
+                className="h-full transition-transform duration-700 ease-in-out"
+                style={{ transform: `translateY(-${(activeStep - 1) * 100}%)` }}
+              >
+                {workflowSteps.map((ws) => (
                   <div
                     key={ws.step}
-                    ref={(el) => { cardRefs.current[ws.step] = el; }}
-                    onClick={() => setActiveStep(ws.step)}
-                    className={`rounded-2xl p-4 transition-all duration-300 cursor-pointer border ${
-                      isActive
-                        ? 'bg-[#E8F5D4]/45 border-[#6EA928] shadow-md shadow-[#6EA928]/10'
-                        : 'bg-slate-50 border-slate-200/80 hover:border-[#6EA928]/50 hover:bg-white opacity-75 hover:opacity-100'
-                    }`}
+                    className="h-full w-full shrink-0 p-4 sm:p-6 flex flex-col justify-between bg-white"
                   >
-                    <div className="flex items-start gap-3">
-                      <div className={`w-10 h-10 rounded-xl bg-gradient-to-tr ${ws.accent} flex items-center justify-center text-lg shadow-sm text-white shrink-0`}>
-                        {ws.icon}
-                      </div>
-
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <div>
-                            <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-tight">
-                              {ws.title}
-                            </h3>
-                            <div className="text-[10px] sm:text-[11px] font-bold text-[#6EA928] uppercase tracking-wide">
-                              {ws.subtitle}
-                            </div>
-                          </div>
-                          <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border shrink-0 ${
-                            isActive
-                              ? 'bg-[#6EA928] text-white border-[#6EA928]'
-                              : 'bg-white text-slate-600 border-slate-200'
-                          }`}>
-                            Step 0{ws.step}
-                          </span>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-12 h-12 rounded-2xl bg-gradient-to-tr ${ws.accent} flex items-center justify-center text-2xl shadow-md text-white shrink-0`}>
+                          {ws.icon}
                         </div>
-
-                        <p className="text-slate-600 text-xs leading-relaxed line-clamp-2">
-                          {ws.description}
-                        </p>
+                        <div>
+                          <div className="text-[11px] font-extrabold text-[#6EA928] uppercase tracking-wider">
+                            {ws.subtitle}
+                          </div>
+                          <h3 className="text-lg sm:text-xl font-black text-[#041E2B] leading-tight">
+                            {ws.title}
+                          </h3>
+                        </div>
                       </div>
+                      <span className="text-xs font-black px-3 py-1 rounded-full bg-[#E8F5D4] text-[#466E18] border border-[#6EA928]/40 shrink-0">
+                        Step 0{ws.step} / 06
+                      </span>
+                    </div>
+
+                    <p className="text-slate-600 text-xs sm:text-sm leading-relaxed my-2">
+                      {ws.description}
+                    </p>
+
+                    {/* Step Navigation Footer */}
+                    <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                      <div className="flex items-center gap-1.5">
+                        {workflowSteps.map((navStep) => (
+                          <button
+                            key={navStep.step}
+                            type="button"
+                            onClick={() => setActiveStep(navStep.step)}
+                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                              activeStep === navStep.step
+                                ? 'bg-[#0A5C80] text-white'
+                                : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                            }`}
+                          >
+                            0{navStep.step}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveStep((prev) => (prev >= workflowSteps.length ? 1 : prev + 1))}
+                        className="text-[11px] font-bold text-[#0A5C80] hover:text-[#6EA928] transition-colors cursor-pointer"
+                      >
+                        Next Step ↓
+                      </button>
                     </div>
                   </div>
-                );
-              })}
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* Right Side: Horizontally Auto-Scrolling Comic Illustrations (Synchronized with Active Step) */}
+          {/* Right Side: Horizontally Auto-Scrolling Comic Illustrations (Borderless Framing) */}
           <div className="lg:col-span-6">
-            <div className="relative h-[250px] sm:h-[275px] rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-md">
+            <div className="relative h-[250px] sm:h-[275px] rounded-3xl overflow-hidden border border-slate-200 bg-[#F4FAFE] shadow-md">
               {/* Horizontal Sliding Track */}
               <div
                 className="flex h-full transition-transform duration-700 ease-in-out"
