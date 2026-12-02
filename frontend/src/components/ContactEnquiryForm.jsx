@@ -394,12 +394,13 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                           setTouched(prev => ({ ...prev, customerName: true }));
                           setErrors(prev => ({ ...prev, customerName: validateName(formData.customerName) }));
                         }}
-                        className={`w-full rounded-xl px-4 py-2.5 text-slate-900 text-sm font-medium focus:outline-none focus:bg-white transition-all ${touched.customerName && errors.customerName
+                        className={`w-full rounded-xl px-4 py-2.5 text-slate-900 text-sm font-medium focus:outline-none focus:bg-white transition-all ${
+                          touched.customerName && errors.customerName
                             ? 'border-2 border-rose-400 bg-rose-50/40 focus:border-rose-500'
                             : formData.customerName.trim().length >= 3 && !errors.customerName
-                              ? 'border border-emerald-500 bg-emerald-50/20'
-                              : 'border border-slate-200 bg-slate-50/70 focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10'
-                          }`}
+                            ? 'border border-emerald-500 bg-emerald-50/20'
+                            : 'border border-slate-200 bg-slate-50/70 focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10'
+                        }`}
                       />
                       {touched.customerName && errors.customerName && (
                         <p className="mt-1 text-[11px] font-medium text-rose-600">
@@ -415,10 +416,11 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                           <span>Mobile Number *</span>
                         </label>
                         {formData.phone ? (
-                          <span className={`text-[11px] font-bold ${formData.phone.length === 10 && /^[6-9]\d{9}$/.test(formData.phone)
+                          <span className={`text-[11px] font-bold ${
+                            formData.phone.length === 10 && /^[6-9]\d{9}$/.test(formData.phone)
                               ? 'text-emerald-600'
                               : 'text-amber-600'
-                            }`}>
+                          }`}>
                             {formData.phone.length === 10 && /^[6-9]\d{9}$/.test(formData.phone)
                               ? '✔ Valid 10-digit'
                               : `${formData.phone.length}/10 digits`}
@@ -444,12 +446,13 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                             setTouched(prev => ({ ...prev, phone: true }));
                             setErrors(prev => ({ ...prev, phone: validatePhone(formData.phone) }));
                           }}
-                          className={`w-full rounded-r-xl px-4 py-2.5 text-slate-900 text-sm font-semibold tracking-wider focus:outline-none focus:bg-white transition-all ${touched.phone && errors.phone
+                          className={`w-full rounded-r-xl px-4 py-2.5 text-slate-900 text-sm font-semibold tracking-wider focus:outline-none focus:bg-white transition-all ${
+                            touched.phone && errors.phone
                               ? 'border-2 border-rose-400 bg-rose-50/40 focus:border-rose-500'
                               : formData.phone.length === 10 && /^[6-9]\d{9}$/.test(formData.phone)
-                                ? 'border border-emerald-500 bg-emerald-50/20 text-emerald-900 font-bold'
-                                : 'border border-slate-200 bg-slate-50/70 focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10'
-                            }`}
+                              ? 'border border-emerald-500 bg-emerald-50/20 text-emerald-900 font-bold'
+                              : 'border border-slate-200 bg-slate-50/70 focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10'
+                          }`}
                         />
                         {formData.phone.length === 10 && /^[6-9]\d{9}$/.test(formData.phone) && (
                           <span className="absolute right-3 top-2.5 text-emerald-600 font-bold text-base pointer-events-none">
@@ -529,10 +532,11 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                             setTouched(prev => ({ ...prev, requestedAmount: true }));
                             setErrors(prev => ({ ...prev, requestedAmount: validateAmount(formData.requestedAmount) }));
                           }}
-                          className={`w-full rounded-xl pl-8 pr-4 py-2.5 text-slate-900 text-sm focus:outline-none focus:bg-white font-bold transition-all ${touched.requestedAmount && errors.requestedAmount
+                          className={`w-full rounded-xl pl-8 pr-4 py-2.5 text-slate-900 text-sm focus:outline-none focus:bg-white font-bold transition-all ${
+                            touched.requestedAmount && errors.requestedAmount
                               ? 'border-2 border-rose-400 bg-rose-50/40 focus:border-rose-500'
                               : 'border border-slate-200 bg-slate-50/70 focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10'
-                            }`}
+                          }`}
                         />
                       </div>
                       {touched.requestedAmount && errors.requestedAmount ? (
