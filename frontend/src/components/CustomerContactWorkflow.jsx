@@ -1,10 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import workflowComicImg from '../assets/workflow-comic-journey.jpg';
-import discoveryImg from '../assets/loan-discovery-advisor.jpg';
-import personalLoanImg from '../assets/card-personal-loan.jpg';
-import digitalBankImg from '../assets/hero-digital-bank.jpg';
-import callbackAdvisorImg from '../assets/quick-callback-advisor.jpg';
-import corporateBankImg from '../assets/hero-corporate-capital.jpg';
+import workflowComicStep1 from '../assets/workflow-comic-step1.jpg';
 
 const workflowSteps = [
   {
@@ -13,7 +9,8 @@ const workflowSteps = [
     subtitle: 'Self-Service Discovery',
     icon: '👤',
     accent: 'from-blue-600 to-cyan-500',
-    image: discoveryImg,
+    image: workflowComicStep1,
+    bgStyle: null,
     description: 'Borrower visits the platform, explores loan categories, checks basic eligibility and uses the live EMI calculator to plan financing.'
   },
   {
@@ -22,7 +19,8 @@ const workflowSteps = [
     subtitle: 'Tailored Scheme Selection',
     icon: '📑',
     accent: 'from-cyan-500 to-emerald-500',
-    image: personalLoanImg,
+    image: workflowComicImg,
+    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '212% 212%', backgroundPosition: '3% 4%' },
     description: 'Selects the exact product suited to needs: Personal, Business, Gold, Vehicle, or Housing Loan with lowest interest rates.'
   },
   {
@@ -31,7 +29,8 @@ const workflowSteps = [
     subtitle: 'Digital Application Lodged',
     icon: '📝',
     accent: 'from-emerald-500 to-green-500',
-    image: digitalBankImg,
+    image: workflowComicImg,
+    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '212% 212%', backgroundPosition: '97% 4%' },
     description: 'Enters name, phone, email, income, and requested amount. An official Lead ID is instantly generated and stored in the database.'
   },
   {
@@ -41,6 +40,7 @@ const workflowSteps = [
     icon: '🛡️',
     accent: 'from-amber-500 to-orange-500',
     image: workflowComicImg,
+    bgStyle: null,
     description: 'VGS Finance administrative desk verifies applicant details, FOIR (50%) capacity, assigns a Senior Loan Officer, and initiates contact.'
   },
   {
@@ -49,7 +49,8 @@ const workflowSteps = [
     subtitle: 'Customer Outreach & KYC',
     icon: '📞',
     accent: 'from-purple-500 to-indigo-500',
-    image: callbackAdvisorImg,
+    image: workflowComicImg,
+    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '212% 212%', backgroundPosition: '3% 96%' },
     description: 'Loan officer calls borrower, logs conversation remarks, collects required documents (PAN, Aadhaar, salary/ITR), and prepares credit note.'
   },
   {
@@ -58,7 +59,8 @@ const workflowSteps = [
     subtitle: 'Bank Process & Disbursement',
     icon: '🏦',
     accent: 'from-emerald-600 to-teal-500',
-    image: corporateBankImg,
+    image: workflowComicImg,
+    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '212% 212%', backgroundPosition: '97% 96%' },
     description: 'VGS routes application to the optimal partner Bank or NBFC (SBI, HDFC, ICICI, Bajaj, Tata, Kotak) for fast underwriting and direct disbursement.'
   }
 ];
@@ -90,8 +92,6 @@ export default function CustomerContactWorkflow({ onSelectProductClick }) {
       });
     }
   }, [activeStep]);
-
-  const currentStepObj = workflowSteps.find((s) => s.step === activeStep) || workflowSteps[0];
 
   return (
     <section
@@ -135,7 +135,7 @@ export default function CustomerContactWorkflow({ onSelectProductClick }) {
           </div>
         </div>
 
-        {/* Compact 2-Column Layout: Left Vertical Auto-Scroll Cards + Right Horizontal Auto-Scroll Images */}
+        {/* Compact 2-Column Layout: Left Vertical Auto-Scroll Cards + Right Horizontal Auto-Scroll Comic Images */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
 
           {/* Left Side: Vertically Auto-Scrolling Cards (Compact Height to Save Space) */}
@@ -192,26 +192,35 @@ export default function CustomerContactWorkflow({ onSelectProductClick }) {
             </div>
           </div>
 
-          {/* Right Side: Horizontally Auto-Scrolling Related Images (Synchronized with Active Step) */}
+          {/* Right Side: Horizontally Auto-Scrolling Comic Illustrations (Synchronized with Active Step) */}
           <div className="lg:col-span-6">
-            <div className="relative h-[240px] sm:h-[260px] rounded-3xl overflow-hidden border border-slate-200 bg-slate-100 shadow-md">
+            <div className="relative h-[240px] sm:h-[260px] rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-md">
               {/* Horizontal Sliding Track */}
               <div
                 className="flex h-full transition-transform duration-700 ease-in-out"
                 style={{ transform: `translateX(-${(activeStep - 1) * 100}%)` }}
               >
                 {workflowSteps.map((ws) => (
-                  <div key={ws.step} className="w-full h-full shrink-0 relative">
-                    <img
-                      src={ws.image}
-                      alt={`Step ${ws.step}: ${ws.title} - ${ws.subtitle}`}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#041E2B]/90 via-[#041E2B]/25 to-transparent" />
+                  <div key={ws.step} className="w-full h-full shrink-0 relative bg-white">
+                    {ws.bgStyle ? (
+                      <div
+                        role="img"
+                        aria-label={`Step ${ws.step}: ${ws.title} - ${ws.subtitle}`}
+                        className="w-full h-full bg-no-repeat"
+                        style={ws.bgStyle}
+                      />
+                    ) : (
+                      <img
+                        src={ws.image}
+                        alt={`Step ${ws.step}: ${ws.title} - ${ws.subtitle}`}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#041E2B]/85 via-transparent to-transparent" />
 
                     {/* Top Badge */}
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-[#041E2B] text-[10px] font-black uppercase tracking-wider shadow-sm">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 text-[#041E2B] text-[10px] font-black uppercase tracking-wider shadow-sm border border-slate-200">
                         <span>{ws.icon}</span>
                         <span>Step 0{ws.step} of 06</span>
                       </span>
