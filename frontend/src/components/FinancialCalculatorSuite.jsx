@@ -182,11 +182,11 @@ export default function FinancialCalculatorSuite({ onApplyWithCalculation, onApp
     <section id="emi-calc" className="py-10 sm:py-14 bg-slate-50/50 border-t border-b border-slate-200/80 relative">
       <span id="eligibility" className="absolute -top-24"></span>
 
-      {/* Compact Centered Container (max-w-5xl) */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
+      {/* Compact Container (max-w-7xl to align with other section headings) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
         {/* Section Header */}
-        <div className="text-center space-y-1.5 max-w-2xl mx-auto">
+        <div className="text-left space-y-1.5 max-w-2xl">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F5D4] border border-[#6EA928]/30 text-[#0A5C80] text-[11px] font-black tracking-wide uppercase">
             <span>📊 Financial Calculation Suite</span>
           </div>
