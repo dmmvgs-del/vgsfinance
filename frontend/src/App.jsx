@@ -14,6 +14,7 @@ import Footer from './components/Footer';
 import AdminDashboard from './components/AdminDashboard';
 import LoanDetailsPage from './components/LoanDetailsPage';
 import ServicesPage from './components/ServicesPage';
+import WhatsAppStickyButton from './components/WhatsAppStickyButton';
 import { API_BASE_URL } from './config/api';
 import logoImg from './assets/Logo.jpeg';
 
@@ -263,54 +264,60 @@ function App() {
   // If Services view is active
   if (currentView === 'services') {
     return (
-      <ServicesPage
-        categories={landingData.categories || []}
-        products={landingData.products || []}
-        onSwitchToHome={() => handleSwitchView('website')}
-        onSwitchToAdmin={() => handleSwitchView('admin')}
-        onSelectProduct={handleSelectProduct}
-        onViewDetails={(prod) => {
-          setDetailedProduct(prod);
-          handleSwitchView('loan-details');
-        }}
-        onApplyClick={handleApplyClick}
-        onLeadSubmitted={fetchLandingData}
-        initialSearchFilter={searchFilterData}
-        initialCategoryId={selectedCategoryFilter}
-      />
+      <>
+        <ServicesPage
+          categories={landingData.categories || []}
+          products={landingData.products || []}
+          onSwitchToHome={() => handleSwitchView('website')}
+          onSwitchToAdmin={() => handleSwitchView('admin')}
+          onSelectProduct={handleSelectProduct}
+          onViewDetails={(prod) => {
+            setDetailedProduct(prod);
+            handleSwitchView('loan-details');
+          }}
+          onApplyClick={handleApplyClick}
+          onLeadSubmitted={fetchLandingData}
+          initialSearchFilter={searchFilterData}
+          initialCategoryId={selectedCategoryFilter}
+        />
+        <WhatsAppStickyButton />
+      </>
     );
   }
 
   // If Dedicated Loan Details Page view is active
   if (currentView === 'loan-details') {
     return (
-      <LoanDetailsPage
-        product={detailedProduct || defaultMedicalLoanProduct}
-        categories={landingData.categories || []}
-        onSwitchToHome={() => handleSwitchView('website')}
-        onSwitchToServices={() => handleSwitchView('services')}
-        onSwitchToAdmin={() => handleSwitchView('admin')}
-        onClose={() => handleSwitchView('website')}
-        onApplyNow={(data) => {
-          setSelectedProduct(data.product);
-          setPrefillData({
-            requestedAmount: data.requestedAmount,
-            tenureMonths: data.tenureMonths,
-            monthlyEmi: data.monthlyEmi,
-            productName: data.product?.name
-          });
-          handleSwitchView('website');
-          setTimeout(() => scrollToSection('contact-enquiry'), 100);
-        }}
-        onEnquireNow={(data) => {
-          setPrefillData({
-            requestedAmount: data?.requestedAmount,
-            productName: data?.product?.name || (detailedProduct || defaultMedicalLoanProduct).name
-          });
-          handleSwitchView('website');
-          setTimeout(() => scrollToSection('contact-enquiry'), 100);
-        }}
-      />
+      <>
+        <LoanDetailsPage
+          product={detailedProduct || defaultMedicalLoanProduct}
+          categories={landingData.categories || []}
+          onSwitchToHome={() => handleSwitchView('website')}
+          onSwitchToServices={() => handleSwitchView('services')}
+          onSwitchToAdmin={() => handleSwitchView('admin')}
+          onClose={() => handleSwitchView('website')}
+          onApplyNow={(data) => {
+            setSelectedProduct(data.product);
+            setPrefillData({
+              requestedAmount: data.requestedAmount,
+              tenureMonths: data.tenureMonths,
+              monthlyEmi: data.monthlyEmi,
+              productName: data.product?.name
+            });
+            handleSwitchView('website');
+            setTimeout(() => scrollToSection('contact-enquiry'), 100);
+          }}
+          onEnquireNow={(data) => {
+            setPrefillData({
+              requestedAmount: data?.requestedAmount,
+              productName: data?.product?.name || (detailedProduct || defaultMedicalLoanProduct).name
+            });
+            handleSwitchView('website');
+            setTimeout(() => scrollToSection('contact-enquiry'), 100);
+          }}
+        />
+        <WhatsAppStickyButton />
+      </>
     );
   }
 
@@ -394,6 +401,9 @@ function App() {
 
       {/* Premium Modular Footer */}
       <Footer onSwitchView={handleSwitchView} />
+
+      {/* Sticky Floating WhatsApp Button */}
+      <WhatsAppStickyButton />
 
     </div>
   );
