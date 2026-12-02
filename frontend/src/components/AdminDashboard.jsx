@@ -562,7 +562,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
   // If unauthenticated, render the Executive Admin Login screen
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-slate-50 text-slate-900 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-white text-slate-900 flex items-center justify-center p-4">
         <div className="bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full space-y-6 shadow-2xl">
           <div className="text-center space-y-2">
             <img
@@ -634,10 +634,10 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#061D28] text-slate-900 flex flex-col font-sans">
+    <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans">
 
       {/* Admin Top Bar */}
-      <div className="bg-[#041E2B] border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div className="bg-white border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div className="flex items-center gap-3">
           <img
             src={logoImg}
@@ -647,7 +647,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           <div>
             <h1 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
               VGS Finance Admin Portal
-              <span className="text-[10px] bg-[#6EA928]/20 text-[#94CF45] border border-[#6EA928]/40 px-2.5 py-0.5 rounded-full font-bold">
+              <span className="text-[10px] bg-[#6EA928]/20 text-[#466E18] border border-[#6EA928]/40 px-2.5 py-0.5 rounded-full font-bold">
                 Phase 6: Customer Contact & Institution Routing
               </span>
             </h1>
@@ -669,7 +669,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           </button>
           <button
             onClick={fetchAdminData}
-            className="px-3 py-2 rounded-xl text-xs font-semibold bg-[#062433] hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer transition-colors"
+            className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer transition-colors"
           >
             🔄 Refresh Pipeline
           </button>
@@ -689,16 +689,16 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
       </div>
 
       {/* Admin Tabs */}
-      <div className="bg-[#03141D] border-b border-slate-200 px-6 flex flex-wrap gap-4 sm:gap-6">
+      <div className="bg-white border-b border-slate-200 px-6 flex flex-wrap gap-4 sm:gap-6">
         <button
           onClick={() => setActiveAdminTab('leads')}
           className={`py-3.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeAdminTab === 'leads'
-            ? 'border-[#6EA928] text-[#94CF45]'
+            ? 'border-[#6EA928] text-[#466E18]'
             : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
         >
           <span>📋 Lead Pipeline & Workflow</span>
-          <span className="px-2 py-0.5 rounded-full bg-[#6EA928]/20 text-[#94CF45] text-[10px]">
+          <span className="px-2 py-0.5 rounded-full bg-[#6EA928]/20 text-[#466E18] text-[10px]">
             {leads.length}
           </span>
         </button>
@@ -706,7 +706,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         <button
           onClick={() => setActiveAdminTab('overview')}
           className={`py-3.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeAdminTab === 'overview'
-            ? 'border-[#6EA928] text-[#94CF45]'
+            ? 'border-[#6EA928] text-[#466E18]'
             : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
         >
@@ -716,7 +716,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         <button
           onClick={() => setActiveAdminTab('products')}
           className={`py-3.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeAdminTab === 'products'
-            ? 'border-[#6EA928] text-[#94CF45]'
+            ? 'border-[#6EA928] text-[#466E18]'
             : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
         >
@@ -726,7 +726,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         <button
           onClick={() => setActiveAdminTab('partners')}
           className={`py-3.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeAdminTab === 'partners'
-            ? 'border-[#6EA928] text-[#94CF45]'
+            ? 'border-[#6EA928] text-[#466E18]'
             : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
         >
@@ -736,7 +736,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         <button
           onClick={() => setActiveAdminTab('customers')}
           className={`py-3.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${activeAdminTab === 'customers'
-            ? 'border-[#6EA928] text-[#94CF45]'
+            ? 'border-[#6EA928] text-[#466E18]'
             : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
         >
@@ -1028,7 +1028,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                             href={`https://wa.me/${lead.phone.replace(/\D/g, '')}?text=Dear%20${encodeURIComponent(lead.customerName)},%20Greetings%20from%20VGS%20Finance.%20Your%20loan%20enquiry%20(${lead.id})%20for%20${encodeURIComponent(lead.productName)}%20is%20currently%20under%20review.`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-2.5 py-1.5 rounded-lg bg-green-600/20 hover:bg-green-600/30 text-green-300 border border-green-500/30 font-bold text-xs inline-flex items-center gap-1"
+                            className="px-2.5 py-1.5 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 font-bold text-xs inline-flex items-center gap-1"
                             title="Chat with borrower on WhatsApp"
                           >
                             💬
@@ -1275,7 +1275,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                             href={`https://wa.me/${cust.phone.replace(/\D/g, '')}?text=Dear%20${encodeURIComponent(cust.fullName)},%20Greetings%20from%20VGS%20Finance.%20How%20can%20we%20assist%20you%20with%20your%20loan%20requirements%20today?`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-2.5 py-1.5 rounded-lg bg-green-600/20 hover:bg-green-600/30 text-green-300 border border-green-500/30 font-bold text-xs inline-flex items-center gap-1"
+                            className="px-2.5 py-1.5 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 font-bold text-xs inline-flex items-center gap-1"
                             title="WhatsApp customer"
                           >
                             💬
@@ -1743,7 +1743,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   />
                   <button
                     onClick={handleTestWhatsApp}
-                    className="w-full py-2 rounded-xl bg-green-600 hover:bg-green-500 text-[11px] font-bold text-slate-900 cursor-pointer flex items-center justify-center gap-1"
+                    className="w-full py-2 rounded-xl bg-green-600 hover:bg-green-500 text-[11px] font-bold text-white cursor-pointer flex items-center justify-center gap-1"
                   >
                     💬 Dispatch WhatsApp Template
                   </button>
@@ -2018,7 +2018,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   href={`https://wa.me/${selectedLead.phone.replace(/\D/g, '')}?text=Dear%20${encodeURIComponent(selectedLead.customerName)},%20Greetings%20from%20VGS%20Finance.%20Your%20loan%20enquiry%20(${selectedLead.id})%20for%20${encodeURIComponent(selectedLead.productName)}%20is%20currently%20under%20review.`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-slate-900 font-bold inline-flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white font-bold inline-flex items-center gap-1"
                 >
                   💬 WhatsApp
                 </a>
