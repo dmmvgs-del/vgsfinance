@@ -2,6 +2,79 @@ import { useState, useEffect, useRef } from 'react';
 import workflowComicImg from '../assets/workflow-comic-journey.jpg';
 import workflowComicStep1 from '../assets/workflow-comic-step1.jpg';
 
+function AdminDeskComicSvg() {
+  return (
+    <svg
+      viewBox="0 0 640 300"
+      className="w-full h-full bg-gradient-to-br from-[#EBF6FC] via-[#F7FBFE] to-[#EAF5E1]"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-label="Step 4: Admin Desk - Centralized Lead Triage Comic Illustration"
+    >
+      {/* Subtle Comic Background Blobs */}
+      <circle cx="120" cy="70" r="85" fill="#D4ECF9" opacity="0.7" />
+      <circle cx="520" cy="210" r="95" fill="#DCF0C7" opacity="0.7" />
+
+      {/* Desk */}
+      <rect x="40" y="232" width="560" height="16" rx="6" fill="#CBD5E1" stroke="#0F172A" strokeWidth="3" />
+      <rect x="65" y="248" width="510" height="52" fill="#E2E8F0" stroke="#0F172A" strokeWidth="3" />
+
+      {/* Monitor Stand & Screen */}
+      <rect x="330" y="205" width="30" height="28" fill="#64748B" stroke="#0F172A" strokeWidth="3" />
+      <rect x="305" y="226" width="80" height="8" rx="4" fill="#475569" stroke="#0F172A" strokeWidth="2.5" />
+      <rect x="245" y="72" width="215" height="136" rx="12" fill="#0F172A" stroke="#0F172A" strokeWidth="3" />
+      <rect x="253" y="80" width="199" height="118" rx="8" fill="#FFFFFF" />
+
+      {/* Monitor Header Bar */}
+      <rect x="253" y="80" width="199" height="24" rx="6" fill="#0A5C80" />
+      <circle cx="267" cy="92" r="4" fill="#94CF45" />
+      <circle cx="279" cy="92" r="4" fill="#FBBF24" />
+      <rect x="292" y="88" width="90" height="8" rx="4" fill="#FFFFFF" opacity="0.85" />
+
+      {/* Monitor UI Lines (FOIR & KYC Verification) */}
+      <rect x="267" y="114" width="100" height="12" rx="4" fill="#E2E8F0" />
+      <rect x="267" y="134" width="125" height="10" rx="4" fill="#CBD5E1" />
+      <rect x="267" y="152" width="85" height="10" rx="4" fill="#CBD5E1" />
+      <rect x="267" y="170" width="110" height="14" rx="5" fill="#E8F5D4" stroke="#6EA928" strokeWidth="2" />
+
+      {/* Green Shield Checkmark Badge on Monitor */}
+      <circle cx="416" cy="144" r="24" fill="#6EA928" stroke="#0F172A" strokeWidth="3" />
+      <path d="M405 144 L413 152 L428 136" fill="none" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+
+      {/* Admin Officer Character (Comic Ink Style) */}
+      {/* Chair */}
+      <rect x="108" y="116" width="76" height="100" rx="16" fill="#94A3B8" stroke="#0F172A" strokeWidth="3" />
+      {/* Body / Suit */}
+      <path d="M98 232 C98 175, 198 175, 198 232 Z" fill="#0A5C80" stroke="#0F172A" strokeWidth="3" />
+      {/* Shirt & Tie */}
+      <polygon points="136,184 160,184 148,225" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.5" />
+      <polygon points="145,190 151,190 153,218 148,224 143,218" fill="#6EA928" stroke="#0F172A" strokeWidth="2" />
+      {/* Neck & Head */}
+      <rect x="140" y="160" width="16" height="22" rx="6" fill="#D99B72" stroke="#0F172A" strokeWidth="2.5" />
+      <circle cx="148" cy="134" r="28" fill="#E3A882" stroke="#0F172A" strokeWidth="3" />
+      {/* Hair */}
+      <path d="M120 130 C120 100, 176 100, 176 128 C168 115, 132 115, 120 130 Z" fill="#1E293B" stroke="#0F172A" strokeWidth="2.5" />
+      {/* Glasses */}
+      <rect x="130" y="128" width="15" height="10" rx="3" fill="#FFFFFF" fillOpacity="0.4" stroke="#0F172A" strokeWidth="2.2" />
+      <rect x="151" y="128" width="15" height="10" rx="3" fill="#FFFFFF" fillOpacity="0.4" stroke="#0F172A" strokeWidth="2.2" />
+      <line x1="145" y1="133" x2="151" y2="133" stroke="#0F172A" strokeWidth="2.2" />
+      {/* Smile */}
+      <path d="M140 146 Q148 153 156 146" fill="none" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
+
+      {/* Floating Comic Shield Callout */}
+      <g transform="translate(500, 74)">
+        <circle cx="38" cy="38" r="34" fill="#FFFFFF" stroke="#0F172A" strokeWidth="3" />
+        <path d="M38 16 L54 23 V37 C54 48 46 56 38 60 C30 56 22 48 22 37 V23 Z" fill="#0A5C80" stroke="#0F172A" strokeWidth="2.5" />
+        <path d="M31 38 L36 43 L46 32" fill="none" stroke="#94CF45" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+
+      {/* Document Folder on Desk */}
+      <rect x="480" y="210" width="68" height="22" rx="4" fill="#FDE68A" stroke="#0F172A" strokeWidth="2.5" />
+      <rect x="488" y="204" width="52" height="10" rx="3" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+    </svg>
+  );
+}
+
 const workflowSteps = [
   {
     step: 1,
@@ -10,7 +83,7 @@ const workflowSteps = [
     icon: '👤',
     accent: 'from-blue-600 to-cyan-500',
     image: workflowComicStep1,
-    bgStyle: null,
+    renderType: 'img',
     description: 'Borrower visits the platform, explores loan categories, checks basic eligibility and uses the live EMI calculator to plan financing.'
   },
   {
@@ -20,7 +93,8 @@ const workflowSteps = [
     icon: '📑',
     accent: 'from-cyan-500 to-emerald-500',
     image: workflowComicImg,
-    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '212% 212%', backgroundPosition: '3% 4%' },
+    renderType: 'panel',
+    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '198% 202%', backgroundPosition: '2% 8%' },
     description: 'Selects the exact product suited to needs: Personal, Business, Gold, Vehicle, or Housing Loan with lowest interest rates.'
   },
   {
@@ -30,7 +104,8 @@ const workflowSteps = [
     icon: '📝',
     accent: 'from-emerald-500 to-green-500',
     image: workflowComicImg,
-    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '212% 212%', backgroundPosition: '97% 4%' },
+    renderType: 'panel',
+    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '198% 202%', backgroundPosition: '98% 8%' },
     description: 'Enters name, phone, email, income, and requested amount. An official Lead ID is instantly generated and stored in the database.'
   },
   {
@@ -39,8 +114,7 @@ const workflowSteps = [
     subtitle: 'Centralized Lead Triage',
     icon: '🛡️',
     accent: 'from-amber-500 to-orange-500',
-    image: workflowComicImg,
-    bgStyle: null,
+    renderType: 'svg',
     description: 'VGS Finance administrative desk verifies applicant details, FOIR (50%) capacity, assigns a Senior Loan Officer, and initiates contact.'
   },
   {
@@ -50,7 +124,8 @@ const workflowSteps = [
     icon: '📞',
     accent: 'from-purple-500 to-indigo-500',
     image: workflowComicImg,
-    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '212% 212%', backgroundPosition: '3% 96%' },
+    renderType: 'panel',
+    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '198% 202%', backgroundPosition: '2% 92%' },
     description: 'Loan officer calls borrower, logs conversation remarks, collects required documents (PAN, Aadhaar, salary/ITR), and prepares credit note.'
   },
   {
@@ -60,7 +135,8 @@ const workflowSteps = [
     icon: '🏦',
     accent: 'from-emerald-600 to-teal-500',
     image: workflowComicImg,
-    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '212% 212%', backgroundPosition: '97% 96%' },
+    renderType: 'panel',
+    bgStyle: { backgroundImage: `url(${workflowComicImg})`, backgroundSize: '198% 202%', backgroundPosition: '98% 92%' },
     description: 'VGS routes application to the optimal partner Bank or NBFC (SBI, HDFC, ICICI, Bajaj, Tata, Kotak) for fast underwriting and direct disbursement.'
   }
 ];
@@ -135,14 +211,14 @@ export default function CustomerContactWorkflow({ onSelectProductClick }) {
           </div>
         </div>
 
-        {/* Compact 2-Column Layout: Left Vertical Auto-Scroll Cards + Right Horizontal Auto-Scroll Comic Images */}
+        {/* Compact 2-Column Layout: Left Vertical Auto-Scroll Cards + Right Horizontal Auto-Scroll Comic Illustrations */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
 
           {/* Left Side: Vertically Auto-Scrolling Cards (Compact Height to Save Space) */}
           <div className="lg:col-span-6 relative">
             <div
               ref={scrollContainerRef}
-              className="h-[240px] sm:h-[260px] overflow-y-auto no-scrollbar pr-1 space-y-3 scroll-smooth"
+              className="h-[250px] sm:h-[275px] overflow-y-auto no-scrollbar pr-1 space-y-3 scroll-smooth"
             >
               {workflowSteps.map((ws) => {
                 const isActive = activeStep === ws.step;
@@ -194,15 +270,17 @@ export default function CustomerContactWorkflow({ onSelectProductClick }) {
 
           {/* Right Side: Horizontally Auto-Scrolling Comic Illustrations (Synchronized with Active Step) */}
           <div className="lg:col-span-6">
-            <div className="relative h-[240px] sm:h-[260px] rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-md">
+            <div className="relative h-[250px] sm:h-[275px] rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-md">
               {/* Horizontal Sliding Track */}
               <div
                 className="flex h-full transition-transform duration-700 ease-in-out"
                 style={{ transform: `translateX(-${(activeStep - 1) * 100}%)` }}
               >
                 {workflowSteps.map((ws) => (
-                  <div key={ws.step} className="w-full h-full shrink-0 relative bg-white">
-                    {ws.bgStyle ? (
+                  <div key={ws.step} className="w-full h-full shrink-0 relative bg-[#F4FAFE]">
+                    {ws.renderType === 'svg' ? (
+                      <AdminDeskComicSvg />
+                    ) : ws.renderType === 'panel' ? (
                       <div
                         role="img"
                         aria-label={`Step ${ws.step}: ${ws.title} - ${ws.subtitle}`}
@@ -213,7 +291,7 @@ export default function CustomerContactWorkflow({ onSelectProductClick }) {
                       <img
                         src={ws.image}
                         alt={`Step ${ws.step}: ${ws.title} - ${ws.subtitle}`}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover object-top"
                       />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#041E2B]/85 via-transparent to-transparent" />
