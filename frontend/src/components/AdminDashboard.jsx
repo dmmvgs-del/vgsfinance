@@ -1049,13 +1049,20 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                   {phase4Stages.map((st) => {
-                    const count = getStageCount(st.key);
+                    const count = leads.filter(l => {
+                      if (st.key === 'NEW_ENQUIRY') return ['NEW_ENQUIRY', 'NEW'].includes(l.status);
+                      if (st.key === 'CONTACTED') return l.status === 'CONTACTED';
+                      if (st.key === 'FOLLOW_UP') return l.status === 'FOLLOW_UP';
+                      if (st.key === 'PROCESSING') return ['PROCESSING', 'DOCUMENT_COLLECTION', 'DOCUMENT_PROCESSING'].includes(l.status);
+                      if (st.key === 'COMPLETED_CLOSED') return ['COMPLETED_CLOSED', 'CONVERTED_DISBURSED'].includes(l.status);
+                      return false;
+                    }).length;
                     const pct = leads.length > 0 ? Math.round((count / leads.length) * 100) : 0;
                     return (
                       <button
                         key={st.key}
                         onClick={() => {
-                          setStageFilter(st.key);
+                          setStatusFilter(st.key);
                           setActiveAdminTab('leads');
                         }}
                         className="p-3.5 rounded-xl bg-slate-50 hover:bg-[#E8F5D4]/50 border border-slate-200 hover:border-[#6EA928]/50 text-left transition-all cursor-pointer space-y-2"
