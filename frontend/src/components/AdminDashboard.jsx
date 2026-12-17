@@ -11,7 +11,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
-  const [activeAdminTab, setActiveAdminTab] = useState('leads'); // 'leads' | 'overview' | 'products' | 'partners' | 'customers' | 'admins' | 'cms' | 'cloud'
+  const [activeAdminTab, setActiveAdminTab] = useState('dashboard'); // 'dashboard' | 'leads' | 'overview' | 'products' | 'partners' | 'customers' | 'admins' | 'cms' | 'cloud'
   const [leads, setLeads] = useState([]);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -783,6 +783,22 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
             <nav className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
               <button
+                onClick={() => setActiveAdminTab('dashboard')}
+                className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between gap-2 cursor-pointer text-left ${activeAdminTab === 'dashboard'
+                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
+                  }`}
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <span>🏠</span>
+                  <span className="truncate">Dashboard (All Details)</span>
+                </span>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'dashboard' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
+                  Live
+                </span>
+              </button>
+
+              <button
                 onClick={() => setActiveAdminTab('leads')}
                 className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between gap-2 cursor-pointer text-left ${activeAdminTab === 'leads'
                   ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
@@ -900,6 +916,347 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
         {/* Right Side: Related Data Main Body */}
         <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 bg-white space-y-6">
+
+        {/* TAB 0: Comprehensive Executive Admin Dashboard (Every Detail) */}
+        {activeAdminTab === 'dashboard' && (() => {
+          const totalRequestedAmt = leads.reduce((sum, l) => sum + Number(l.requestedAmount || 0), 0);
+          const completedLeads = leads.filter((l) => ['COMPLETED_CLOSED', 'CONVERTED_DISBURSED'].includes(l.status));
+          const totalDisbursedAmt = completedLeads.reduce((sum, l) => sum + Number(l.requestedAmount || 0), 0);
+          const newLeadsCount = leads.filter((l) => ['NEW_ENQUIRY', 'NEW'].includes(l.status)).length;
+          const activeProcessCount = leads.filter((l) => ['CONTACTED', 'FOLLOW_UP', 'PROCESSING', 'DOCUMENT_COLLECTION'].includes(l.status)).length;
+          const totalSubLoansCount = products.reduce((sum, p) => sum + getSubLoansForProduct(p).length, 0);
+
+          // Aggregate demand by Main Loan & Sub-Loan
+          const loanDemandMap = {};
+          leads.forEach((l) => {
+            const p = parseLeadDetails(l);
+            const key = `${p.mainLoan}|||${p.subLoan}`;
+            if (!loanDemandMap[key]) {
+              loanDemandMap[key] = { mainLoan: p.mainLoan, subLoan: p.subLoan, count: 0, volume: 0 };
+            }
+            loanDemandMap[key].count += 1;
+            loanDemandMap[key].volume += Number(l.requestedAmount || 0);
+          });
+          const loanDemandList = Object.values(loanDemandMap).sort((a, b) => b.count - a.count);
+
+          // Aggregate by Assigned Bank
+          const bankCounts = {};
+          leads.forEach((l) => {
+            const bank = l.assignedBank && l.assignedBank !== 'Not Assigned Yet' ? l.assignedBank : 'Unassigned';
+            bankCounts[bank] = (bankCounts[bank] || 0) + 1;
+          });
+          const bankDistribution = Object.entries(bankCounts).sort((a, b) => b[1] - a[1]);
+
+          return (
+            <div className="space-y-6">
+              {/* Executive Welcome & Quick Action Bar */}
+              <div className="rounded-3xl bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#1D6F42] text-white p-6 shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-wider text-[#9BE048]">
+                    <span>⚡ Live Command Overview</span>
+                    <span>•</span>
+                    <span>Real-Time Database Sync</span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+                    VGS Financial Services — Complete Admin Dashboard
+                  </h2>
+                  <p className="text-xs text-white/80 max-w-2xl">
+                    Unified snapshot of all customer enquiries, requester details, main loans & sub-loans, bank routing, KYC customers, partners, and staff.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => setActiveAdminTab('leads')}
+                    className="px-3.5 py-2 rounded-xl bg-[#6EA928] hover:bg-[#5f9321] text-white text-xs font-bold cursor-pointer shadow-md"
+                  >
+                    📋 Manage All Leads ({leads.length})
+                  </button>
+                  <button
+                    onClick={() => setActiveAdminTab('products')}
+                    className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold cursor-pointer"
+                  >
+                    ⚙️ Loans & Sub-Loans
+                  </button>
+                  <button
+                    onClick={() => setActiveAdminTab('partners')}
+                    className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold cursor-pointer"
+                  >
+                    🏦 Banks ({partners.length})
+                  </button>
+                </div>
+              </div>
+
+              {/* 6 Comprehensive KPI Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Enquiries</div>
+                  <div className="text-2xl font-black text-[#041E2B] mt-1">{leads.length}</div>
+                  <div className="text-[11px] font-bold text-[#0A5C80] mt-1">{newLeadsCount} New Waiting</div>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Requested Volume</div>
+                  <div className="text-xl font-black text-[#0A5C80] mt-1">{formatCurrency(totalRequestedAmt)}</div>
+                  <div className="text-[11px] text-slate-500 mt-1">Across all requests</div>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Disbursed / Closed</div>
+                  <div className="text-xl font-black text-[#466E18] mt-1">{formatCurrency(totalDisbursedAmt)}</div>
+                  <div className="text-[11px] font-bold text-[#6EA928] mt-1">{completedLeads.length} Loans Disbursed</div>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Active Processing</div>
+                  <div className="text-2xl font-black text-amber-600 mt-1">{activeProcessCount}</div>
+                  <div className="text-[11px] text-slate-500 mt-1">Follow-up & Bank Stage</div>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Loans & Sub-Loans</div>
+                  <div className="text-2xl font-black text-[#041E2B] mt-1">{products.length} <span className="text-sm font-bold text-[#6EA928]">/ {totalSubLoansCount}</span></div>
+                  <div className="text-[11px] text-slate-500 mt-1">{categories.length} Categories</div>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Banks, KYC & Staff</div>
+                  <div className="text-2xl font-black text-[#0A5C80] mt-1">{partners.length} <span className="text-xs font-bold text-slate-500">Banks</span></div>
+                  <div className="text-[11px] text-slate-600 mt-1">{customers.length} KYC • {adminUsers.length} Staff</div>
+                </div>
+              </div>
+
+              {/* Pipeline Stage Progress Strip */}
+              <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-[#041E2B]">
+                    🔄 Live Workflow Stage Breakdown (Click any stage to filter)
+                  </h3>
+                  <button
+                    onClick={() => setActiveAdminTab('overview')}
+                    className="text-[11px] font-bold text-[#0A5C80] hover:underline cursor-pointer"
+                  >
+                    Open Full Funnel Reports ➔
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                  {phase4Stages.map((st) => {
+                    const count = getStageCount(st.key);
+                    const pct = leads.length > 0 ? Math.round((count / leads.length) * 100) : 0;
+                    return (
+                      <button
+                        key={st.key}
+                        onClick={() => {
+                          setStageFilter(st.key);
+                          setActiveAdminTab('leads');
+                        }}
+                        className="p-3.5 rounded-xl bg-slate-50 hover:bg-[#E8F5D4]/50 border border-slate-200 hover:border-[#6EA928]/50 text-left transition-all cursor-pointer space-y-2"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-lg">{st.icon}</span>
+                          <span className="text-lg font-black text-[#041E2B]">{count}</span>
+                        </div>
+                        <div className="text-[11px] font-bold text-slate-700 truncate">{st.label}</div>
+                        <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                          <div className="h-full bg-gradient-to-r from-[#0A5C80] to-[#6EA928]" style={{ width: `${pct}%` }} />
+                        </div>
+                        <div className="text-[10px] text-slate-500 font-semibold">{pct}% of total</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Recent Loan Enquiries & Full Requester Snapshot Table */}
+              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
+                <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-black text-[#041E2B]">🧾 Recent Customer Loan Requests & Requester Details</h3>
+                    <p className="text-[11px] text-slate-500">Latest enquiries showing applicant info, main loan, sub-loan, income, and bank status</p>
+                  </div>
+                  <button
+                    onClick={() => setActiveAdminTab('leads')}
+                    className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white text-xs font-bold cursor-pointer self-start sm:self-auto"
+                  >
+                    View All {leads.length} Leads ➔
+                  </button>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs text-slate-700">
+                    <thead className="bg-gradient-to-r from-[#041E2B] to-[#0A5C80] text-white uppercase text-[11px] font-bold">
+                      <tr>
+                        <th className="px-4 py-3">Lead ID & Date</th>
+                        <th className="px-4 py-3">Requester Details</th>
+                        <th className="px-4 py-3">Main Loan & Sub-Loan</th>
+                        <th className="px-4 py-3">Stage & Bank</th>
+                        <th className="px-4 py-3 text-right">Full Details</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200/70">
+                      {leads.slice(0, 6).map((lead) => {
+                        const parsed = parseLeadDetails(lead);
+                        const dt = lead.createdAt
+                          ? new Date(lead.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                          : 'Recent';
+                        return (
+                          <tr key={lead.id} className="hover:bg-slate-50 transition-colors">
+                            <td className="px-4 py-3 whitespace-nowrap">
+                              <div className="font-mono font-black text-[#0A5C80]">{lead.id}</div>
+                              <div className="text-[10px] text-slate-500">{dt}</div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="font-bold text-slate-900">{lead.customerName}</div>
+                              <div className="text-[11px] text-slate-600">
+                                📞 {lead.phone} • 📍 {lead.city || 'India'} {lead.email ? `• ✉️ ${lead.email}` : ''}
+                              </div>
+                              <div className="text-[10px] text-[#466E18] font-bold mt-0.5">
+                                {lead.employmentType || 'Salaried'} • Income: {formatCurrency(lead.monthlyIncome)}/m
+                              </div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="font-black text-[#041E2B]">{formatCurrency(lead.requestedAmount)}</div>
+                              <div className="text-[11px] font-bold text-[#0A5C80]">{parsed.mainLoan}</div>
+                              <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-[10px] font-bold">
+                                Sub: {parsed.subLoan}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3">
+                              <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStageBadgeStyle(lead.status)}`}>
+                                {formatStageLabel(lead.status)}
+                              </span>
+                              <div className="text-[10px] text-slate-600 mt-1 font-semibold">
+                                🏦 {lead.assignedBank || 'Not Assigned Yet'}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 text-right whitespace-nowrap">
+                              <button
+                                onClick={() => {
+                                  setSelectedLead(lead);
+                                  setFollowUpNewStatus(lead.status);
+                                }}
+                                className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white text-xs font-bold cursor-pointer"
+                              >
+                                👁️ View Details
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* 2-Column Analytics: Loan/Sub-Loan Demand + Bank Distribution & Quick Module Access */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Main Loan & Sub-Loan Demand Table */}
+                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                  <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                    <h3 className="text-sm font-black text-[#041E2B]">📌 Requests by Main Loan & Sub-Loan</h3>
+                    <button
+                      onClick={() => setActiveAdminTab('products')}
+                      className="text-[11px] font-bold text-[#0A5C80] hover:underline cursor-pointer"
+                    >
+                      Master Table ➔
+                    </button>
+                  </div>
+                  <div className="overflow-x-auto max-h-72">
+                    <table className="w-full text-left text-xs text-slate-700">
+                      <thead className="bg-slate-100 text-[10px] uppercase text-slate-600 font-bold border-b border-slate-200">
+                        <tr>
+                          <th className="px-4 py-2.5">Main Loan</th>
+                          <th className="px-4 py-2.5">Sub-Loan / Variant</th>
+                          <th className="px-4 py-2.5 text-center">Requests</th>
+                          <th className="px-4 py-2.5 text-right">Total Volume</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200/70">
+                        {loanDemandList.length === 0 ? (
+                          <tr>
+                            <td colSpan={4} className="px-4 py-6 text-center text-slate-400">No loan requests yet.</td>
+                          </tr>
+                        ) : (
+                          loanDemandList.map((item, idx) => (
+                            <tr key={idx} className="hover:bg-slate-50">
+                              <td className="px-4 py-2.5 font-bold text-[#041E2B]">{item.mainLoan}</td>
+                              <td className="px-4 py-2.5">
+                                <span className="px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] text-[10px] font-bold">
+                                  {item.subLoan}
+                                </span>
+                              </td>
+                              <td className="px-4 py-2.5 text-center font-black text-[#0A5C80]">{item.count}</td>
+                              <td className="px-4 py-2.5 text-right font-bold text-slate-900">{formatCurrency(item.volume)}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Partner Bank Distribution & Quick Module Shortcuts */}
+                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
+                  <div>
+                    <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                      <h3 className="text-sm font-black text-[#041E2B]">🏦 Bank / NBFC Routing Distribution</h3>
+                      <button
+                        onClick={() => setActiveAdminTab('partners')}
+                        className="text-[11px] font-bold text-[#0A5C80] hover:underline cursor-pointer"
+                      >
+                        Manage Partners ➔
+                      </button>
+                    </div>
+                    <div className="p-4 space-y-2.5 max-h-56 overflow-y-auto">
+                      {bankDistribution.map(([bankName, count]) => {
+                        const pct = leads.length > 0 ? Math.round((count / leads.length) * 100) : 0;
+                        return (
+                          <div key={bankName} className="space-y-1">
+                            <div className="flex justify-between text-xs font-bold">
+                              <span className={bankName === 'Unassigned' ? 'text-amber-700' : 'text-slate-800'}>
+                                {bankName === 'Unassigned' ? '⏳ Unassigned / Pending Routing' : `🏦 ${bankName}`}
+                              </span>
+                              <span className="text-[#0A5C80]">{count} leads ({pct}%)</span>
+                            </div>
+                            <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${bankName === 'Unassigned' ? 'bg-amber-500' : 'bg-gradient-to-r from-[#0A5C80] to-[#6EA928]'}`}
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Quick Module Links */}
+                  <div className="p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-3 gap-2">
+                    <button
+                      onClick={() => setActiveAdminTab('customers')}
+                      className="p-2.5 rounded-xl bg-white hover:bg-[#E8F5D4]/40 border border-slate-200 text-left cursor-pointer transition-colors"
+                    >
+                      <div className="text-xs font-black text-[#041E2B]">👤 {customers.length} KYC</div>
+                      <div className="text-[10px] text-slate-500">Customer Profiles</div>
+                    </button>
+                    <button
+                      onClick={() => setActiveAdminTab('admins')}
+                      className="p-2.5 rounded-xl bg-white hover:bg-[#E8F5D4]/40 border border-slate-200 text-left cursor-pointer transition-colors"
+                    >
+                      <div className="text-xs font-black text-[#041E2B]">🛡️ {adminUsers.length} Staff</div>
+                      <div className="text-[10px] text-slate-500">Roles & Access</div>
+                    </button>
+                    <button
+                      onClick={() => setActiveAdminTab('cms')}
+                      className="p-2.5 rounded-xl bg-white hover:bg-[#E8F5D4]/40 border border-slate-200 text-left cursor-pointer transition-colors"
+                    >
+                      <div className="text-xs font-black text-[#041E2B]">📝 CMS</div>
+                      <div className="text-[10px] text-slate-500">Website Content</div>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* TAB 1: Phase 4 Lead Management Workflow */}
         {activeAdminTab === 'leads' && (
