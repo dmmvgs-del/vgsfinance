@@ -15,6 +15,7 @@ import AdminDashboard from './components/AdminDashboard';
 import LoanDetailsPage from './components/LoanDetailsPage';
 import ServicesPage from './components/ServicesPage';
 import WhatsAppStickyButton from './components/WhatsAppStickyButton';
+import BrandPreloader from './components/BrandPreloader';
 import { API_BASE_URL } from './config/api';
 import logoImg from './assets/Logo.jpeg';
 
@@ -265,6 +266,7 @@ function App() {
   if (currentView === 'services') {
     return (
       <>
+        <BrandPreloader />
         <ServicesPage
           categories={landingData.categories || []}
           products={landingData.products || []}
@@ -289,6 +291,7 @@ function App() {
   if (currentView === 'loan-details') {
     return (
       <>
+        <BrandPreloader />
         <LoanDetailsPage
           product={detailedProduct || defaultMedicalLoanProduct}
           categories={landingData.categories || []}
@@ -324,6 +327,7 @@ function App() {
   // Public Landing Website view (Home Page Scope)
   return (
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-[#6EA928] selection:text-white">
+      <BrandPreloader />
 
       {/* Top Header & Navigation */}
       <Navbar

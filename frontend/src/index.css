@@ -112,4 +112,53 @@ article p,
   animation: kenBurns 14s ease-in-out infinite;
 }
 
+@keyframes logoReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.72) translateY(10px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes splashProgress {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes textRise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+    letter-spacing: 0.14em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0.02em;
+  }
+}
+
+.animate-logo-reveal {
+  animation: logoReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-splash-progress {
+  animation: splashProgress 1.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-text-rise {
+  animation: textRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
 
