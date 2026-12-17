@@ -49,6 +49,33 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
   const [errorMessage, setErrorMessage] = useState(null);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+  const [docTypeToAdd, setDocTypeToAdd] = useState('Aadhaar Card');
+  const [attachedDocs, setAttachedDocs] = useState([]);
+
+  const handleDocumentAttach = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMessage('File size must be under 5 MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setAttachedDocs((prev) => [
+        ...prev,
+        {
+          id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          documentType: docTypeToAdd,
+          fileName: file.name,
+          fileType: file.type || 'application/octet-stream',
+          fileSize: file.size,
+          fileData: reader.result
+        }
+      ]);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
 
   const validatePhone = (num) => {
     if (!num || !num.trim()) return 'Mobile number is required';
@@ -180,7 +207,30 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
       const data = await res.json();
 
       if (res.ok) {
-        setSubmittedLead(data.data);
+        const createdLead = data.data;
+        if (attachedDocs.length > 0) {
+          await Promise.all(
+            attachedDocs.map((doc) =>
+              fetch(`${API_BASE_URL}/api/documents`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  leadId: createdLead?.id || null,
+                  customerId: createdLead?.customerId || null,
+                  customerName: formData.customerName,
+                  phone: formData.phone,
+                  documentType: doc.documentType,
+                  fileName: doc.fileName,
+                  fileType: doc.fileType,
+                  fileSize: doc.fileSize,
+                  fileData: doc.fileData
+                })
+              })
+            )
+          );
+          setAttachedDocs([]);
+        }
+        setSubmittedLead(createdLead);
         setFormData({
           productName: 'Personal Loan',
           customerName: '',
@@ -786,6 +836,59 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                       onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                       className="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-900 text-xs focus:outline-none focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10 focus:bg-white transition-all"
                     ></textarea>
+                  </div>
+
+                  {/* Row 7: Customer KYC Document Upload (Optional, Admin-Controlled Access) */}
+                  <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-200 space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A5C80]">
+                        📎 Upload KYC / Loan Documents (Optional)
+                      </span>
+                      <span className="text-[10px] font-semibold text-slate-500">
+                        PDF, JPG, PNG (Max 5 MB each) • Protected by Admin
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+                      <select
+                        value={docTypeToAdd}
+                        onChange={(e) => setDocTypeToAdd(e.target.value)}
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#0A5C80]"
+                      >
+                        <option value="Aadhaar Card">Aadhaar Card</option>
+                        <option value="PAN Card">PAN Card</option>
+                        <option value="6 Months Bank Statement">6 Months Bank Statement</option>
+                        <option value="3 Months Pay Slips">3 Months Pay Slips</option>
+                        <option value="Office / Address Proof">Office / Address Proof</option>
+                        <option value="Other Loan Document">Other Loan Document</option>
+                      </select>
+                      <label className="w-full px-3.5 py-2 rounded-xl bg-white hover:bg-[#E8F5D4]/40 border border-dashed border-[#0A5C80]/50 text-[#0A5C80] text-xs font-bold text-center cursor-pointer transition-colors">
+                        + Choose File to Attach
+                        <input
+                          type="file"
+                          accept=".pdf,image/*"
+                          onChange={handleDocumentAttach}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+                    {attachedDocs.length > 0 && (
+                      <div className="space-y-1.5">
+                        {attachedDocs.map((d) => (
+                          <div key={d.id} className="flex items-center justify-between bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs">
+                            <span className="truncate font-semibold text-slate-700">
+                              📄 <strong className="text-[#0A5C80]">{d.documentType}:</strong> {d.fileName}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setAttachedDocs((prev) => prev.filter((item) => item.id !== d.id))}
+                              className="text-rose-600 font-bold text-[11px] hover:underline ml-2 cursor-pointer"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {/* Statutory Regulatory Notice */}

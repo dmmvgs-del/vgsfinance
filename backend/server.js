@@ -14,7 +14,8 @@ const {
   FollowUp,
   Loan,
   AdminUser,
-  WebsiteContent
+  WebsiteContent,
+  CustomerDocument
 } = require('./database/models');
 
 const { sendOTP, verifyOTP } = require('./services/smsOtpService');
@@ -26,7 +27,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '15mb' }));
 
 // Helper: Reducing Balance EMI formula
 function calculateEMI(principal, annualRate, tenureMonths) {
@@ -1048,6 +1049,122 @@ app.post('/api/financial/verify-bank', async (req, res) => {
     const result = await verifyBankAccount(accountNumber, ifscCode, accountHolderName);
     if (!result.success) return res.status(400).json(result);
     res.json(result);
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 20B. Customer Uploaded Documents & Admin Employee-Visibility Control (`customer_documents`)
+app.get('/api/documents', async (req, res) => {
+  try {
+    const { leadId, phone, role, userId } = req.query;
+    const whereClause = {};
+    if (leadId) whereClause.leadId = leadId;
+    if (phone) whereClause.phone = phone;
+
+    const docs = await CustomerDocument.findAll({
+      where: whereClause,
+      order: [['createdAt', 'DESC']]
+    });
+
+    const isSuperAdmin = !role || role === 'SUPER_ADMIN';
+    let employeeHasDocPermission = false;
+
+    if (!isSuperAdmin && userId) {
+      const staff = await AdminUser.findByPk(userId);
+      const perms = Array.isArray(staff?.permissions) ? staff.permissions : [];
+      employeeHasDocPermission = perms.includes('ALL') || perms.includes('VIEW_DOCUMENTS');
+    }
+
+    const sanitizedDocs = docs.map((doc) => {
+      const plain = doc.toJSON();
+      if (isSuperAdmin) {
+        return { ...plain, isLockedForEmployee: !plain.employeeVisible };
+      }
+      const canView = employeeHasDocPermission && Boolean(plain.employeeVisible);
+      return {
+        ...plain,
+        fileData: canView ? plain.fileData : null,
+        isLockedForEmployee: !canView
+      };
+    });
+
+    res.json({
+      success: true,
+      count: sanitizedDocs.length,
+      employeeHasDocPermission: isSuperAdmin ? true : employeeHasDocPermission,
+      data: sanitizedDocs
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.post('/api/documents', async (req, res) => {
+  try {
+    const {
+      leadId,
+      customerId,
+      customerName,
+      phone,
+      documentType,
+      fileName,
+      fileType,
+      fileSize,
+      fileData
+    } = req.body;
+
+    if (!customerName || !phone || !documentType || !fileName || !fileData) {
+      return res.status(400).json({
+        success: false,
+        message: 'Customer name, phone, document type, file name, and file content are required.'
+      });
+    }
+
+    const doc = await CustomerDocument.create({
+      id: `DOC-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 100)}`,
+      leadId: leadId || null,
+      customerId: customerId || null,
+      customerName: customerName.trim(),
+      phone: phone.trim(),
+      documentType,
+      fileName,
+      fileType: fileType || 'application/octet-stream',
+      fileSize: fileSize || null,
+      fileData,
+      employeeVisible: false // Hidden from employees until Admin allows
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Document uploaded securely. Pending Admin review for employee visibility.',
+      data: doc
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.patch('/api/documents/:id/visibility', async (req, res) => {
+  try {
+    const { employeeVisible, reviewedByAdmin } = req.body;
+    const doc = await CustomerDocument.findByPk(req.params.id);
+    if (!doc) {
+      return res.status(404).json({ success: false, message: 'Document not found.' });
+    }
+
+    await doc.update({
+      employeeVisible: Boolean(employeeVisible),
+      reviewedByAdmin: reviewedByAdmin || 'Super Admin'
+    });
+
+    res.json({
+      success: true,
+      message: doc.employeeVisible
+        ? 'Document is now VISIBLE to authorized employees.'
+        : 'Document is now HIDDEN from employees.',
+      data: doc
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

@@ -9,6 +9,7 @@ const FollowUp = require('./FollowUp');
 const Loan = require('./Loan');
 const AdminUser = require('./AdminUser');
 const WebsiteContent = require('./WebsiteContent');
+const CustomerDocument = require('./CustomerDocument');
 
 // Setup Associations
 Customer.hasMany(Lead, { foreignKey: 'customerId', as: 'enquiries', onDelete: 'SET NULL' });
@@ -693,5 +694,6 @@ module.exports = {
   Loan,
   AdminUser,
   WebsiteContent,
+  CustomerDocument,
   initDB
 };

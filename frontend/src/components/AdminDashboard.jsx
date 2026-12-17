@@ -7,16 +7,26 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return localStorage.getItem('vgs_admin_auth') === 'true';
   });
+  const [currentAdmin, setCurrentAdmin] = useState(() => {
+    try {
+      const saved = localStorage.getItem('vgs_admin_user');
+      return saved ? JSON.parse(saved) : { role: 'SUPER_ADMIN', fullName: 'VGS Administrator' };
+    } catch {
+      return { role: 'SUPER_ADMIN', fullName: 'VGS Administrator' };
+    }
+  });
   const [authForm, setAuthForm] = useState({ email: 'admin@vgsfinance.in', password: 'admin123' });
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
-  const [activeAdminTab, setActiveAdminTab] = useState('dashboard'); // 'dashboard' | 'leads' | 'overview' | 'products' | 'partners' | 'customers' | 'admins' | 'cms' | 'cloud'
+  const [activeAdminTab, setActiveAdminTab] = useState('dashboard'); // 'dashboard' | 'leads' | 'overview' | 'products' | 'partners' | 'customers' | 'documents' | 'admins' | 'cms' | 'cloud'
   const [leads, setLeads] = useState([]);
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [partners, setPartners] = useState([]);
   const [customers, setCustomers] = useState([]);
+  const [customerDocs, setCustomerDocs] = useState([]);
+  const [previewDoc, setPreviewDoc] = useState(null);
   const [adminUsers, setAdminUsers] = useState([]);
   const [webContent, setWebContent] = useState({});
   const [reports, setReports] = useState(null);
@@ -129,10 +139,15 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     approvalRate: '95%'
   });
 
-  const fetchAdminData = async () => {
+  const isSuperAdmin = !currentAdmin?.role || currentAdmin.role === 'SUPER_ADMIN';
+
+  const fetchAdminData = async (adminOverride) => {
     setLoading(true);
+    const activeUser = adminOverride || currentAdmin;
+    const roleParam = activeUser?.role || 'SUPER_ADMIN';
+    const userIdParam = activeUser?.id || '';
     try {
-      const [leadsRes, prodsRes, catsRes, partnersRes, reportsRes, custRes, adminsRes, contentRes] = await Promise.all([
+      const [leadsRes, prodsRes, catsRes, partnersRes, reportsRes, custRes, adminsRes, contentRes, docsRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/leads`),
         fetch(`${API_BASE_URL}/api/products`),
         fetch(`${API_BASE_URL}/api/categories`),
@@ -140,7 +155,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         fetch(`${API_BASE_URL}/api/reports/summary`),
         fetch(`${API_BASE_URL}/api/customers`),
         fetch(`${API_BASE_URL}/api/admin/users`),
-        fetch(`${API_BASE_URL}/api/content`)
+        fetch(`${API_BASE_URL}/api/content`),
+        fetch(`${API_BASE_URL}/api/documents?role=${encodeURIComponent(roleParam)}&userId=${encodeURIComponent(userIdParam)}`)
       ]);
 
       if (leadsRes.ok) setLeads((await leadsRes.json()).data);
@@ -151,10 +167,49 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
       if (custRes.ok) setCustomers((await custRes.json()).data);
       if (adminsRes.ok) setAdminUsers((await adminsRes.json()).data);
       if (contentRes.ok) setWebContent((await contentRes.json()).data);
+      if (docsRes.ok) setCustomerDocs((await docsRes.json()).data || []);
     } catch (err) {
       console.error('Admin data fetch error:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleToggleDocEmployeeVisibility = async (doc) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/documents/${doc.id}/visibility`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          employeeVisible: !doc.employeeVisible,
+          reviewedByAdmin: currentAdmin?.name || currentAdmin?.email || 'Super Admin'
+        })
+      });
+      if (res.ok) {
+        fetchAdminData();
+      }
+    } catch (err) {
+      console.error('Document visibility update error:', err);
+    }
+  };
+
+  const handleToggleEmployeeDocPermission = async (staffUser) => {
+    const existingPerms = Array.isArray(staffUser.permissions) ? staffUser.permissions : ['LEADS_VIEW', 'LEADS_UPDATE'];
+    const hasDocAccess = existingPerms.includes('VIEW_DOCUMENTS') || existingPerms.includes('ALL');
+    const updatedPerms = hasDocAccess
+      ? existingPerms.filter((p) => p !== 'VIEW_DOCUMENTS' && p !== 'ALL')
+      : [...existingPerms, 'VIEW_DOCUMENTS'];
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/admin/users/${staffUser.id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ permissions: updatedPerms })
+      });
+      if (res.ok) {
+        fetchAdminData();
+      }
+    } catch (err) {
+      console.error('Employee permission update error:', err);
     }
   };
 
@@ -178,9 +233,10 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         localStorage.setItem('vgs_admin_token', data.token);
         if (data.admin) {
           localStorage.setItem('vgs_admin_user', JSON.stringify(data.admin));
+          setCurrentAdmin(data.admin);
         }
         setIsAuthenticated(true);
-        fetchAdminData();
+        fetchAdminData(data.admin);
       } else {
         setAuthError(data.message || 'Authentication failed. Please check credentials.');
       }
@@ -869,6 +925,22 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 </span>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'customers' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
                   {customers.length}
+                </span>
+              </button>
+
+              <button
+                onClick={() => setActiveAdminTab('documents')}
+                className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between gap-2 cursor-pointer text-left ${activeAdminTab === 'documents'
+                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
+                  }`}
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <span>📄</span>
+                  <span className="truncate">Customer Documents</span>
+                </span>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'documents' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
+                  {customerDocs.length}
                 </span>
               </button>
 
@@ -1927,6 +1999,186 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         )}
 
         {/* =========================================================================
+            TAB 5B: CUSTOMER UPLOADED DOCUMENTS & ADMIN ACCESS CONTROL
+           ========================================================================= */}
+        {activeAdminTab === 'documents' && (
+          <div className="space-y-6">
+            <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                <h2 className="text-lg font-black text-[#041E2B] flex items-center gap-2">
+                  <span>📄</span> Customer Uploaded Documents & Employee Access Control
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Admin decides which employees can view customer documents, and which uploaded documents are visible or hidden from employees.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="px-3 py-1.5 rounded-xl bg-[#0A5C80]/10 text-[#0A5C80] text-xs font-bold border border-[#0A5C80]/20">
+                  Total Docs: {customerDocs.length}
+                </span>
+                <span className="px-3 py-1.5 rounded-xl bg-[#6EA928]/15 text-[#466E18] text-xs font-bold border border-[#6EA928]/30">
+                  Visible to Employees: {customerDocs.filter((d) => d.employeeVisible).length}
+                </span>
+              </div>
+            </div>
+
+            {/* Section 1: Which Employees Can View Customer Documents */}
+            {isSuperAdmin && (
+              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-black text-[#041E2B]">🛡️ Employee Document Viewing Permission</h3>
+                    <p className="text-[11px] text-slate-500">Turn ON or OFF whether each employee can open customer-uploaded KYC documents</p>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs text-slate-700">
+                    <thead className="bg-slate-100 uppercase text-[10px] text-slate-600 font-bold border-b border-slate-200">
+                      <tr>
+                        <th className="px-4 py-3">Employee Name</th>
+                        <th className="px-4 py-3">Role</th>
+                        <th className="px-4 py-3">Account Status</th>
+                        <th className="px-4 py-3">Customer Docs Access</th>
+                        <th className="px-4 py-3 text-right">Admin Control</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200/70">
+                      {adminUsers.map((u) => {
+                        const isTopAdmin = u.role === 'SUPER_ADMIN';
+                        const perms = Array.isArray(u.permissions) ? u.permissions : [];
+                        const canViewDocs = isTopAdmin || perms.includes('ALL') || perms.includes('VIEW_DOCUMENTS');
+                        return (
+                          <tr key={u.id} className="hover:bg-slate-50">
+                            <td className="px-4 py-3">
+                              <div className="font-bold text-slate-900">{u.fullName}</div>
+                              <div className="text-[10px] text-slate-500">{u.email}</div>
+                            </td>
+                            <td className="px-4 py-3 font-bold text-[#0A5C80]">{u.role}</td>
+                            <td className="px-4 py-3">
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${u.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+                                {u.isActive ? 'Active' : 'Suspended'}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3">
+                              <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${canViewDocs ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
+                                {canViewDocs ? '👁️ Allowed to View' : '🔒 Blocked by Admin'}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-right">
+                              {isTopAdmin ? (
+                                <span className="text-[10px] font-bold text-slate-400">Super Admin (Always Allowed)</span>
+                              ) : (
+                                <button
+                                  onClick={() => handleToggleEmployeeDocPermission(u)}
+                                  className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${canViewDocs
+                                    ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
+                                    : 'bg-[#6EA928] hover:bg-[#5f9321] text-white shadow-xs'
+                                    }`}
+                                >
+                                  {canViewDocs ? '🔒 Block Employee Access' : '✔ Allow Employee Access'}
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* Section 2: Customer Uploaded Documents List */}
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
+              <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-black text-[#041E2B]">📂 Uploaded Customer Documents</h3>
+                  <p className="text-[11px] text-slate-500">Toggle individual documents to allow or hide them from employees</p>
+                </div>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs text-slate-700">
+                  <thead className="bg-gradient-to-r from-[#041E2B] to-[#0A5C80] text-white uppercase text-[11px] font-bold">
+                    <tr>
+                      <th className="px-4 py-3">Doc ID & Date</th>
+                      <th className="px-4 py-3">Customer & Lead</th>
+                      <th className="px-4 py-3">Document Type & File</th>
+                      <th className="px-4 py-3">Employee Visibility</th>
+                      <th className="px-4 py-3 text-right">View / Admin Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/80">
+                    {customerDocs.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
+                          No customer documents uploaded yet. When customers attach KYC documents in the Loan Enquiry Form, they appear here.
+                        </td>
+                      </tr>
+                    ) : (
+                      customerDocs.map((doc) => (
+                        <tr key={doc.id} className="hover:bg-slate-50 transition-colors">
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <div className="font-mono font-bold text-[#0A5C80]">{doc.id}</div>
+                            <div className="text-[10px] text-slate-500">
+                              {doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('en-IN') : 'Recent'}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="font-bold text-slate-900">{doc.customerName}</div>
+                            <div className="text-[11px] text-slate-500">📞 {doc.phone} {doc.leadId ? `• Lead: ${doc.leadId}` : ''}</div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="px-2 py-0.5 rounded-full bg-[#0A5C80]/10 text-[#0A5C80] text-[10px] font-bold">
+                              {doc.documentType}
+                            </span>
+                            <div className="text-[11px] text-slate-700 font-semibold mt-1 truncate max-w-[220px]" title={doc.fileName}>
+                              📄 {doc.fileName}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${doc.employeeVisible
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-amber-50 text-amber-700 border-amber-200'
+                              }`}>
+                              {doc.employeeVisible ? '👁️ Visible to Employees' : '🔒 Hidden from Employees'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                            {doc.fileData ? (
+                              <button
+                                onClick={() => setPreviewDoc(doc)}
+                                className="px-2.5 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white text-xs font-bold cursor-pointer"
+                              >
+                                👁️ Preview
+                              </button>
+                            ) : (
+                              <span className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold border border-slate-200">
+                                🔒 Restricted
+                              </span>
+                            )}
+                            {isSuperAdmin && (
+                              <button
+                                onClick={() => handleToggleDocEmployeeVisibility(doc)}
+                                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${doc.employeeVisible
+                                  ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
+                                  : 'bg-[#6EA928] hover:bg-[#5f9321] text-white'
+                                  }`}
+                              >
+                                {doc.employeeVisible ? '🔒 Hide from Employees' : '✔ Allow Employees'}
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
             TAB 6: ADMIN TABLES - STAFF & ROLES MANAGEMENT
            ========================================================================= */}
         {activeAdminTab === 'admins' && (
@@ -1960,6 +2212,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                       <th className="px-4 py-3.5">Officer Name & Contact</th>
                       <th className="px-4 py-3.5">Username</th>
                       <th className="px-4 py-3.5">Assigned Role</th>
+                      <th className="px-4 py-3.5">Customer Docs Access</th>
                       <th className="px-4 py-3.5">Assigned Permissions</th>
                       <th className="px-4 py-3.5">Account Status</th>
                       <th className="px-4 py-3.5 text-right">Actions</th>
@@ -1975,12 +2228,33 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                         </td>
                         <td className="px-4 py-3.5 font-mono text-slate-700">{u.username}</td>
                         <td className="px-4 py-3.5">
-                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${u.role === 'SUPER_ADMIN' ? 'bg-purple-500/10 text-purple-400 border-purple-500/30' :
+                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${u.role === 'SUPER_ADMIN' ? 'bg-purple-500/10 text-purple-700 border-purple-500/30' :
                               u.role === 'CREDIT_MANAGER' ? 'bg-sky-500/10 text-sky-700 border-sky-500/30' :
                                 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30'
                             }`}>
                             {u.role}
                           </span>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          {(() => {
+                            const perms = Array.isArray(u.permissions) ? u.permissions : [];
+                            const canViewDocs = u.role === 'SUPER_ADMIN' || perms.includes('ALL') || perms.includes('VIEW_DOCUMENTS');
+                            if (u.role === 'SUPER_ADMIN') {
+                              return <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">👁️ Full Access</span>;
+                            }
+                            return (
+                              <button
+                                onClick={() => handleToggleEmployeeDocPermission(u)}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${canViewDocs
+                                  ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'
+                                  : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+                                  }`}
+                                title="Click to allow or block this employee from viewing customer documents"
+                              >
+                                {canViewDocs ? '👁️ Allowed (Click to Block)' : '🔒 Blocked (Click to Allow)'}
+                              </button>
+                            );
+                          })()}
                         </td>
                         <td className="px-4 py-3.5">
                           <div className="flex flex-wrap gap-1 max-w-xs">
@@ -2776,6 +3050,63 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                       </div>
                     </div>
                   )}
+
+                  {/* Customer Uploaded Documents inside Lead Details */}
+                  {(() => {
+                    const leadDocs = customerDocs.filter(
+                      (d) => d.leadId === selectedLead.id || (selectedLead.phone && d.phone === selectedLead.phone)
+                    );
+                    if (leadDocs.length === 0) return null;
+                    return (
+                      <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-[#041E2B]">
+                            📎 Customer Uploaded Documents ({leadDocs.length})
+                          </span>
+                          <span className="text-[10px] font-semibold text-slate-500">
+                            Admin controls employee access
+                          </span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {leadDocs.map((doc) => (
+                            <div key={doc.id} className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-xs">
+                              <div className="min-w-0">
+                                <span className="font-bold text-[#0A5C80]">{doc.documentType}: </span>
+                                <span className="text-slate-700">{doc.fileName}</span>
+                              </div>
+                              <div className="flex items-center gap-1.5">
+                                {doc.fileData ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => setPreviewDoc(doc)}
+                                    className="px-2.5 py-1 rounded bg-[#0A5C80] text-white font-bold text-[11px] cursor-pointer"
+                                  >
+                                    👁️ View
+                                  </button>
+                                ) : (
+                                  <span className="px-2 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 font-bold text-[10px]">
+                                    🔒 Hidden by Admin
+                                  </span>
+                                )}
+                                {isSuperAdmin && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleDocEmployeeVisibility(doc)}
+                                    className={`px-2 py-1 rounded font-bold text-[10px] cursor-pointer ${doc.employeeVisible
+                                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                      : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                      }`}
+                                  >
+                                    {doc.employeeVisible ? '👁️ Employee: ON' : '🔒 Employee: OFF'}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               );
             })()}
@@ -3076,6 +3407,54 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
             </form>
 
+          </div>
+        </div>
+      )}
+
+      {/* Document Preview Modal */}
+      {previewDoc && (
+        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+              <div>
+                <h3 className="text-sm font-black text-[#041E2B]">
+                  📄 {previewDoc.documentType} — {previewDoc.fileName}
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Customer: {previewDoc.customerName} ({previewDoc.phone})
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={previewDoc.fileData}
+                  download={previewDoc.fileName}
+                  className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white text-xs font-bold"
+                >
+                  ⬇️ Download
+                </a>
+                <button
+                  onClick={() => setPreviewDoc(null)}
+                  className="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+            <div className="p-4 flex-1 overflow-auto bg-slate-100 flex items-center justify-center min-h-[360px]">
+              {previewDoc.fileType?.includes('pdf') || previewDoc.fileData?.startsWith('data:application/pdf') ? (
+                <iframe
+                  src={previewDoc.fileData}
+                  title={previewDoc.fileName}
+                  className="w-full h-[65vh] rounded-xl border border-slate-200 bg-white"
+                />
+              ) : (
+                <img
+                  src={previewDoc.fileData}
+                  alt={previewDoc.fileName}
+                  className="max-w-full max-h-[65vh] object-contain rounded-xl shadow-md"
+                />
+              )}
+            </div>
           </div>
         </div>
       )}
