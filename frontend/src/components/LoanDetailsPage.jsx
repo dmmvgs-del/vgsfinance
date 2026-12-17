@@ -686,6 +686,84 @@ const categoryLoanProfiles = {
         benefits: ['No Monthly Payment Stress', 'Highest Loan-to-Value (LTV)', 'Instant Gold Return upon Closure']
       }
     ]
+  },
+  'cat-insurance': {
+    name: 'Insurance & Protection Solutions',
+    tagline: 'Comprehensive Life, Health, Motor, Property, and Loan Protection insurance plans with cashless claims and instant digital policy issuance.',
+    categoryName: 'Insurance',
+    icon: '🛡️',
+    rate: 8.5,
+    minAmount: 10000,
+    maxAmount: 10000000,
+    minTenure: 12,
+    maxTenure: 360,
+    processingFee: 'Zero Policy Fee',
+    turnaround: 'Instant Digital Policy',
+    defaultAmount: 500000,
+    features: [
+      'Cashless hospitalization across 10,000+ network hospitals',
+      'High-cover Term Life & Family Floater plans at low premiums',
+      'Instant Motor & Commercial Vehicle zero-depreciation cover',
+      'Dedicated Loan & EMI Shield protecting your family from liabilities',
+      'Tax savings under Section 80C & 80D of the Income Tax Act'
+    ],
+    eligibility: { minAge: '18 Years', maxAge: '65 Years', minIncome: '₹ 15,000/month', cibil: 'Not Required' },
+    documents: [
+      'PAN Card & Aadhaar Card (e-KYC)',
+      'Age & Address Proof',
+      'Previous Policy Copy (for Renewal / Porting)',
+      'Vehicle RC Copy (for Motor Insurance)'
+    ],
+    subOptions: [
+      {
+        id: 'opt-term-life-insurance',
+        title: 'Term & Life Insurance',
+        icon: '🛡️',
+        tag: 'FAMILY PROTECTION',
+        description: 'Pure high-cover term life protection securing your family’s financial future with affordable annual or monthly premiums.',
+        rate: 'From ₹490/mo',
+        limit: 'Up to ₹ 5 Crores Cover',
+        tenure: 'Up to 40 Years',
+        defaultAmount: 1000000,
+        benefits: ['99%+ Claim Settlement Ratio', 'Critical Illness Rider Available', 'Tax Benefits u/s 80C & 10(10D)']
+      },
+      {
+        id: 'opt-health-insurance',
+        title: 'Comprehensive Health Insurance',
+        icon: '🏥',
+        tag: 'CASHLESS HOSPITALIZATION',
+        description: 'Individual and family floater mediclaim covering hospitalization, ICU, day-care procedures, and preventive health checkups.',
+        rate: 'From ₹550/mo',
+        limit: 'Up to ₹ 1 Crore Cover',
+        tenure: 'Annual / Multi-Year',
+        defaultAmount: 500000,
+        benefits: ['10,000+ Cashless Hospitals', 'No Claim Bonus up to 100%', 'Tax Deduction u/s 80D']
+      },
+      {
+        id: 'opt-motor-insurance',
+        title: 'Motor & Vehicle Insurance',
+        icon: '🚗',
+        tag: 'ZERO DEPRECIATION',
+        description: 'Comprehensive car, two-wheeler, and commercial fleet insurance with roadside assistance and cashless garage repairs.',
+        rate: 'From ₹2,094/yr',
+        limit: '100% IDV Coverage',
+        tenure: '1 - 3 Years',
+        defaultAmount: 200000,
+        benefits: ['Instant Policy Issuance', '24x7 Roadside Assistance', 'Cashless Network Garages']
+      },
+      {
+        id: 'opt-loan-shield-insurance',
+        title: 'Loan & Property Protection Cover',
+        icon: '🏠',
+        tag: 'EMI & ASSET SHIELD',
+        description: 'Credit-linked protection safeguarding home, business, and personal loan borrowers against unforeseen events and property risks.',
+        rate: 'From 0.5% p.a.',
+        limit: 'Matches Full Loan Value',
+        tenure: 'Matches Loan Tenure',
+        defaultAmount: 500000,
+        benefits: ['Protects Family from Loan Burden', 'Fire & Natural Calamity Cover', 'Single or Monthly Premium']
+      }
+    ]
   }
 };
 
@@ -720,6 +798,7 @@ export default function LoanDetailsPage({
     if (nameLower.includes('property') || nameLower.includes('mortgage') || nameLower.includes('lap')) return 'cat-mortgage';
     if (nameLower.includes('car') || nameLower.includes('vehicle') || nameLower.includes('auto') || nameLower.includes('truck')) return 'cat-car';
     if (nameLower.includes('gold') || nameLower.includes('jewelry') || nameLower.includes('jewel')) return 'cat-gold';
+    if (nameLower.includes('insurance')) return 'cat-insurance';
     if (nameLower.includes('doctor') || nameLower.includes('medical') || nameLower.includes('health') || nameLower.includes('clinic') || nameLower.includes('hospital')) return 'cat-doctor';
     return 'cat-doctor';
   })();

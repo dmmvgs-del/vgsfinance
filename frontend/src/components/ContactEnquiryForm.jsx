@@ -368,6 +368,7 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                       <option value="Working Capital Loan">Working Capital Loan (CC / OD)</option>
                       <option value="Self-Employed Professional Loan">Self-Employed Professional Loan</option>
                       <option value="Construction Equipment Loan">Construction Equipment Loan (Heavy Machinery)</option>
+                      <option value="Insurance">Insurance (Life, Health, Motor & Loan Protection)</option>
                       <option value="Other Financial Products">Other Financial Products (Debt Consolidation / BT)</option>
                     </select>
                   </div>

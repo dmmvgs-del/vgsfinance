@@ -1226,6 +1226,21 @@ export default function HeroSection({
           <text x="28" y="24" textAnchor="middle" fill="#78350F" fontSize="8" fontWeight="bold">₹</text>
         </svg>
       )
+    },
+    {
+      title: 'Insurance',
+      description: 'Comprehensive Life, Health, Motor, Property, and Loan Protection insurance plans with instant policy issuance and dedicated claim support.',
+      catId: 'cat-insurance',
+      modalKey: 'insurance',
+      imgSrc: cardHealthDoctor,
+      iconSvg: (
+        <svg className="w-12 h-12" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="28" r="22" fill="#E0F2FE" />
+          <path d="M28 11L41 16.5V27C41 35.5 35.5 42.5 28 45C20.5 42.5 15 35.5 15 27V16.5L28 11Z" fill="#0A5C80" />
+          <path d="M28 15L37 19V27C37 33 33 38 28 40.5C23 38 19 33 19 27V19L28 15Z" fill="#6EA928" />
+          <path d="M23 27.5L26.5 31L33.5 23.5" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )
     }
   ];
 

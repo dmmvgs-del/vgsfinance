@@ -170,6 +170,17 @@ export default function PopularCategoriesSection({ categories, products = [], on
       perk: 'Asset loans for excavators, road rollers, cranes, backhoe loaders, and heavy earthmovers.'
     },
     {
+      id: 'cat-insurance',
+      family: 'RETAIL',
+      name: 'Insurance',
+      icon: '🛡️',
+      badge: 'LIFE, HEALTH & MOTOR',
+      rate: 'From ₹490/mo',
+      maxAmount: 'Up to ₹ 5 Crores',
+      tenure: '1 - 40 Years',
+      perk: 'Term Life, Cashless Health, Motor Zero-Dep, and Loan & Property Protection plans.'
+    },
+    {
       id: 'cat-other',
       family: 'RETAIL',
       name: 'Other Financial Products',
@@ -183,7 +194,7 @@ export default function PopularCategoriesSection({ categories, products = [], on
   ];
 
   const families = [
-    { id: 'ALL', label: 'All Financial Products (16)' },
+    { id: 'ALL', label: 'All Financial Products (17)' },
     { id: 'RETAIL', label: '👤 Retail & Personal' },
     { id: 'BUSINESS', label: '🏢 Business & Working Capital' },
     { id: 'PROPERTY', label: '🏠 Property & Mortgage' },

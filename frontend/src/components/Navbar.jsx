@@ -22,7 +22,8 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
     { name: 'Gold Loan', href: '#featured-products', icon: '🪙' },
     { name: 'Commercial Vehicle Loan', href: '#featured-products', icon: '🚛' },
     { name: 'Mortgage Loan (LAP)', href: '#featured-products', icon: '🏛️' },
-    { name: 'Working Capital / Overdraft', href: '#featured-products', icon: '📈' }
+    { name: 'Working Capital / Overdraft', href: '#featured-products', icon: '📈' },
+    { name: 'Insurance (Life, Health & Motor)', href: '#featured-products', icon: '🛡️' }
   ];
 
   return (
@@ -182,6 +183,7 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
                               : (nameLower.includes('doctor') || nameLower.includes('professional')) ? 'cat-doctor'
                               : nameLower.includes('home') ? 'cat-home'
                               : nameLower.includes('gold') ? 'cat-gold'
+                              : nameLower.includes('insurance') ? 'cat-insurance'
                               : nameLower.includes('vehicle') ? 'cat-car'
                               : (nameLower.includes('mortgage') || nameLower.includes('lap')) ? 'cat-mortgage'
                               : 'cat-business';
