@@ -789,9 +789,25 @@ export default function LoanDetailsPage({
   // State for active Document Tab ('salaried' | 'business' | 'collateral' | 'kyc')
   const [activeDocTab, setActiveDocTab] = useState('salaried');
 
-  // State for Quick Enquiry Modal inside Loan Details
+  // State for Quick Enquiry Modal & Selected Specialized Option inside Loan Details
   const [showQuickModal, setShowQuickModal] = useState(false);
+  const [selectedSubOptionId, setSelectedSubOptionId] = useState(null);
   const [selectedSubOptionTitle, setSelectedSubOptionTitle] = useState('');
+
+  const handleSelectSubOption = (opt) => {
+    if (selectedSubOptionId === opt.id) {
+      setSelectedSubOptionId(null);
+      setSelectedSubOptionTitle('');
+      return;
+    }
+    setSelectedSubOptionId(opt.id);
+    setSelectedSubOptionTitle(opt.title);
+    if (opt.defaultAmount) setCalcAmount(opt.defaultAmount);
+    const parsedRate = parseFloat((opt.rate || '').replace(/[^0-9.]/g, ''));
+    if (!isNaN(parsedRate) && parsedRate > 0) {
+      setCalcRate(parsedRate);
+    }
+  };
   const [quickName, setQuickName] = useState('');
   const [quickPhone, setQuickPhone] = useState('');
   const [quickCity, setQuickCity] = useState('');
@@ -1024,16 +1040,30 @@ export default function LoanDetailsPage({
                   Select your specific requirement below to simulate live EMIs or request instant fast-track callback:
                 </p>
               </div>
-              <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-[#466E18] border border-slate-200 shrink-0">
-                {prodSubOptions.length} Specialized Facilities
-              </span>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {selectedSubOptionTitle && (
+                  <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-[#6EA928] text-white shadow-xs">
+                    ✓ Selected: {selectedSubOptionTitle}
+                  </span>
+                )}
+                <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-[#466E18] border border-slate-200">
+                  {prodSubOptions.length} Specialized Facilities
+                </span>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {prodSubOptions.map((opt) => (
+              {prodSubOptions.map((opt) => {
+                const isSelected = selectedSubOptionId === opt.id;
+                return (
                 <div
                   key={opt.id}
-                  className="bg-slate-50/70 hover:bg-white border border-slate-200 hover:border-[#6EA928] rounded-2xl p-5 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-4 group"
+                  onClick={() => handleSelectSubOption(opt)}
+                  className={`rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4 group cursor-pointer border ${
+                    isSelected
+                      ? 'bg-[#E8F5D4]/30 border-[#6EA928] ring-2 ring-[#6EA928] shadow-xl'
+                      : 'bg-slate-50/70 hover:bg-white border-slate-200 hover:border-[#6EA928] shadow-xs hover:shadow-xl'
+                  }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
@@ -1050,6 +1080,23 @@ export default function LoanDetailsPage({
                           </span>
                         </div>
                       </div>
+
+                      {/* Selection Indicator Pill */}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSelectSubOption(opt);
+                        }}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition-all shrink-0 cursor-pointer flex items-center gap-1 ${
+                          isSelected
+                            ? 'bg-[#6EA928] text-white border-[#6EA928] shadow-xs'
+                            : 'bg-white text-slate-600 border-slate-300 hover:border-[#6EA928] hover:text-[#466E18]'
+                        }`}
+                      >
+                        <span>{isSelected ? '✓' : '○'}</span>
+                        <span>{isSelected ? 'Selected' : 'Select'}</span>
+                      </button>
                     </div>
 
                     <p className="text-xs text-slate-600 leading-relaxed font-normal">
@@ -1086,7 +1133,11 @@ export default function LoanDetailsPage({
                   {/* Sub-option Actions */}
                   <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200">
                     <button
-                      onClick={() => {
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedSubOptionId(opt.id);
+                        setSelectedSubOptionTitle(opt.title);
                         if (opt.defaultAmount) setCalcAmount(opt.defaultAmount);
                         const el = document.getElementById('details-emi-calc');
                         if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -1096,7 +1147,10 @@ export default function LoanDetailsPage({
                       🧮 Calculate EMI
                     </button>
                     <button
-                      onClick={() => {
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedSubOptionId(opt.id);
                         if (opt.defaultAmount) setCalcAmount(opt.defaultAmount);
                         setSelectedSubOptionTitle(opt.title);
                         setShowQuickModal(true);
@@ -1107,7 +1161,8 @@ export default function LoanDetailsPage({
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
