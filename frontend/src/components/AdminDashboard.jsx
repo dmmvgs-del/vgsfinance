@@ -559,20 +559,99 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     return status;
   };
 
+  // Sub-Loan catalog mapping for Main Loan -> Sub-Loan Variants
+  const SUB_LOAN_MAP = {
+    'Personal Loan': ['Instant Cash Personal Loan', 'Wedding & Family Celebration Loan', 'Holiday & Vacation Travel Loan', 'Debt Consolidation & Credit Card Balance Loan'],
+    'Home & Housing Loan': ['New Home Purchase Loan', 'Home Construction Loan', 'Home Extension & Renovation Loan', 'Home Loan Balance Transfer & Top-up'],
+    'Business & MSME Loan': ['Unsecured Business Expansion Loan', 'Working Capital & Overdraft Facility', 'MSME CGTMSE Collateral-Free Loan', 'Machinery & Equipment Finance'],
+    'Car & Auto Finance': ['New Car Loan (Up to 100% On-Road)', 'Pre-Owned / Used Car Loan', 'Car Top-up & Refinance', 'Commercial Vehicle & Fleet Loan'],
+    'Gold Loan (Doorstep)': ['Instant Doorstep Gold Loan', 'Overdraft Against Gold', 'Bullet Repayment Gold Scheme', 'Agriculture Gold Loan'],
+    'Loan Against Property': ['Residential Property LAP', 'Commercial Property LAP', 'Lease Rental Discounting (LRD)', 'Industrial Property Mortgage'],
+    'Medical & Doctor Loan': ['Emergency Medical Treatment Loan', 'Health Insurance & Hospitalization Loan', 'Doctor & Clinic Practice Loan', 'Medical Equipment & Diagnostic Loan'],
+    'Doctor & Medical Loan Solutions': ['Emergency Medical Treatment Loan', 'Health Insurance & Hospitalization Loan', 'Doctor & Clinic Practice Loan', 'Medical Equipment & Diagnostic Loan'],
+    'School & Education Funding Loan': ['School Infrastructure & Expansion Loan', 'Higher Education & Study Abroad Loan', 'Coaching & EdTech Institute Finance', 'Student Tuition & Fee Funding'],
+    'Insurance & Wealth Protection': ['Term Life & Family Protection Plan', 'Comprehensive Health & Critical Illness Cover', 'Motor & Commercial Vehicle Insurance', 'Loan Shield & Credit Protection']
+  };
+
+  const getSubLoansForProduct = (product) => {
+    if (Array.isArray(product?.subOptions) && product.subOptions.length > 0) {
+      return product.subOptions.map((s) => s.title || s.name || s).filter(Boolean);
+    }
+    if (Array.isArray(product?.options) && product.options.length > 0) {
+      return product.options.map((s) => s.title || s.name || s).filter(Boolean);
+    }
+    const matchedKey = Object.keys(SUB_LOAN_MAP).find(
+      (k) => product?.name?.toLowerCase().includes(k.toLowerCase()) || k.toLowerCase().includes((product?.name || '').toLowerCase())
+    );
+    return matchedKey ? SUB_LOAN_MAP[matchedKey] : ['Standard Retail Scheme', 'Balance Transfer / Top-Up'];
+  };
+
+  const parseLeadDetails = (lead) => {
+    const rawProduct = (lead?.productName || 'General Loan').trim();
+    let mainLoan = rawProduct;
+    let subLoan = 'Standard Scheme';
+
+    if (rawProduct.includes(' - ')) {
+      const parts = rawProduct.split(' - ');
+      mainLoan = parts[0].trim();
+      subLoan = parts.slice(1).join(' - ').trim();
+    } else if (rawProduct.includes('(') && rawProduct.endsWith(')')) {
+      const idx = rawProduct.indexOf('(');
+      mainLoan = rawProduct.slice(0, idx).trim();
+      subLoan = rawProduct.slice(idx + 1, -1).trim();
+    } else {
+      for (const [parent, subs] of Object.entries(SUB_LOAN_MAP)) {
+        const foundSub = subs.find((s) => rawProduct.toLowerCase() === s.toLowerCase());
+        if (foundSub) {
+          mainLoan = parent;
+          subLoan = foundSub;
+          break;
+        }
+      }
+    }
+
+    const rawNotes = lead?.notes || '';
+    const detailItems = [];
+    if (rawNotes) {
+      const segments = rawNotes.split(/\s*\|\s*|\n+/).map((s) => s.trim()).filter(Boolean);
+      segments.forEach((seg) => {
+        const colonIdx = seg.indexOf(':');
+        if (colonIdx > 0 && colonIdx < 32) {
+          const label = seg.slice(0, colonIdx).trim();
+          const value = seg.slice(colonIdx + 1).trim();
+          if (label.toLowerCase().includes('sub-loan') || label.toLowerCase().includes('variant')) {
+            subLoan = value || subLoan;
+          } else if (value) {
+            detailItems.push({ label, value });
+          }
+        } else {
+          detailItems.push({ label: 'Remarks', value: seg });
+        }
+      });
+    }
+
+    return { mainLoan, subLoan, detailItems, rawNotes };
+  };
+
   // If unauthenticated, render the Executive Admin Login screen
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-white text-slate-900 flex items-center justify-center p-4">
-        <div className="bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full space-y-6 shadow-2xl">
-          <div className="text-center space-y-2">
-            <img
-              src={logoImg}
-              alt="VGS Finance Logo"
-              className="w-16 h-16 object-contain rounded-2xl bg-white p-1.5 mx-auto shadow-xl border border-slate-300"
-            />
-            <h2 className="text-2xl font-black text-slate-900 tracking-tight">Admin Portal Login</h2>
+      <div className="min-h-screen bg-slate-50/60 text-slate-900 flex items-center justify-center p-4">
+        <div className="bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full space-y-6 shadow-2xl shadow-[#0A5C80]/10">
+          <div className="text-center space-y-2.5">
+            <div className="relative inline-flex items-center justify-center mx-auto">
+              <div className="absolute -inset-2 rounded-full bg-gradient-to-tr from-[#0A5C80]/20 via-[#6EA928]/20 to-transparent blur-md pointer-events-none" />
+              <img
+                src={logoImg}
+                alt="VGS Finance Logo"
+                className="relative w-16 h-16 object-contain drop-shadow-[0_4px_14px_rgba(10,92,128,0.28)]"
+              />
+            </div>
+            <h2 className="text-2xl font-black text-[#041E2B] tracking-tight">
+              VGS <span className="text-[#0A5C80]">Admin</span> <span className="text-[#6EA928]">Portal</span>
+            </h2>
             <p className="text-xs text-slate-500">
-              VGS Finance & Loans Management System • Restricted Access
+              VGS Financial Services • Loan & Lead Management Desk
             </p>
           </div>
 
@@ -612,7 +691,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full py-3 bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white font-bold text-xs rounded-xl shadow-lg transition-all cursor-pointer"
+              className="w-full py-3 bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#6EA928] hover:opacity-95 text-white font-bold text-xs rounded-xl shadow-lg shadow-[#0A5C80]/25 transition-all cursor-pointer"
             >
               {authLoading ? 'Verifying Credentials...' : '🔒 Sign In to Admin Desk'}
             </button>
@@ -637,22 +716,26 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans">
 
       {/* Admin Top Bar */}
-      <div className="bg-white border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div className="flex items-center gap-3">
-          <img
-            src={logoImg}
-            alt="VGS Finance Logo"
-            className="w-10 h-10 object-contain rounded-xl bg-white p-1 border border-slate-200 shadow-md shrink-0"
-          />
+      <div className="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-sm">
+        <div className="flex items-center gap-3.5">
+          <div className="relative flex items-center justify-center shrink-0">
+            <div className="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-[#0A5C80]/20 via-[#6EA928]/20 to-transparent blur-sm pointer-events-none" />
+            <img
+              src={logoImg}
+              alt="VGS Finance Logo"
+              className="relative w-11 h-11 object-contain drop-shadow-[0_3px_10px_rgba(10,92,128,0.25)] shrink-0"
+            />
+          </div>
           <div>
-            <h1 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-              VGS Finance Admin Portal
-              <span className="text-[10px] bg-[#6EA928]/20 text-[#466E18] border border-[#6EA928]/40 px-2.5 py-0.5 rounded-full font-bold">
-                Phase 6: Customer Contact & Institution Routing
+            <h1 className="text-lg font-black text-[#041E2B] tracking-tight flex items-center flex-wrap gap-2">
+              <span>VGS</span>
+              <span className="text-[#0A5C80]">Financial Services</span>
+              <span className="text-[10px] bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/40 px-2.5 py-0.5 rounded-full font-bold">
+                Admin Command Desk
               </span>
             </h1>
             <p className="text-xs text-slate-500">
-              Customer ➔ Loan Product ➔ Enquiry ➔ Admin ➔ Follow-up ➔ Financial Institution / Bank Process
+              Customer ➔ Loan & Sub-Loan ➔ Enquiry ➔ Admin Verification ➔ Follow-up ➔ Bank Disbursal
             </p>
           </div>
         </div>
@@ -917,7 +1000,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 <button
                   key={p.id}
                   onClick={() => setBankFilter(p.name)}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer ${bankFilter === p.name ? 'bg-emerald-600 text-white' : 'bg-slate-50 text-slate-500 hover:text-white'
+                  className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer border ${bankFilter === p.name ? 'bg-[#0A5C80] text-white border-[#0A5C80]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
                     }`}
                 >
                   {p.name}
@@ -925,7 +1008,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               ))}
               <button
                 onClick={() => setBankFilter('UNASSIGNED')}
-                className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer ${bankFilter === 'UNASSIGNED' ? 'bg-amber-600 text-white' : 'bg-slate-50 text-slate-500 hover:text-white'
+                className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer border ${bankFilter === 'UNASSIGNED' ? 'bg-amber-600 text-white border-amber-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
                   }`}
               >
                 Unassigned
@@ -933,36 +1016,91 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
             </div>
 
             {/* Leads Workflow Table */}
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xl">
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/60">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-slate-100 uppercase text-[11px] text-slate-500 border-b border-slate-200 font-bold">
+                  <thead className="bg-gradient-to-r from-[#041E2B] to-[#0A5C80] uppercase text-[11px] text-white border-b border-slate-200 font-bold tracking-wide">
                     <tr>
-                      <th className="px-4 py-3.5">Lead ID</th>
-                      <th className="px-4 py-3.5">Customer & City</th>
-                      <th className="px-4 py-3.5">Loan Scheme & Amount</th>
-                      <th className="px-4 py-3.5">Income</th>
-                      <th className="px-4 py-3.5">Current Workflow Stage</th>
+                      <th className="px-4 py-3.5">Lead ID & Date</th>
+                      <th className="px-4 py-3.5">Requester / Applicant Details</th>
+                      <th className="px-4 py-3.5">Main Loan & Sub-Loan</th>
+                      <th className="px-4 py-3.5">Workflow Stage</th>
                       <th className="px-4 py-3.5">Financial Institution & Bank Stage</th>
                       <th className="px-4 py-3.5">Quick Stage Action</th>
-                      <th className="px-4 py-3.5 text-right">Outreach & Institution</th>
+                      <th className="px-4 py-3.5 text-right">Outreach & Details</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200/60 font-medium">
-                    {filteredLeads.map((lead) => (
-                      <tr key={lead.id} className="hover:bg-slate-100/30 transition-colors">
-                        <td className="px-4 py-3.5 font-mono text-indigo-700 font-bold">{lead.id}</td>
-                        <td className="px-4 py-3.5">
+                  <tbody className="divide-y divide-slate-200/80 font-medium">
+                    {filteredLeads.map((lead) => {
+                      const parsed = parseLeadDetails(lead);
+                      const submittedDate = lead.createdAt
+                        ? new Date(lead.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                        : 'Recent';
+                      return (
+                      <tr key={lead.id} className="hover:bg-slate-50/90 transition-colors align-top">
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <div className="font-mono text-[#0A5C80] font-black text-xs">{lead.id}</div>
+                          <div className="text-[10px] text-slate-500 mt-0.5">{submittedDate}</div>
+                          {lead.leadSource && (
+                            <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[9px] font-bold">
+                              {lead.leadSource}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5 min-w-[230px]">
                           <div className="font-bold text-slate-900 text-sm">{lead.customerName}</div>
-                          <div className="text-[11px] text-slate-500 mt-0.5">📞 {lead.phone} • 📍 {lead.city}</div>
+                          <div className="text-[11px] text-slate-600 mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
+                            <span>📞 {lead.phone}</span>
+                            <span>📍 {lead.city || 'India'}</span>
+                          </div>
+                          {lead.email && (
+                            <div className="text-[11px] text-[#0A5C80] truncate max-w-[240px]" title={lead.email}>
+                              ✉️ {lead.email}
+                            </div>
+                          )}
+                          <div className="text-[11px] text-slate-600 mt-1 flex items-center gap-1.5 flex-wrap">
+                            <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">
+                              {lead.employmentType || 'Salaried'}
+                            </span>
+                            <span className="text-[#466E18] font-bold">
+                              {formatCurrency(lead.monthlyIncome)}/mo
+                            </span>
+                          </div>
+                          {parsed.detailItems.length > 0 && (
+                            <div className="mt-1.5 text-[10px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1 space-y-0.5 max-w-[270px]">
+                              {parsed.detailItems.slice(0, 2).map((item, idx) => (
+                                <div key={idx} className="truncate" title={`${item.label}: ${item.value}`}>
+                                  <span className="font-bold text-slate-700">{item.label}:</span> {item.value}
+                                </div>
+                              ))}
+                              {parsed.detailItems.length > 2 && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedLead(lead);
+                                    setFollowUpNewStatus(lead.status);
+                                  }}
+                                  className="text-[#0A5C80] font-bold hover:underline cursor-pointer"
+                                >
+                                  +{parsed.detailItems.length - 2} more details (View all)
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </td>
-                        <td className="px-4 py-3.5">
-                          <div className="font-bold text-slate-900 text-sm">{formatCurrency(lead.requestedAmount)}</div>
-                          <div className="text-[11px] text-sky-700">{lead.productName}</div>
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <div>{lead.employmentType}</div>
-                          <div className="text-emerald-700 font-bold">{formatCurrency(lead.monthlyIncome)}/m</div>
+                        <td className="px-4 py-3.5 min-w-[180px]">
+                          <div className="font-black text-[#041E2B] text-sm">{formatCurrency(lead.requestedAmount)}</div>
+                          <div className="text-[11px] font-bold text-[#0A5C80] mt-0.5">{parsed.mainLoan}</div>
+                          <div className="mt-1 flex flex-wrap items-center gap-1">
+                            <span className="inline-block px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-[10px] font-bold">
+                              Sub: {parsed.subLoan}
+                            </span>
+                            {lead.tenureMonths && (
+                              <span className="text-[10px] text-slate-500 font-semibold">
+                                • {lead.tenureMonths}M
+                              </span>
+                            )}
+                          </div>
                         </td>
 
                         {/* Current Status Dropdown */}
@@ -1022,7 +1160,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                                 setSelectedLead(lead);
                                 setFollowUpNewStatus('FOLLOW_UP');
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 font-bold text-[11px] cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold text-[11px] cursor-pointer"
                             >
                               Log Follow-up ➔
                             </button>
@@ -1030,7 +1168,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                           {lead.status === 'FOLLOW_UP' && (
                             <button
                               onClick={() => handleOpenBankRoutingModal(lead)}
-                              className="px-2.5 py-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 border border-blue-500/30 font-bold text-[11px] cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-[11px] cursor-pointer"
                             >
                               Route to Bank ➔
                             </button>
@@ -1073,9 +1211,9 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                               setSelectedLead(lead);
                               setFollowUpNewStatus(lead.status);
                             }}
-                            className="px-2.5 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-700 border border-indigo-500/30 font-bold text-xs cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white font-bold text-xs cursor-pointer shadow-sm"
                           >
-                            📝 Follow-up ({lead.followUps?.length || 0})
+                            👁️ Details ({lead.followUps?.length || 0})
                           </button>
                           <button
                             onClick={() => handleOpenBankRoutingModal(lead)}
@@ -1086,7 +1224,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                           </button>
                         </td>
                       </tr>
-                    ))}
+                    );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -1157,37 +1296,126 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
         {/* TAB 3: Products */}
         {activeAdminTab === 'products' && (
-          <div className="space-y-8">
-            <div className="flex justify-between items-center">
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">Loan Product Portfolio Management</h2>
-                <p className="text-xs text-slate-500">Configure interest rates, tenure limits, and loan criteria</p>
+                <h2 className="text-lg font-black text-[#041E2B]">Main Loan & Sub-Loan Portfolio Tables</h2>
+                <p className="text-xs text-slate-500">Structured view of loan categories, main loan products, sub-loan variants, rates, and limits</p>
               </div>
               <button
                 onClick={() => setShowAddProduct(true)}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-bold text-white cursor-pointer shadow-md"
+                className="px-4 py-2 bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-95 rounded-xl text-xs font-bold text-white cursor-pointer shadow-md"
               >
                 + Add New Loan Product
               </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {products.map((p) => (
-                <div key={p.id} className="bg-white border border-slate-200 p-5 rounded-2xl space-y-3">
-                  <div className="flex justify-between items-start">
-                    <h3 className="font-bold text-slate-900 text-base">{p.name}</h3>
-                    <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 border border-emerald-500/30 text-xs font-black">
-                      {p.interestRate}% p.a.
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500">{p.tagline}</p>
-                  <div className="pt-2 border-t border-slate-200 text-xs space-y-1 text-slate-700">
-                    <div>Limit: <span className="font-bold text-slate-900">{formatCurrency(p.minAmount)} - {formatCurrency(p.maxAmount)}</span></div>
-                    <div>Tenure: <span className="text-sky-700 font-bold">{p.minTenure} - {p.maxTenure} Months</span></div>
-                  </div>
-                </div>
-              ))}
+            {/* Table 1: Loan & Sub-Loan Portfolio Table */}
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/50">
+              <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                <h3 className="text-sm font-black text-[#041E2B]">📊 Main Loan & Sub-Loan Master Table</h3>
+                <span className="text-[11px] font-bold text-[#0A5C80] bg-[#0A5C80]/10 px-2.5 py-0.5 rounded-full">
+                  {products.length} Main Loans
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs text-slate-700">
+                  <thead className="bg-gradient-to-r from-[#041E2B] to-[#0A5C80] uppercase text-[11px] text-white font-bold tracking-wide">
+                    <tr>
+                      <th className="px-4 py-3">Main Loan Product</th>
+                      <th className="px-4 py-3">Category</th>
+                      <th className="px-4 py-3">Sub-Loans / Specialized Variants</th>
+                      <th className="px-4 py-3">Interest Rate</th>
+                      <th className="px-4 py-3">Sanction Limit</th>
+                      <th className="px-4 py-3">Tenure</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/80">
+                    {products.map((p) => {
+                      const cat = categories.find((c) => c.id === p.categoryId);
+                      const subLoans = getSubLoansForProduct(p);
+                      return (
+                        <tr key={p.id} className="hover:bg-slate-50 transition-colors align-top">
+                          <td className="px-4 py-3.5 min-w-[180px]">
+                            <div className="font-bold text-[#041E2B] text-sm">{p.name}</div>
+                            <div className="text-[11px] text-slate-500 mt-0.5">{p.tagline}</div>
+                          </td>
+                          <td className="px-4 py-3.5 whitespace-nowrap">
+                            <span className="px-2.5 py-1 rounded-lg bg-[#0A5C80]/10 text-[#0A5C80] border border-[#0A5C80]/20 text-[11px] font-bold">
+                              {cat?.name || p.categoryName || 'Retail & Finance'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3.5 min-w-[260px]">
+                            <div className="flex flex-wrap gap-1.5">
+                              {subLoans.map((sub, idx) => (
+                                <span
+                                  key={idx}
+                                  className="px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-[10px] font-bold"
+                                >
+                                  • {sub}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3.5 whitespace-nowrap">
+                            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-black">
+                              {p.interestRate}% p.a.
+                            </span>
+                          </td>
+                          <td className="px-4 py-3.5 whitespace-nowrap font-bold text-slate-900">
+                            {formatCurrency(p.minAmount)} - {formatCurrency(p.maxAmount)}
+                          </td>
+                          <td className="px-4 py-3.5 whitespace-nowrap font-bold text-[#0A5C80]">
+                            {p.minTenure} - {p.maxTenure} Months
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
+
+            {/* Table 2: Loan Categories Summary Table */}
+            {categories.length > 0 && (
+              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
+                <div className="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                  <h3 className="text-sm font-black text-[#041E2B]">🗂️ Loan Categories Table</h3>
+                  <span className="text-[11px] font-bold text-[#466E18] bg-[#6EA928]/15 px-2.5 py-0.5 rounded-full">
+                    {categories.length} Categories
+                  </span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs text-slate-700">
+                    <thead className="bg-slate-100 uppercase text-[11px] text-slate-600 border-b border-slate-200 font-bold">
+                      <tr>
+                        <th className="px-4 py-3">Category ID</th>
+                        <th className="px-4 py-3">Category Name</th>
+                        <th className="px-4 py-3">Linked Main Loans</th>
+                        <th className="px-4 py-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200/70">
+                      {categories.map((c) => {
+                        const linkedCount = products.filter((p) => p.categoryId === c.id).length;
+                        return (
+                          <tr key={c.id} className="hover:bg-slate-50">
+                            <td className="px-4 py-3 font-mono text-[#0A5C80] font-bold">{c.id}</td>
+                            <td className="px-4 py-3 font-bold text-slate-900">{c.name}</td>
+                            <td className="px-4 py-3 font-semibold text-slate-600">{linkedCount} Products</td>
+                            <td className="px-4 py-3">
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                                Active
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -2110,6 +2338,74 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 </div>
               </div>
             </div>
+
+            {/* Full Requester & Loan Request Details Card */}
+            {(() => {
+              const parsed = parseLeadDetails(selectedLead);
+              return (
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <h4 className="text-xs font-black uppercase tracking-wider text-[#041E2B]">
+                      📋 Applicant & Loan Request Details
+                    </h4>
+                    <span className="text-[10px] font-bold text-[#0A5C80] bg-[#0A5C80]/10 px-2 py-0.5 rounded-full">
+                      {selectedLead.createdAt ? new Date(selectedLead.createdAt).toLocaleString('en-IN') : 'Submitted Enquiry'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                    <div className="bg-white p-2.5 rounded-xl border border-slate-200">
+                      <div className="text-[10px] text-slate-400 font-bold uppercase">Main Loan</div>
+                      <div className="font-bold text-[#0A5C80] mt-0.5">{parsed.mainLoan}</div>
+                    </div>
+                    <div className="bg-white p-2.5 rounded-xl border border-slate-200">
+                      <div className="text-[10px] text-slate-400 font-bold uppercase">Sub-Loan / Variant</div>
+                      <div className="font-bold text-[#466E18] mt-0.5">{parsed.subLoan}</div>
+                    </div>
+                    <div className="bg-white p-2.5 rounded-xl border border-slate-200">
+                      <div className="text-[10px] text-slate-400 font-bold uppercase">Requested Amount & Tenure</div>
+                      <div className="font-black text-slate-900 mt-0.5">
+                        {formatCurrency(selectedLead.requestedAmount)} {selectedLead.tenureMonths ? `• ${selectedLead.tenureMonths}M` : ''}
+                      </div>
+                    </div>
+                    <div className="bg-white p-2.5 rounded-xl border border-slate-200">
+                      <div className="text-[10px] text-slate-400 font-bold uppercase">Employment & Income</div>
+                      <div className="font-bold text-slate-900 mt-0.5">
+                        {selectedLead.employmentType || 'N/A'} • {formatCurrency(selectedLead.monthlyIncome)}/m
+                      </div>
+                    </div>
+                    <div className="bg-white p-2.5 rounded-xl border border-slate-200">
+                      <div className="text-[10px] text-slate-400 font-bold uppercase">Email Address</div>
+                      <div className="font-semibold text-slate-800 mt-0.5 truncate" title={selectedLead.email || 'Not Provided'}>
+                        {selectedLead.email || 'Not Provided'}
+                      </div>
+                    </div>
+                    <div className="bg-white p-2.5 rounded-xl border border-slate-200">
+                      <div className="text-[10px] text-slate-400 font-bold uppercase">City & Lead Source</div>
+                      <div className="font-semibold text-slate-800 mt-0.5">
+                        {selectedLead.city || 'India'} {selectedLead.leadSource ? `(${selectedLead.leadSource})` : ''}
+                      </div>
+                    </div>
+                  </div>
+
+                  {parsed.detailItems.length > 0 && (
+                    <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-1.5">
+                      <div className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                        Submitted Addresses, KYC & Personal References
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        {parsed.detailItems.map((item, idx) => (
+                          <div key={idx} className="bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-200/80">
+                            <span className="font-bold text-[#0A5C80]">{item.label}: </span>
+                            <span className="text-slate-700 break-words">{item.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Follow-up remarks history */}
             <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
