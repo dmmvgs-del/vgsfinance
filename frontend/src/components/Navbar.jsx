@@ -90,23 +90,25 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
               </div>
 
               {/* Sleek Vertical Gradient Accent */}
-              <div className="hidden xs:block h-8 sm:h-10 w-[2px] rounded-full bg-gradient-to-b from-transparent via-[#84CC16] to-transparent opacity-80 shrink-0"></div>
+              <div className="hidden xs:block h-8 sm:h-10 w-[2px] rounded-full bg-gradient-to-b from-transparent via-[#84CC16] to-transparent opacity-90 shrink-0 animate-pulse"></div>
 
               {/* Brand Wordmark */}
-              <div className="min-w-0">
+              <div className="min-w-0 animate-nav-wordmark">
                 <div className="flex items-center gap-1.5 leading-tight">
-                  <span className="text-sm xs:text-base sm:text-xl lg:text-[23px] font-black tracking-tight text-white drop-shadow-[0_2px_12px_rgba(255,255,255,0.22)] whitespace-nowrap">
-                    VGS{' '}
-                    <span className="bg-gradient-to-r from-[#B8F25C] via-[#84CC16] to-[#6EA928] bg-clip-text text-transparent">
+                  <span className="text-sm xs:text-base sm:text-xl lg:text-[23px] font-black tracking-tight text-white whitespace-nowrap inline-flex items-center gap-1.5">
+                    <span className="animate-nav-vgs-glow group-hover:scale-105 transition-transform duration-300 inline-block">
+                      VGS
+                    </span>
+                    <span className="bg-gradient-to-r from-[#B8F25C] via-[#38BDF8] via-[#84CC16] to-[#B8F25C] bg-clip-text text-transparent animate-nav-shimmer">
                       FINANCIAL SERVICES
                     </span>
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[8.5px] xs:text-[9.5px] sm:text-[10px] font-bold tracking-wider sm:tracking-widest uppercase text-slate-300 whitespace-nowrap leading-none mt-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16] animate-pulse shrink-0"></span>
-                  <span>PRIVATE LIMITED</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16] animate-ping shrink-0" style={{ animationDuration: '2.2s' }}></span>
+                  <span className="group-hover:text-white transition-colors">PRIVATE LIMITED</span>
                   <span className="hidden sm:inline text-[#84CC16]">•</span>
-                  <span className="hidden sm:inline text-sky-200">FINANCIAL ADVISORY HUB</span>
+                  <span className="hidden sm:inline text-sky-200 group-hover:text-[#B8F25C] transition-colors">FINANCIAL ADVISORY HUB</span>
                 </div>
               </div>
             </div>

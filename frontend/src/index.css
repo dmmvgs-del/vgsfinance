@@ -206,4 +206,49 @@ article p,
   animation: barRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes navHeadingShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes navVgsGlow {
+  0%, 100% {
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.25), 0 0 22px rgba(132, 204, 22, 0.25);
+  }
+  50% {
+    text-shadow: 0 0 16px rgba(255, 255, 255, 0.5), 0 0 32px rgba(14, 165, 233, 0.45);
+  }
+}
+
+@keyframes navWordmarkEntrance {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-nav-shimmer {
+  background-size: 220% auto;
+  animation: navHeadingShimmer 4.5s ease-in-out infinite;
+}
+
+.animate-nav-vgs-glow {
+  animation: navVgsGlow 3.2s ease-in-out infinite;
+}
+
+.animate-nav-wordmark {
+  animation: navWordmarkEntrance 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 
