@@ -190,13 +190,13 @@ export default function PartnersSection({ partners }) {
         {/* Header */}
         <div className="text-left max-w-2xl space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5D4] border border-[#6EA928]/30 text-[#0A5C80] text-[11px] font-black tracking-wide uppercase">
-            <span>🏛️ Lending Network</span>
+            <span>🏛️ 120+ Banking & NBFC Network</span>
           </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#041E2B] tracking-tight">
-            Our Partner Banks & NBFCs
+            Our 120+ Partner Banks & NBFCs
           </h2>
           <p className="text-xs sm:text-sm text-slate-600">
-            Proudly associated with India’s leading public, private banks, and non-banking financial institutions for swift, paperless loan approvals.
+            Proudly associated with 120+ leading public banks, private banks, and NBFCs across India for swift, paperless loan approvals.
           </p>
         </div>
 

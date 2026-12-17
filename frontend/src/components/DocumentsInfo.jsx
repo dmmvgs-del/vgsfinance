@@ -248,7 +248,7 @@ export default function DocumentsInfo() {
               Required Documents for Loan Processing
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Keep these simple, essential documents ready for instant paperless verification and swift disbursal across 15+ partner banks.
+              Keep these simple, essential documents ready for instant paperless verification and swift disbursal across 120+ partner banks.
             </p>
           </div>
 

@@ -98,7 +98,7 @@ export default function EmiCalculator({ onApplyWithCalculation }) {
             Financial EMI Calculator
           </h2>
           <p className="text-sm text-slate-600">
-            Determine your exact monthly installment, principal portion, and interest schedule across 15+ partner banks.
+            Determine your exact monthly installment, principal portion, and interest schedule across 120+ partner banks.
           </p>
         </div>
 

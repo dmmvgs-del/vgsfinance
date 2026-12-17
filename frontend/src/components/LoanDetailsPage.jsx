@@ -96,7 +96,7 @@ const categoryLoanProfiles = {
   },
   'cat-home': {
     name: 'Home & Housing Loan Solutions',
-    tagline: 'Explore tailored home financing solutions across 15+ partner banks with subsidized rates and flexible 30-year tenures.',
+    tagline: 'Explore tailored home financing solutions across 120+ partner banks with subsidized rates and flexible 30-year tenures.',
     categoryName: 'Home Loan',
     icon: '🏠',
     rate: 8.40,
@@ -107,7 +107,7 @@ const categoryLoanProfiles = {
     processingFee: '0.50% + GST',
     turnaround: '24 - 48 Hours',
     features: [
-      'Affordable interest rates starting from 8.40% p.a. with 15+ partner banks',
+      'Affordable interest rates starting from 8.40% p.a. with 120+ partner banks',
       'Flexible loan repayment tenures extending up to 30 years (360 months)',
       'High sanction quantum up to ₹ 5 Crores with up to 90% property value funding',
       'PMAY interest subsidy benefits and tax deductions under Section 80C & 24(b)',

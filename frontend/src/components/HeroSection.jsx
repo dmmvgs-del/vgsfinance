@@ -128,7 +128,7 @@ export default function HeroSection({
       highlightWord2: 'Home Finance',
       highlightColor2: 'text-[#6EA928]',
       description:
-        'Our reliable housing loan services are designed to safeguard your family and turn your dream home into reality. With interest rates starting from 8.4% p.a., up to 30 years flexible tenure, and 15+ partner banks, secure your future with complete confidence.',
+        'Our reliable housing loan services are designed to safeguard your family and turn your dream home into reality. With interest rates starting from 8.4% p.a., up to 30 years flexible tenure, and 120+ partner banks, secure your future with complete confidence.',
       rate: 'From 8.40% p.a.',
       featureTag: 'Up to ₹5 Cr • 30 Yrs Tenure',
       primaryCta: 'Apply for Home Loan ➔'
@@ -384,8 +384,8 @@ export default function HeroSection({
       categoryId: 'cat-home',
       catId: 'cat-home',
       badge: '🏠 Housing & Real Estate Finance',
-      tagline: 'Explore tailored home financing solutions across 15+ partner banks with subsidized rates and flexible 30-year tenures.',
-      description: 'Explore tailored home financing solutions across 15+ partner banks with subsidized rates:',
+      tagline: 'Explore tailored home financing solutions across 120+ partner banks with subsidized rates and flexible 30-year tenures.',
+      description: 'Explore tailored home financing solutions across 120+ partner banks with subsidized rates:',
       interestRate: 8.40,
       minAmount: 500000,
       maxAmount: 50000000,
@@ -394,7 +394,7 @@ export default function HeroSection({
       processingFee: '0.50% + GST',
       turnaroundTime: '24 - 48 Hours',
       features: [
-        'Affordable interest rates starting from 8.40% p.a. with 15+ partner banks',
+        'Affordable interest rates starting from 8.40% p.a. with 120+ partner banks',
         'Flexible loan repayment tenures extending up to 30 years (360 months)',
         'High sanction quantum up to ₹ 5 Crores with up to 90% property value funding',
         'PMAY interest subsidy benefits and tax deductions under Section 80C & 24(b)',
@@ -1079,7 +1079,7 @@ export default function HeroSection({
     },
     {
       title: 'Home Loan',
-      description: 'Home loans protect your property and personal belongings, offering flexible 30-year EMIs and subsidized interest rates across 15+ partner banks.',
+      description: 'Home loans protect your property and personal belongings, offering flexible 30-year EMIs and subsidized interest rates across 120+ partner banks.',
       catId: 'cat-home',
       modalKey: 'home',
       imgSrc: cardHomeLoan,
@@ -1715,7 +1715,7 @@ export default function HeroSection({
                   Join as Freelancer / DSA Partner
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Earn competitive payouts by referring loan borrowers across 15+ banks.
+                  Earn competitive payouts by referring loan borrowers across 120+ banks.
                 </p>
               </div>
               <button

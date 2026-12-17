@@ -236,7 +236,7 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                 </div>
                 <div>
                   <div className="text-sm font-extrabold tracking-tight">Express Digital Loan Application</div>
-                  <div className="text-[11px] text-sky-100/90">Direct multi-bank matching across 15+ premier lenders</div>
+                  <div className="text-[11px] text-sky-100/90">Direct multi-bank matching across 120+ premier lenders</div>
                 </div>
               </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold text-[#B8EB75]">
@@ -728,7 +728,7 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#6EA928] shrink-0 mt-0.5" />
-                  <span>Dedicated loan officer routing to 15+ RBI-regulated lenders</span>
+                  <span>Dedicated loan officer routing to 120+ RBI-regulated lenders</span>
                 </li>
               </ul>
             </div>

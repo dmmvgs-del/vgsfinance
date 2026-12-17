@@ -62,7 +62,7 @@ export default function Footer() {
             </div>
 
             <p className="text-xs text-slate-400 leading-relaxed">
-              VGS Financial Services is India's leading digital loan comparison and financial distribution supermarket. We bridge the gap between borrowers and 15+ premier lending institutions with total transparency, algorithmic matching, zero advance fees, and rapid in-principle sanction.
+              VGS Financial Services is India's leading digital loan comparison and financial distribution supermarket. We bridge the gap between borrowers and 120+ premier lending institutions with total transparency, algorithmic matching, zero advance fees, and rapid in-principle sanction.
             </p>
 
             {/* Corporate Registered Credentials Card */}

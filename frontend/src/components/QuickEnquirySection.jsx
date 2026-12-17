@@ -549,7 +549,7 @@ export default function QuickEnquirySection({ onLeadSubmitted, prefillData, cate
                   </div>
 
                   <p className="text-[10px] text-slate-300 leading-tight">
-                    Our advisors negotiate directly with 15+ premier lending institutions to unlock maximum loan eligibility with zero advance fees.
+                    Our advisors negotiate directly with 120+ premier lending institutions to unlock maximum loan eligibility with zero advance fees.
                   </p>
 
                   {/* Partner Banks Strip */}

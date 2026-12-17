@@ -77,7 +77,7 @@ export default function AboutCompany() {
             </h2>
 
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              VGS Finance is a customer-first financial technology and loan aggregation platform. We democratize access to formal credit across India by bridging borrowers with over 15+ premier public banks, private lenders, and NBFCs through a unified, paperless marketplace.
+              VGS Finance is a customer-first financial technology and loan aggregation platform. We democratize access to formal credit across India by bridging borrowers with over 120+ premier public banks, private lenders, and NBFCs through a unified, paperless marketplace.
             </p>
 
             <div ref={statsRef} className="grid grid-cols-2 gap-4 pt-2">
@@ -166,12 +166,12 @@ export default function AboutCompany() {
             </h3>
 
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              At VGS Financial Services, our mission is to make formal credit simple, transparent, and accessible for every individual, entrepreneur, and growing enterprise. By combining honest advisory with 15+ premier banking and NBFC partnerships, we ensure faster approvals, fair interest rates, and end-to-end support from enquiry to disbursement.
+              At VGS Financial Services, our mission is to make formal credit simple, transparent, and accessible for every individual, entrepreneur, and growing enterprise. By combining honest advisory with 120+ premier banking and NBFC partnerships, we ensure faster approvals, fair interest rates, and end-to-end support from enquiry to disbursement.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <span className="px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#0A5C80]">
-                15+ Premier Banking Partners
+                120+ Premier Banking Partners
               </span>
               <span className="px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#466E18]">
                 Zero Advance Fees

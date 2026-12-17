@@ -69,7 +69,7 @@ export default function LoanSearchSection({ categories = [], onSearchFilter, onQ
                   <span>🔍 Intelligent Loan Discovery Engine</span>
                 </span>
                 <span className="text-[11px] font-bold text-[#0A5C80] bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
-                  ⚡ 15+ Lending Partners Live
+                  ⚡ 120+ Lending Partners Live
                 </span>
               </div>
 
