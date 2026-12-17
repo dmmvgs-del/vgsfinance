@@ -9,11 +9,11 @@ export default function PopularCategoriesSection({ categories, products = [], on
       family: 'RETAIL',
       name: 'Personal Loan',
       icon: '👤',
-      badge: 'QUICK DISBURSAL',
+      badge: 'PAN INDIA • MIN ₹12K',
       rate: 'From 10.5% p.a.',
-      maxAmount: 'Up to ₹ 15 Lakhs',
+      maxAmount: '₹ 1L – ₹ 1 Cr',
       tenure: '12 - 60 Months',
-      perk: 'Instant unsecured credit for weddings, holidays, medical emergencies, or debt consolidation.'
+      perk: 'Pan-India personal loans (min ₹12K salary, bank credit only) from ₹1,00,000 to ₹1 Crore.'
     },
     {
       id: 'cat-business',

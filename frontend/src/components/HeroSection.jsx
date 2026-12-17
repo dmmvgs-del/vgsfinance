@@ -473,36 +473,38 @@ export default function HeroSection({
       categoryName: 'Personal Loan',
       categoryId: 'cat-personal',
       catId: 'cat-personal',
-      badge: '👤 Instant Retail & Lifestyle Credit',
-      tagline: 'Instant paperless credit for life milestones, travel, weddings, and urgent requirements with 2-hour transfer.',
-      description: 'Quick digital credit lines for all your planned milestones and unexpected expenses:',
+      badge: '👤 Pan-India Salaried Credit (Min ₹12K Bank Credit)',
+      tagline: 'Pan-India personal loans from ₹ 1,00,000 to ₹ 1 Crore for salaried individuals (Min ₹12,000/month salary, Bank Credit only).',
+      description: 'Quick digital credit lines across Pan India for all your planned milestones and unexpected expenses:',
       interestRate: 10.50,
-      minAmount: 50000,
-      maxAmount: 2500000,
+      minAmount: 100000,
+      maxAmount: 10000000,
       minTenure: 12,
       maxTenure: 60,
       processingFee: '1.0% + GST',
       turnaroundTime: '2 - 4 Hours',
       features: [
-        '100% Paperless & digital KYC verification with same-day loan disbursal',
+        'Loan amounts from ₹ 1,00,000 to ₹ 1 Crore across any location (Pan India)',
+        'Minimum salary ₹ 12,000/month — strictly Bank Credit salary accepted',
         'No collateral, security, or guarantor required for salaried employees',
-        'Loan amounts up to ₹ 25 Lakhs with transparent fixed interest rates',
         'Flexible tenures from 12 to 60 months tailored to your monthly budget',
-        'Option to consolidate high-interest credit card debts into one affordable EMI',
-        'Minimal eligibility criteria with quick digital bank statement analysis'
+        'Option to consolidate existing EMIs & credit card debts into one affordable EMI',
+        '100% digital KYC & 6-month bank statement verification'
       ],
       eligibility: {
         minAge: 21,
         maxAge: 60,
-        minIncome: 20000,
-        employmentType: 'Salaried Employees & Self-Employed Professionals',
+        minIncome: 12000,
+        employmentType: 'Salaried (Bank Credit Only • Pan India)',
         minCibilScore: 680
       },
       documentsRequired: [
-        'Aadhaar Card, PAN Card & Current Address Verification',
-        'Last 3 Months Salary Slips & Bank Statement showing salary credits',
-        'Employment ID card or appointment letter',
-        'Form 16 or Latest Year ITR'
+        'Aadhaar Card & Current Address Proof',
+        'PAN Card (Mandatory Identity Verification)',
+        'Last 6 Months Bank Statements (Salary Bank Credit Only)',
+        'Last 3 Months Pay Slips & Work Experience Details',
+        'Office Address & Already Paying EMI Details',
+        '2 Personal References (Name, Mobile Number & Location)'
       ],
       options: [
         {
@@ -1103,7 +1105,7 @@ export default function HeroSection({
     },
     {
       title: 'Personal Loan',
-      description: 'Personal loans for weddings, travel, education, and unexpected life goals with instant paperless verification and same-day direct disbursement.',
+      description: 'Pan-India personal loans from ₹ 1,00,000 to ₹ 1 Crore (min ₹12K monthly salary, bank credit only) with fast paperless disbursal.',
       catId: 'cat-personal',
       modalKey: 'personal',
       imgSrc: cardPersonalLoan,

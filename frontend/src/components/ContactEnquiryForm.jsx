@@ -31,7 +31,17 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
     employmentType: 'Salaried',
     monthlyIncome: '',
     tenureMonths: 36,
-    notes: ''
+    notes: '',
+    currentAddress: '',
+    officeAddress: '',
+    workExperience: '',
+    existingEmi: '',
+    ref1Name: '',
+    ref1Phone: '',
+    ref1Location: '',
+    ref2Name: '',
+    ref2Phone: '',
+    ref2Location: ''
   });
 
   const [submitting, setSubmitting] = useState(false);
@@ -141,10 +151,31 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
     setErrorMessage(null);
 
     try {
+      const isPersonal = (formData.productName || '').toLowerCase().includes('personal');
+      const personalMeta = isPersonal
+        ? [
+            formData.currentAddress && `Current Address: ${formData.currentAddress}`,
+            formData.officeAddress && `Office Address: ${formData.officeAddress}`,
+            formData.workExperience && `Experience: ${formData.workExperience}`,
+            formData.existingEmi && `Already Paying EMI: ${formData.existingEmi}`,
+            (formData.ref1Name || formData.ref1Phone) &&
+              `Ref 1: ${formData.ref1Name || '-'} | ${formData.ref1Phone || '-'} | ${formData.ref1Location || '-'}`,
+            (formData.ref2Name || formData.ref2Phone) &&
+              `Ref 2: ${formData.ref2Name || '-'} | ${formData.ref2Phone || '-'} | ${formData.ref2Location || '-'}`
+          ]
+            .filter(Boolean)
+            .join(' • ')
+        : '';
+
+      const payload = {
+        ...formData,
+        notes: [formData.notes, personalMeta].filter(Boolean).join(' | ')
+      };
+
       const res = await fetch(`${API_BASE_URL}/api/leads`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(payload)
       });
       const data = await res.json();
 
@@ -155,12 +186,22 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
           customerName: '',
           phone: '',
           email: '',
-          city: 'Hyderabad',
+          city: 'Any Location (Pan India)',
           requestedAmount: '',
           employmentType: 'Salaried',
           monthlyIncome: '',
           tenureMonths: 36,
-          notes: ''
+          notes: '',
+          currentAddress: '',
+          officeAddress: '',
+          workExperience: '',
+          existingEmi: '',
+          ref1Name: '',
+          ref1Phone: '',
+          ref1Location: '',
+          ref2Name: '',
+          ref2Phone: '',
+          ref2Location: ''
         });
         if (onLeadSubmitted) onLeadSubmitted();
       } else {
@@ -182,6 +223,7 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
   };
 
   const popularLocations = [
+    'Any Location (Pan India)',
     'Hyderabad',
     'Bangalore',
     'Chennai',
@@ -603,6 +645,133 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                       </div>
                     </div>
                   </div>
+
+                  {/* Personal Loan Specific Criteria, Addresses, Existing EMI & 2 Personal References */}
+                  {(formData.productName || '').toLowerCase().includes('personal') && (
+                    <div className="p-4 sm:p-5 rounded-2xl bg-[#E8F5D4]/30 border border-[#6EA928]/35 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#0A5C80]">
+                          Personal Loan Eligibility & Verification Details
+                        </div>
+                        <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-[#6EA928]/40 text-[#466E18]">
+                          Min ₹12,000 Salary • Bank Credit Only • Pan India
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                            Current Address *
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="House No, Street, Area, City, PIN"
+                            value={formData.currentAddress}
+                            onChange={(e) => setFormData({ ...formData, currentAddress: e.target.value })}
+                            className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-slate-900 text-xs focus:outline-none focus:border-[#0A5C80]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                            Office Address *
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="Company Name, Office Area, City"
+                            value={formData.officeAddress}
+                            onChange={(e) => setFormData({ ...formData, officeAddress: e.target.value })}
+                            className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-slate-900 text-xs focus:outline-none focus:border-[#0A5C80]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                            Total Work Experience
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="e.g. 2 Years 6 Months"
+                            value={formData.workExperience}
+                            onChange={(e) => setFormData({ ...formData, workExperience: e.target.value })}
+                            className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-slate-900 text-xs focus:outline-none focus:border-[#0A5C80]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                            Already Paying EMI (Monthly ₹ / Nil)
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="e.g. ₹ 4,500/month or Nil"
+                            value={formData.existingEmi}
+                            onChange={(e) => setFormData({ ...formData, existingEmi: e.target.value })}
+                            className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-slate-900 text-xs focus:outline-none focus:border-[#0A5C80]"
+                          />
+                        </div>
+                      </div>
+
+                      {/* 2 Personal References */}
+                      <div className="space-y-2.5 pt-1 border-t border-[#6EA928]/25">
+                        <div className="text-[11px] font-bold text-[#041E2B]">
+                          2 Personal References (Name, Mobile & Location)
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          <input
+                            type="text"
+                            placeholder="Reference 1 Name"
+                            value={formData.ref1Name}
+                            onChange={(e) => setFormData({ ...formData, ref1Name: e.target.value })}
+                            className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 text-xs focus:outline-none focus:border-[#0A5C80]"
+                          />
+                          <input
+                            type="tel"
+                            maxLength={10}
+                            placeholder="Reference 1 Mobile"
+                            value={formData.ref1Phone}
+                            onChange={(e) => setFormData({ ...formData, ref1Phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                            className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 text-xs focus:outline-none focus:border-[#0A5C80]"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Reference 1 Location"
+                            value={formData.ref1Location}
+                            onChange={(e) => setFormData({ ...formData, ref1Location: e.target.value })}
+                            className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 text-xs focus:outline-none focus:border-[#0A5C80]"
+                          />
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          <input
+                            type="text"
+                            placeholder="Reference 2 Name"
+                            value={formData.ref2Name}
+                            onChange={(e) => setFormData({ ...formData, ref2Name: e.target.value })}
+                            className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 text-xs focus:outline-none focus:border-[#0A5C80]"
+                          />
+                          <input
+                            type="tel"
+                            maxLength={10}
+                            placeholder="Reference 2 Mobile"
+                            value={formData.ref2Phone}
+                            onChange={(e) => setFormData({ ...formData, ref2Phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                            className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 text-xs focus:outline-none focus:border-[#0A5C80]"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Reference 2 Location"
+                            value={formData.ref2Location}
+                            onChange={(e) => setFormData({ ...formData, ref2Location: e.target.value })}
+                            className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-900 text-xs focus:outline-none focus:border-[#0A5C80]"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="text-[11px] text-slate-600 bg-white/90 border border-slate-200 rounded-xl p-2.5 leading-relaxed">
+                        <strong className="text-[#0A5C80]">Required Documents:</strong> Aadhaar Card, PAN Card, 6 Months Bank Statements (Bank Credit Salary Only), 3 Months Pay Slips, Office Address, Work Experience, Current Address, Existing EMI & 2 Personal References.
+                      </div>
+                    </div>
+                  )}
 
                   {/* Row 6: Remarks */}
                   <div>
