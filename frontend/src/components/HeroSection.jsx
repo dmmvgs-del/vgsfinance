@@ -1057,28 +1057,8 @@ export default function HeroSection({
     }
   };
 
-  // 8 Core loan cards matching reference design
+  // Core loan cards matching reference design
   const loanCards = [
-    {
-      title: 'Doctor & Medical Loan',
-      description: 'Doctor clinic practice loans, emergency medical treatments, and health insurance bill coverage with instant 2-hour hospital clearance.',
-      catId: 'cat-doctor',
-      modalKey: 'medical',
-      imgSrc: cardHealthDoctor,
-      iconSvg: (
-        <svg className="w-12 h-12" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-          {/* Caring Hand holding Heart */}
-          <path d="M12 37C12 37 18 33 24 35L33 39C36 40.5 40 38.5 41 35C41.8 32 39 29.5 36 29L29 28" stroke="#FDBA74" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="#FED7AA" />
-          {/* Pink/Coral Heart */}
-          <path d="M28 12C24.5 7.5 17 8 15 13C12.5 19 22 27 28 32C34 27 43.5 19 41 13C39 8 31.5 7.5 28 12Z" fill="#F43F5E" />
-          {/* White Heartbeat Pulse ECG */}
-          <path d="M20 18H23L25 15L27 21L29 17L31 18H36" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          {/* Green Medical Plus Badge */}
-          <circle cx="39" cy="11" r="5" fill="#10B981" />
-          <path d="M39 8.5V13.5M36.5 11H41.5" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      )
-    },
     {
       title: 'Home Loan',
       description: 'Home loans protect your property and personal belongings, offering flexible 30-year EMIs and subsidized interest rates across 120+ partner banks.',
