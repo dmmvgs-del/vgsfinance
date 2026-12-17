@@ -219,8 +219,8 @@ export default function PopularCategoriesSection({ categories, products = [], on
 
   const handleCardClick = (item) => {
     // 1. Try finding a concrete product in products list matching this category
-    const matchedProd = products?.find(p => 
-      p.categoryId === item.id || 
+    const matchedProd = products?.find(p =>
+      p.categoryId === item.id ||
       (p.categoryId && item.id && p.categoryId.toLowerCase() === item.id.toLowerCase()) ||
       (p.name && item.name && p.name.toLowerCase().includes(item.name.toLowerCase()))
     );
@@ -270,8 +270,8 @@ export default function PopularCategoriesSection({ categories, products = [], on
               key={fam.id}
               onClick={() => setActiveFamily(fam.id)}
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${activeFamily === fam.id
-                  ? 'bg-[#6EA928] text-white shadow-lg shadow-[#6EA928]/30'
-                  : 'bg-white text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-[#6EA928] shadow-sm'
+                ? 'bg-[#6EA928] text-white shadow-lg shadow-[#6EA928]/30'
+                : 'bg-white text-slate-700 hover:text-slate-900 border border-slate-200 hover:border-[#6EA928] shadow-sm'
                 }`}
             >
               {fam.label}
