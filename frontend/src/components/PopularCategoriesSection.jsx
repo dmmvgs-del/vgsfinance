@@ -245,7 +245,7 @@ export default function PopularCategoriesSection({ categories, products = [], on
 
         <div className="text-left max-w-3xl space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8F5D4] border border-[#6EA928]/30 text-[#0A5C80] text-xs font-black tracking-wide uppercase">
-            <span>Comprehensive Financial Supermarket</span>
+            <span>Comprehensive Financial Advisory Hub</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#041E2B] tracking-tight">
             Explore All 16 Loan Categories

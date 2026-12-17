@@ -143,7 +143,7 @@ export default function LoanSearchSection({ categories = [], onSearchFilter, onQ
                     onChange={(e) => setSelectedCat(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-300 rounded-2xl px-4 py-3.5 text-xs text-slate-900 font-semibold focus:outline-none focus:border-[#6EA928] focus:bg-white focus:ring-2 focus:ring-[#6EA928]/20 transition-all cursor-pointer shadow-xs"
                   >
-                    <option value="ALL">🏪 All Loan Categories (Supermarket)</option>
+                    <option value="ALL">🏛️ All Loan Categories (Marketplace)</option>
                     <option value="cat-home">🏠 Home & Housing Loan (from 8.40% p.a.)</option>
                     <option value="cat-personal">👤 Personal Loan (from 10.50% p.a.)</option>
                     <option value="cat-business">💼 Business & Working Capital (from 11.50% p.a.)</option>

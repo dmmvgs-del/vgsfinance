@@ -82,7 +82,7 @@ export default function WhyChooseUs({ onApplyClick }) {
       icon: '🏪',
       badge: 'Aggregator Advantage',
       badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      title: 'Multi-Bank Supermarket',
+      title: 'Multi-Bank Lending Hub',
       desc: 'Compare loan interest rates, sanction limits, and tenures across 120+ premier banks and NBFCs in one unified digital portal.'
     },
     {

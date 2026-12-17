@@ -70,7 +70,7 @@ export default function AboutCompany() {
             </div>
             
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              A Modern Loan Supermarket Built on{' '}
+              A Modern Financial Advisory Hub Built on{' '}
               <span className="bg-gradient-to-r from-[#0A5C80] to-[#6EA928] bg-clip-text text-transparent">
                 Trust & Speed
               </span>

@@ -204,7 +204,7 @@ export default function LoanProducts({ products, categories, onSelectProduct, in
         {/* Section Header */}
         <div className="text-left max-w-4xl space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8F5D4] border border-[#6EA928]/30 text-[#0A5C80] text-xs font-black tracking-wide uppercase">
-            <span>🛒</span> <span>Centralized Loan Supermarket</span>
+            <span>🏛️</span> <span>Centralized Lending Marketplace</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-black text-[#041E2B] tracking-tight">
             Loan Category Listing & Product Marketplace

@@ -38,7 +38,7 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
           {/* Left Announcement: Tablet & Desktop */}
           <div className="hidden md:flex items-center gap-2 text-[11px] text-[#6EA928] font-bold">
             <span className="w-2 h-2 rounded-full bg-[#6EA928] animate-pulse"></span>
-            <span>India's Leading Multi-Bank Loan Supermarket & Financial Services</span>
+            <span>India's Leading Multi-Bank Lending & Financial Advisory Hub</span>
           </div>
 
           {/* Contact Details: Clean Single Row on All Devices */}
@@ -106,7 +106,7 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
                   <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16] animate-pulse shrink-0"></span>
                   <span>PRIVATE LIMITED</span>
                   <span className="hidden sm:inline text-[#84CC16]">•</span>
-                  <span className="hidden sm:inline text-sky-200">LOAN SUPER MARKET</span>
+                  <span className="hidden sm:inline text-sky-200">FINANCIAL ADVISORY HUB</span>
                 </div>
               </div>
             </div>

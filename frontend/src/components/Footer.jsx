@@ -56,13 +56,13 @@ export default function Footer() {
                   <BadgeCheck className="w-4 h-4 text-[#6EA928] shrink-0" />
                 </div>
                 <div className="text-[9px] font-extrabold tracking-widest uppercase text-slate-400 mt-0.5">
-                  PRIVATE LIMITED • LOAN SUPER MARKET
+                  PRIVATE LIMITED • FINANCIAL ADVISORY HUB
                 </div>
               </div>
             </div>
 
             <p className="text-xs text-slate-400 leading-relaxed">
-              VGS Financial Services is India's leading digital loan comparison and financial distribution supermarket. We bridge the gap between borrowers and 120+ premier lending institutions with total transparency, algorithmic matching, zero advance fees, and rapid in-principle sanction.
+              VGS Financial Services is India's leading digital loan comparison and financial distribution platform. We bridge the gap between borrowers and 120+ premier lending institutions with total transparency, algorithmic matching, zero advance fees, and rapid in-principle sanction.
             </p>
 
             {/* Corporate Registered Credentials Card */}
