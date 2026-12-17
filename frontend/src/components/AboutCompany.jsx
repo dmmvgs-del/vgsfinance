@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import founderImg from '../assets/founder.jpg';
+import founder2Img from '../assets/founder2.jpg';
 
 export default function AboutCompany() {
   const statsRef = useRef(null);
@@ -140,23 +141,35 @@ export default function AboutCompany() {
 
         </div>
 
-        {/* Founder & Leadership Spotlight */}
-        <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-md grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center">
-          <div className="md:col-span-4 lg:col-span-3">
+        {/* Founders & Leadership Spotlight */}
+        <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-md grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div className="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
             <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-lg bg-slate-100 aspect-[4/5]">
               <img
                 src={founderImg}
                 alt="Founder & Managing Director — VGS Financial Services"
                 className="w-full h-full object-cover object-top"
               />
-              <div className="absolute bottom-2.5 left-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-[#041E2B]/90 backdrop-blur-xs text-white text-center">
-                <div className="text-[11px] font-black tracking-wide">Founder & Managing Director</div>
-                <div className="text-[10px] text-[#94CF45] font-bold">VGS Financial Services Pvt. Ltd.</div>
+              <div className="absolute bottom-2 left-2 right-2 px-2.5 py-1.5 rounded-xl bg-[#041E2B]/90 backdrop-blur-xs text-white text-center">
+                <div className="text-[10px] sm:text-[11px] font-black tracking-wide leading-tight">Founder & Managing Director</div>
+                <div className="text-[9px] text-[#94CF45] font-bold mt-0.5">VGS Financial Services</div>
+              </div>
+            </div>
+
+            <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-lg bg-slate-100 aspect-[4/5]">
+              <img
+                src={founder2Img}
+                alt="Co-Founder & Director — VGS Financial Services"
+                className="w-full h-full object-cover object-top"
+              />
+              <div className="absolute bottom-2 left-2 right-2 px-2.5 py-1.5 rounded-xl bg-[#041E2B]/90 backdrop-blur-xs text-white text-center">
+                <div className="text-[10px] sm:text-[11px] font-black tracking-wide leading-tight">Co-Founder & Director</div>
+                <div className="text-[9px] text-[#94CF45] font-bold mt-0.5">VGS Financial Services</div>
               </div>
             </div>
           </div>
 
-          <div className="md:col-span-8 lg:col-span-9 space-y-4">
+          <div className="lg:col-span-7 space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5D4] border border-[#6EA928]/30 text-[#0A5C80] text-[11px] font-black uppercase tracking-wider">
               <span>Leadership & Vision</span>
             </div>
