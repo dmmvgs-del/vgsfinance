@@ -15,7 +15,15 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
       return { role: 'SUPER_ADMIN', fullName: 'VGS Administrator' };
     }
   });
-  const [authForm, setAuthForm] = useState({ email: 'admin@vgsfinance.in', password: 'admin123' });
+  const [loginMode, setLoginMode] = useState(() => {
+    return sessionStorage.getItem('vgs_login_mode') === 'employee' ? 'employee' : 'admin';
+  });
+  const [authForm, setAuthForm] = useState(() => {
+    const mode = sessionStorage.getItem('vgs_login_mode');
+    return mode === 'employee'
+      ? { email: 'rajesh.sharma@vgsfinance.com', password: 'officer123' }
+      : { email: 'admin@vgsfinance.in', password: 'admin123' };
+  });
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
@@ -235,6 +243,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           localStorage.setItem('vgs_admin_user', JSON.stringify(data.admin));
           setCurrentAdmin(data.admin);
         }
+        setActiveAdminTab('dashboard');
         setIsAuthenticated(true);
         fetchAdminData(data.admin);
       } else {
@@ -696,11 +705,22 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     return { mainLoan, subLoan, detailItems, rawNotes };
   };
 
-  // If unauthenticated, render the Executive Admin Login screen
+  // If unauthenticated, render the Admin / Employee Login screen
   if (!isAuthenticated) {
+    const handleSwitchLoginMode = (mode) => {
+      setLoginMode(mode);
+      sessionStorage.setItem('vgs_login_mode', mode);
+      setAuthError('');
+      if (mode === 'employee') {
+        setAuthForm({ email: 'rajesh.sharma@vgsfinance.com', password: 'officer123' });
+      } else {
+        setAuthForm({ email: 'admin@vgsfinance.in', password: 'admin123' });
+      }
+    };
+
     return (
       <div className="min-h-screen bg-slate-50/60 text-slate-900 flex items-center justify-center p-4">
-        <div className="bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full space-y-6 shadow-2xl shadow-[#0A5C80]/10">
+        <div className="bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full space-y-5 shadow-2xl shadow-[#0A5C80]/10">
           <div className="text-center space-y-2.5">
             <div className="relative inline-flex items-center justify-center mx-auto">
               <div className="absolute -inset-2 rounded-full bg-gradient-to-tr from-[#0A5C80]/20 via-[#6EA928]/20 to-transparent blur-md pointer-events-none" />
@@ -711,11 +731,37 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               />
             </div>
             <h2 className="text-2xl font-black text-[#041E2B] tracking-tight">
-              VGS <span className="text-[#0A5C80]">Admin</span> <span className="text-[#6EA928]">Portal</span>
+              VGS <span className="text-[#0A5C80]">{loginMode === 'employee' ? 'Employee' : 'Admin'}</span> <span className="text-[#6EA928]">Portal</span>
             </h2>
             <p className="text-xs text-slate-500">
-              VGS Financial Services • Loan & Lead Management Desk
+              {loginMode === 'employee'
+                ? 'Loan Officers & Credit Managers • Handle Leads, Follow-ups & Bank Routing'
+                : 'VGS Financial Services • Full Admin Control & Staff Management'}
             </p>
+          </div>
+
+          {/* Admin vs Employee Mode Switcher */}
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 border border-slate-200">
+            <button
+              type="button"
+              onClick={() => handleSwitchLoginMode('admin')}
+              className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${loginMode === 'admin'
+                ? 'bg-[#041E2B] text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
+            >
+              🔒 Admin Login
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSwitchLoginMode('employee')}
+              className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${loginMode === 'employee'
+                ? 'bg-[#0A5C80] text-white shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
+            >
+              👔 Employee Login
+            </button>
           </div>
 
           {authError && (
@@ -727,12 +773,12 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                Admin Email Address
+                {loginMode === 'employee' ? 'Employee Email Address' : 'Admin Email Address'}
               </label>
               <input
                 type="email"
                 required
-                placeholder="admin@vgsfinance.in"
+                placeholder={loginMode === 'employee' ? 'rajesh.sharma@vgsfinance.com' : 'admin@vgsfinance.in'}
                 value={authForm.email}
                 onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
                 className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0A5C80]"
@@ -746,7 +792,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <input
                 type="password"
                 required
-                placeholder="Enter admin password"
+                placeholder="Enter password"
                 value={authForm.password}
                 onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
                 className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0A5C80]"
@@ -758,12 +804,40 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               disabled={authLoading}
               className="w-full py-3 bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#6EA928] hover:opacity-95 text-white font-bold text-xs rounded-xl shadow-lg shadow-[#0A5C80]/25 transition-all cursor-pointer"
             >
-              {authLoading ? 'Verifying Credentials...' : '🔒 Sign In to Admin Desk'}
+              {authLoading
+                ? 'Verifying Credentials...'
+                : loginMode === 'employee'
+                  ? '👔 Sign In to Employee Workspace'
+                  : '🔒 Sign In to Admin Desk'}
             </button>
           </form>
 
+          {loginMode === 'employee' && (
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1.5">
+              <div className="font-bold text-[#0A5C80]">Demo Employee Accounts (Click to fill):</div>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setAuthForm({ email: 'rajesh.sharma@vgsfinance.com', password: 'officer123' })}
+                  className="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#0A5C80] font-semibold cursor-pointer"
+                >
+                  Loan Officer (rajesh.sharma@vgsfinance.com)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuthForm({ email: 'kavitha.reddy@vgsfinance.com', password: 'manager123' })}
+                  className="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#0A5C80] font-semibold cursor-pointer"
+                >
+                  Credit Manager (kavitha.reddy@vgsfinance.com)
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
-            <span className="text-slate-500 text-[11px]">Login: admin@vgsfinance.in / admin123</span>
+            <span className="text-slate-500 text-[11px]">
+              {loginMode === 'employee' ? 'Pass: officer123 / manager123' : 'Login: admin@vgsfinance.in / admin123'}
+            </span>
             <button
               type="button"
               onClick={onSwitchToWebsite}
@@ -796,25 +870,29 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <span>VGS</span>
               <span className="text-[#0A5C80]">Financial Services</span>
               <span className="text-[10px] bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/40 px-2.5 py-0.5 rounded-full font-bold">
-                Admin Portal
+                {isSuperAdmin ? 'Admin Portal' : `Employee Desk • ${currentAdmin?.role || 'OFFICER'}`}
               </span>
             </h1>
             <p className="text-xs text-slate-500">
-              View customer loan requests, check applicant details, update follow-ups, and send files to Banks / NBFCs
+              {isSuperAdmin
+                ? 'View customer loan requests, check applicant details, update follow-ups, and send files to Banks / NBFCs'
+                : `Logged in as ${currentAdmin?.name || currentAdmin?.fullName || currentAdmin?.email} • Handle customer loan requests, follow-ups & bank routing`}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <button
-            onClick={handleAutoSyncDatabase}
-            disabled={syncingDb}
-            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-90 text-white shadow-md shadow-[#0A5C80]/30 cursor-pointer flex items-center gap-1.5 transition-all"
-            title="Sync database tables"
-          >
-            <span>{syncingDb ? '⏳' : '⚡'}</span>
-            <span>{syncingDb ? 'Syncing...' : 'Sync Database'}</span>
-          </button>
+          {isSuperAdmin && (
+            <button
+              onClick={handleAutoSyncDatabase}
+              disabled={syncingDb}
+              className="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-90 text-white shadow-md shadow-[#0A5C80]/30 cursor-pointer flex items-center gap-1.5 transition-all"
+              title="Sync database tables"
+            >
+              <span>{syncingDb ? '⏳' : '⚡'}</span>
+              <span>{syncingDb ? 'Syncing...' : 'Sync Database'}</span>
+            </button>
+          )}
           <button
             onClick={fetchAdminData}
             className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer transition-colors"
@@ -944,53 +1022,59 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 </span>
               </button>
 
-              <button
-                onClick={() => setActiveAdminTab('admins')}
-                className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between gap-2 cursor-pointer text-left ${activeAdminTab === 'admins'
-                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
-                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
-                  }`}
-              >
-                <span className="flex items-center gap-2 truncate">
-                  <span>🛡️</span>
-                  <span className="truncate">Admin Staff & Roles</span>
-                </span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'admins' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
-                  {adminUsers.length}
-                </span>
-              </button>
+              {isSuperAdmin && (
+                <>
+                  <button
+                    onClick={() => setActiveAdminTab('admins')}
+                    className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between gap-2 cursor-pointer text-left ${activeAdminTab === 'admins'
+                      ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                      : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
+                      }`}
+                  >
+                    <span className="flex items-center gap-2 truncate">
+                      <span>🛡️</span>
+                      <span className="truncate">Admin Staff & Roles</span>
+                    </span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'admins' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
+                      {adminUsers.length}
+                    </span>
+                  </button>
 
-              <button
-                onClick={() => setActiveAdminTab('cms')}
-                className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left ${activeAdminTab === 'cms'
-                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
-                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
-                  }`}
-              >
-                <span>📝</span>
-                <span className="truncate">Website Text & Info</span>
-              </button>
+                  <button
+                    onClick={() => setActiveAdminTab('cms')}
+                    className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left ${activeAdminTab === 'cms'
+                      ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                      : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
+                      }`}
+                  >
+                    <span>📝</span>
+                    <span className="truncate">Website Text & Info</span>
+                  </button>
 
-              <button
-                onClick={() => setActiveAdminTab('cloud')}
-                className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left ${activeAdminTab === 'cloud'
-                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
-                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
-                  }`}
-              >
-                <span>☁️</span>
-                <span className="truncate">SMS & Cloud Setup</span>
-              </button>
+                  <button
+                    onClick={() => setActiveAdminTab('cloud')}
+                    className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left ${activeAdminTab === 'cloud'
+                      ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                      : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
+                      }`}
+                  >
+                    <span>☁️</span>
+                    <span className="truncate">SMS & Cloud Setup</span>
+                  </button>
+                </>
+              )}
             </nav>
           </div>
 
           {/* Sidebar Footer Quick Summary */}
           <div className="hidden lg:block p-3.5 rounded-2xl bg-white/10 border border-white/15 space-y-1.5 backdrop-blur-sm">
             <div className="text-[10px] font-black uppercase tracking-wider text-[#9BE048]">
-              VGS Admin Desk
+              {isSuperAdmin ? 'VGS Admin Desk' : 'Employee Workspace'}
             </div>
             <p className="text-[11px] text-white/80 leading-relaxed">
-              Select any module from the sidebar to view and manage live records on the right.
+              {isSuperAdmin
+                ? 'Select any module from the sidebar to view and manage live records on the right.'
+                : 'Handle customer loan requests, follow-ups, bank routing, and allowed KYC documents.'}
             </p>
           </div>
         </aside>
@@ -1034,15 +1118,17 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <div className="rounded-3xl bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#1D6F42] text-white p-6 shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-wider text-[#9BE048]">
-                    <span>👋 Welcome Admin</span>
+                    <span>{isSuperAdmin ? '👋 Welcome Admin' : `👔 Welcome, ${currentAdmin?.name || currentAdmin?.fullName || 'Employee'}`}</span>
                     <span>•</span>
-                    <span>Everything at a Glance</span>
+                    <span>{isSuperAdmin ? 'Everything at a Glance' : `${currentAdmin?.role || 'LOAN_OFFICER'} Workspace`}</span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-                    VGS Finance — Admin Summary Dashboard
+                    {isSuperAdmin ? 'VGS Finance — Admin Summary Dashboard' : 'VGS Finance — Employee Work Dashboard'}
                   </h2>
                   <p className="text-xs text-white/85 max-w-2xl">
-                    See all customer loan requests, who applied, which Main Loan & Sub-Loan they selected, and which Bank is handling each file.
+                    {isSuperAdmin
+                      ? 'See all customer loan requests, who applied, which Main Loan & Sub-Loan they selected, and which Bank is handling each file.'
+                      : 'Handle assigned loan enquiries, call customers, log follow-ups, route files to partner banks, and view Admin-approved customer documents.'}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">

@@ -253,21 +253,23 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
                   <div className="absolute right-0 top-full mt-1 w-52 bg-[#041E2B] border border-[#0A5C80]/40 rounded-2xl p-2 shadow-2xl space-y-1 z-50 animate-scale-up">
                     <button
                       onClick={() => {
+                        sessionStorage.setItem('vgs_login_mode', 'admin');
                         setLoginDropdownOpen(false);
                         setCurrentView('admin');
                       }}
                       className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-[#6EA928] hover:bg-[#0A5C80]/30 transition-colors flex items-center gap-2 cursor-pointer"
                     >
-                      <span>🔒</span> Admin Dashboard
+                      <span>🔒</span> Admin Login
                     </button>
                     <button
                       onClick={() => {
+                        sessionStorage.setItem('vgs_login_mode', 'employee');
                         setLoginDropdownOpen(false);
                         setCurrentView('admin');
                       }}
                       className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-[#0A5C80]/30 transition-colors flex items-center gap-2 cursor-pointer"
                     >
-                      <span>👔</span> Loan Officer Login
+                      <span>👔</span> Employee / Officer Login
                     </button>
                     <a
                       href="#contact-enquiry"
