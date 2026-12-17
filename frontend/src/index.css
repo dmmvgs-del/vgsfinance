@@ -161,4 +161,49 @@ article p,
   animation: textRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
 }
 
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes drawGrowthLine {
+  0% {
+    stroke-dashoffset: 320;
+    opacity: 0.2;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes barRise {
+  0% {
+    transform: scaleY(0.15);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 10s linear infinite;
+}
+
+.animate-growth-line {
+  stroke-dasharray: 320;
+  animation: drawGrowthLine 1.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-bar-rise {
+  transform-origin: bottom;
+  animation: barRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 
