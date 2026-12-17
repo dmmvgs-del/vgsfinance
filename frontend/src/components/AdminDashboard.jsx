@@ -740,36 +740,36 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <span>VGS</span>
               <span className="text-[#0A5C80]">Financial Services</span>
               <span className="text-[10px] bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/40 px-2.5 py-0.5 rounded-full font-bold">
-                Admin Command Desk
+                Admin Portal
               </span>
             </h1>
             <p className="text-xs text-slate-500">
-              Customer ➔ Loan & Sub-Loan ➔ Enquiry ➔ Admin Verification ➔ Follow-up ➔ Bank Disbursal
+              View customer loan requests, check applicant details, update follow-ups, and send files to Banks / NBFCs
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <button
             onClick={handleAutoSyncDatabase}
             disabled={syncingDb}
             className="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-90 text-white shadow-md shadow-[#0A5C80]/30 cursor-pointer flex items-center gap-1.5 transition-all"
-            title="Automatically create and synchronize all 10 MySQL tables in Hostinger"
+            title="Sync database tables"
           >
             <span>{syncingDb ? '⏳' : '⚡'}</span>
-            <span>{syncingDb ? 'Syncing Tables...' : 'Auto-Sync DB Tables'}</span>
+            <span>{syncingDb ? 'Syncing...' : 'Sync Database'}</span>
           </button>
           <button
             onClick={fetchAdminData}
             className="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer transition-colors"
           >
-            🔄 Refresh Pipeline
+            🔄 Refresh Data
           </button>
           <button
             onClick={onSwitchToWebsite}
             className="px-3 py-2 rounded-xl text-xs font-bold bg-[#0A5C80] hover:bg-[#084E6D] text-white shadow-md cursor-pointer flex items-center gap-1.5 transition-colors"
           >
-            🌐 Public Website
+            🌐 View Website
           </button>
           <button
             onClick={handleLogout}
@@ -787,7 +787,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         <aside className="w-full lg:w-64 xl:w-72 shrink-0 bg-gradient-to-b from-[#041E2B] via-[#0A5C80] to-[#1D6F42] text-white border-b lg:border-b-0 lg:border-r border-[#0A5C80]/40 p-4 flex flex-col justify-between gap-4 lg:sticky lg:top-[73px] lg:h-[calc(100vh-73px)] lg:overflow-y-auto shadow-lg">
           <div className="space-y-1.5">
             <div className="px-3 pb-2 text-[10px] font-black uppercase tracking-wider text-[#9BE048]">
-              Admin Navigation
+              Admin Menu
             </div>
 
             <nav className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
@@ -800,10 +800,10 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               >
                 <span className="flex items-center gap-2 truncate">
                   <span>🏠</span>
-                  <span className="truncate">Dashboard (All Details)</span>
+                  <span className="truncate">Overview Dashboard</span>
                 </span>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'dashboard' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
-                  Live
+                  Home
                 </span>
               </button>
 
@@ -816,7 +816,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               >
                 <span className="flex items-center gap-2 truncate">
                   <span>📋</span>
-                  <span className="truncate">Lead Pipeline</span>
+                  <span className="truncate">Loan Requests (Leads)</span>
                 </span>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'leads' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
                   {leads.length}
@@ -831,7 +831,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   }`}
               >
                 <span>📊</span>
-                <span className="truncate">Stage Reports</span>
+                <span className="truncate">Reports & Conversion</span>
               </button>
 
               <button
@@ -842,7 +842,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   }`}
               >
                 <span>⚙️</span>
-                <span className="truncate">Products & Categories</span>
+                <span className="truncate">Loans & Sub-Loans</span>
               </button>
 
               <button
@@ -853,7 +853,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   }`}
               >
                 <span>🏦</span>
-                <span className="truncate">Partner Institutions</span>
+                <span className="truncate">Partner Banks / NBFC</span>
               </button>
 
               <button
@@ -881,7 +881,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               >
                 <span className="flex items-center gap-2 truncate">
                   <span>🛡️</span>
-                  <span className="truncate">Staff & Roles</span>
+                  <span className="truncate">Admin Staff & Roles</span>
                 </span>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'admins' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
                   {adminUsers.length}
@@ -896,7 +896,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   }`}
               >
                 <span>📝</span>
-                <span className="truncate">Website Content</span>
+                <span className="truncate">Website Text & Info</span>
               </button>
 
               <button
@@ -907,7 +907,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   }`}
               >
                 <span>☁️</span>
-                <span className="truncate">Cloud & Integrations</span>
+                <span className="truncate">SMS & Cloud Setup</span>
               </button>
             </nav>
           </div>
@@ -962,15 +962,15 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <div className="rounded-3xl bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#1D6F42] text-white p-6 shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-wider text-[#9BE048]">
-                    <span>⚡ Live Command Overview</span>
+                    <span>👋 Welcome Admin</span>
                     <span>•</span>
-                    <span>Real-Time Database Sync</span>
+                    <span>Everything at a Glance</span>
                   </div>
                   <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-                    VGS Financial Services — Complete Admin Dashboard
+                    VGS Finance — Admin Summary Dashboard
                   </h2>
-                  <p className="text-xs text-white/80 max-w-2xl">
-                    Unified snapshot of all customer enquiries, requester details, main loans & sub-loans, bank routing, KYC customers, partners, and staff.
+                  <p className="text-xs text-white/85 max-w-2xl">
+                    See all customer loan requests, who applied, which Main Loan & Sub-Loan they selected, and which Bank is handling each file.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -978,7 +978,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     onClick={() => setActiveAdminTab('leads')}
                     className="px-3.5 py-2 rounded-xl bg-[#6EA928] hover:bg-[#5f9321] text-white text-xs font-bold cursor-pointer shadow-md"
                   >
-                    📋 Manage All Leads ({leads.length})
+                    📋 Open All Requests ({leads.length})
                   </button>
                   <button
                     onClick={() => setActiveAdminTab('products')}
@@ -990,7 +990,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     onClick={() => setActiveAdminTab('partners')}
                     className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold cursor-pointer"
                   >
-                    🏦 Banks ({partners.length})
+                    🏦 Partner Banks ({partners.length})
                   </button>
                 </div>
               </div>
@@ -1038,13 +1038,13 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-black uppercase tracking-wider text-[#041E2B]">
-                    🔄 Live Workflow Stage Breakdown (Click any stage to filter)
+                    🔄 Loan Request Status (Click any stage box to open those requests)
                   </h3>
                   <button
                     onClick={() => setActiveAdminTab('overview')}
                     className="text-[11px] font-bold text-[#0A5C80] hover:underline cursor-pointer"
                   >
-                    Open Full Funnel Reports ➔
+                    View Conversion Report ➔
                   </button>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -1281,8 +1281,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
             {/* Visual 5-Stage Pipeline Stepper */}
             <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
               <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
-                <span>Phase 4 Lead Stage Lifecycle Pipeline</span>
-                <span className="text-emerald-700">Click any stage to filter</span>
+                <span>Step-by-Step Loan Request Status</span>
+                <span className="text-[#0A5C80]">Click any step below to filter requests</span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -1331,7 +1331,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setStatusFilter('ALL')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${statusFilter === 'ALL' ? 'bg-indigo-600 text-white shadow-md' : 'bg-slate-50 text-slate-500 hover:text-white'
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${statusFilter === 'ALL' ? 'bg-[#0A5C80] text-white border-[#0A5C80] shadow-md' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
                     }`}
                 >
                   All ({leads.length})
@@ -1340,7 +1340,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   <button
                     key={st.key}
                     onClick={() => setStatusFilter(st.key)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${statusFilter === st.key ? 'bg-indigo-600 text-white shadow-md' : 'bg-slate-50 text-slate-500 hover:text-white'
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${statusFilter === st.key ? 'bg-[#0A5C80] text-white border-[#0A5C80] shadow-md' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
                       }`}
                   >
                     {st.label.split('. ')[1]}
