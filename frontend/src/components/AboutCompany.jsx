@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import founderImg from '../assets/founder.jpg';
 
 export default function AboutCompany() {
   const statsRef = useRef(null);
@@ -137,6 +138,49 @@ export default function AboutCompany() {
             </div>
           </div>
 
+        </div>
+
+        {/* Founder & Leadership Spotlight */}
+        <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-md grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div className="md:col-span-4 lg:col-span-3">
+            <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-lg bg-slate-100 aspect-[4/5]">
+              <img
+                src={founderImg}
+                alt="Founder & Managing Director — VGS Financial Services"
+                className="w-full h-full object-cover object-top"
+              />
+              <div className="absolute bottom-2.5 left-2.5 right-2.5 px-3 py-1.5 rounded-xl bg-[#041E2B]/90 backdrop-blur-xs text-white text-center">
+                <div className="text-[11px] font-black tracking-wide">Founder & Managing Director</div>
+                <div className="text-[10px] text-[#94CF45] font-bold">VGS Financial Services Pvt. Ltd.</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="md:col-span-8 lg:col-span-9 space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5D4] border border-[#6EA928]/30 text-[#0A5C80] text-[11px] font-black uppercase tracking-wider">
+              <span>Leadership & Vision</span>
+            </div>
+
+            <h3 className="text-2xl sm:text-3xl font-black text-[#041E2B] tracking-tight">
+              “Your Growth Is Our Success”
+            </h3>
+
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              At VGS Financial Services, our mission is to make formal credit simple, transparent, and accessible for every individual, entrepreneur, and growing enterprise. By combining honest advisory with 15+ premier banking and NBFC partnerships, we ensure faster approvals, fair interest rates, and end-to-end support from enquiry to disbursement.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <span className="px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#0A5C80]">
+                15+ Premier Banking Partners
+              </span>
+              <span className="px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-[#466E18]">
+                Zero Advance Fees
+              </span>
+              <span className="px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700">
+                Customer-First Advisory
+              </span>
+            </div>
+          </div>
         </div>
 
       </div>
