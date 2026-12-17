@@ -74,31 +74,30 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
 
-            {/* Left: Unique Highlighted Brand Logo & Signature Crest */}
+            {/* Left: Borderless Unique Floating Brand Logo & Wordmark */}
             <div
-              className="group relative flex items-center gap-2.5 sm:gap-3.5 px-2.5 py-1.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-[#6EA928]/60 shadow-[0_4px_24px_rgba(0,0,0,0.28)] cursor-pointer select-none min-w-0 transition-all duration-300"
+              className="group relative flex items-center gap-3 sm:gap-4 py-1 cursor-pointer select-none min-w-0"
               onClick={() => setCurrentView('website')}
             >
-              {/* Glowing Gradient Emblem Frame */}
-              <div className="relative shrink-0">
-                <div className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-[#6EA928]/55 via-cyan-400/35 to-[#0A5C80]/60 blur-md opacity-75 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
-                <div className="relative p-[2px] rounded-2xl bg-gradient-to-tr from-[#6EA928] via-cyan-300 to-[#0A5C80] shadow-lg shadow-[#6EA928]/30 group-hover:scale-105 transition-transform duration-300">
-                  <div className="bg-white rounded-[14px] p-1 sm:p-1.5 flex items-center justify-center">
-                    <img
-                      src={logoImg}
-                      alt="VGS Financial Services"
-                      className="w-9 h-9 sm:w-12 sm:h-12 object-contain"
-                    />
-                  </div>
-                </div>
+              {/* Borderless Ambient Aura & Floating Emblem */}
+              <div className="relative shrink-0 flex items-center justify-center">
+                <div className="absolute -inset-2 rounded-full bg-gradient-to-tr from-[#6EA928]/45 via-cyan-400/25 to-[#0A5C80]/40 blur-lg opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500 pointer-events-none"></div>
+                <img
+                  src={logoImg}
+                  alt="VGS Financial Services"
+                  className="relative w-11 h-11 sm:w-14 sm:h-14 object-contain rounded-full bg-white/95 p-1.5 shadow-[0_0_22px_rgba(110,169,40,0.4)] group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300"
+                />
               </div>
 
+              {/* Sleek Vertical Gradient Accent */}
+              <div className="hidden xs:block h-8 sm:h-10 w-[2px] rounded-full bg-gradient-to-b from-transparent via-[#84CC16] to-transparent opacity-80 shrink-0"></div>
+
               {/* Brand Wordmark */}
-              <div className="min-w-0 pr-1">
+              <div className="min-w-0">
                 <div className="flex items-center gap-1.5 leading-tight">
-                  <span className="text-sm xs:text-base sm:text-xl lg:text-[22px] font-black tracking-tight text-white drop-shadow-[0_2px_10px_rgba(255,255,255,0.2)] whitespace-nowrap">
+                  <span className="text-sm xs:text-base sm:text-xl lg:text-[23px] font-black tracking-tight text-white drop-shadow-[0_2px_12px_rgba(255,255,255,0.22)] whitespace-nowrap">
                     VGS{' '}
-                    <span className="bg-gradient-to-r from-[#A5E84D] via-[#84CC16] to-[#6EA928] bg-clip-text text-transparent">
+                    <span className="bg-gradient-to-r from-[#B8F25C] via-[#84CC16] to-[#6EA928] bg-clip-text text-transparent">
                       FINANCIAL SERVICES
                     </span>
                   </span>
