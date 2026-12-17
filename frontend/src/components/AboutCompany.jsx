@@ -1,11 +1,63 @@
 import { useState, useRef, useEffect } from 'react';
 import founderImg from '../assets/founder.jpg';
 import founder2Img from '../assets/founder2.jpg';
+import heroHomeFamily from '../assets/hero-home-family.jpg';
+import heroBusinessGrowth from '../assets/hero-business-growth.jpg';
+import heroDigitalBank from '../assets/hero-digital-bank.jpg';
+import loanDiscoveryAdvisor from '../assets/loan-discovery-advisor.jpg';
+import cardEducationLoan from '../assets/card-education-loan.jpg';
+import cardHealthDoctor from '../assets/card-health-doctor.jpg';
+
+const ABOUT_GALLERY = [
+  {
+    id: 'gal-1',
+    img: heroHomeFamily,
+    tag: 'Home & Family Finance',
+    title: 'Turning Homeownership Dreams Into Reality',
+    caption: 'Tailored housing, construction, and property loans with transparent terms and fast bank sanctions.'
+  },
+  {
+    id: 'gal-2',
+    img: heroBusinessGrowth,
+    tag: 'MSME & Business Growth',
+    title: 'Fueling Entrepreneurs & Growing Enterprises',
+    caption: 'Working capital, machinery finance, and collateral-free business expansion credit across India.'
+  },
+  {
+    id: 'gal-3',
+    img: loanDiscoveryAdvisor,
+    tag: 'Personal Advisory Desk',
+    title: 'Dedicated Relationship Managers',
+    caption: 'One-on-one guidance from eligibility check and document prep to final bank disbursement.'
+  },
+  {
+    id: 'gal-4',
+    img: heroDigitalBank,
+    tag: '120+ Banking Partners',
+    title: 'Multi-Bank Digital Underwriting',
+    caption: 'Direct institutional tie-ups with top public banks, private lenders, and RBI-registered NBFCs.'
+  },
+  {
+    id: 'gal-5',
+    img: cardHealthDoctor,
+    tag: 'Healthcare & Medical Loans',
+    title: 'Emergency Medical & Doctor Practice Credit',
+    caption: 'Rapid hospital clearance and specialized clinic/diagnostic equipment financing for doctors.'
+  },
+  {
+    id: 'gal-6',
+    img: cardEducationLoan,
+    tag: 'Education & School Funding',
+    title: 'Empowering Students & Institutions',
+    caption: 'Higher education, study-abroad, and school infrastructure funding designed for lasting impact.'
+  }
+];
 
 export default function AboutCompany() {
   const statsRef = useRef(null);
   const [inView, setInView] = useState(false);
   const [counts, setCounts] = useState({ capital: 0, borrowers: 0 });
+  const [activeGalleryItem, setActiveGalleryItem] = useState(null);
 
   useEffect(() => {
     const el = statsRef.current;
@@ -79,6 +131,10 @@ export default function AboutCompany() {
 
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
               VGS Finance is a customer-first financial technology and loan aggregation platform. We democratize access to formal credit across India by bridging borrowers with over 120+ premier public banks, private lenders, and NBFCs through a unified, paperless marketplace.
+            </p>
+
+            <p className="text-slate-600 text-sm leading-relaxed">
+              Whether you are a salaried professional seeking instant personal credit, a family building your dream home, a doctor upgrading a clinic, or an MSME scaling operations, our experienced financial advisors compare rates across 120+ institutions to secure the right sanction with zero advance fees.
             </p>
 
             <div ref={statsRef} className="grid grid-cols-2 gap-4 pt-2">
@@ -196,7 +252,123 @@ export default function AboutCompany() {
           </div>
         </div>
 
+        {/* Mission, Vision & Pan-India Reach Pillars */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0A5C80]/10 text-[#0A5C80] text-[11px] font-black uppercase">
+              <span>🎯 Our Mission</span>
+            </div>
+            <h4 className="text-base font-black text-[#041E2B]">Accessible & Honest Credit</h4>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Simplify loan discovery, eliminate hidden charges, and help every eligible borrower access fair institutional finance without running from branch to branch.
+            </p>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6EA928]/15 text-[#466E18] text-[11px] font-black uppercase">
+              <span>🚀 Our Vision</span>
+            </div>
+            <h4 className="text-base font-black text-[#041E2B]">India’s Trusted Financial Partner</h4>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Become the most reliable multi-bank financial advisory network for individuals, families, schools, healthcare practitioners, and growing businesses.
+            </p>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-2.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-black uppercase">
+              <span>📍 Pan-India Network</span>
+            </div>
+            <h4 className="text-base font-black text-[#041E2B]">End-to-End Concierge Desk</h4>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              From eligibility evaluation and KYC verification to bank routing and final disbursement, our specialists manage every step seamlessly.
+            </p>
+          </div>
+        </div>
+
+        {/* Visual Gallery Aligned With Our Services & Mission */}
+        <div className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5D4] border border-[#6EA928]/30 text-[#466E18] text-[11px] font-black uppercase tracking-wider mb-2">
+                <span>📸 VGS Finance Gallery</span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-black text-[#041E2B] tracking-tight">
+                Empowering Every Financial Milestone
+              </h3>
+            </div>
+            <p className="text-xs text-slate-500 max-w-md">
+              Explore how VGS Financial Services supports families, professionals, doctors, schools, and enterprises across India.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {ABOUT_GALLERY.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveGalleryItem(item)}
+                className="group text-left bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-[#0A5C80]/40 transition-all cursor-pointer flex flex-col"
+              >
+                <div className="relative h-48 w-full overflow-hidden bg-slate-100">
+                  <img
+                    src={item.img}
+                    alt={item.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#041E2B]/70 via-transparent to-transparent" />
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-[#0A5C80] text-[10px] font-black uppercase tracking-wide shadow-sm">
+                    {item.tag}
+                  </span>
+                </div>
+                <div className="p-4 space-y-1.5 flex-1">
+                  <h4 className="font-bold text-[#041E2B] text-sm group-hover:text-[#0A5C80] transition-colors">
+                    {item.title}
+                  </h4>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    {item.caption}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
       </div>
+
+      {/* Gallery Lightbox Modal */}
+      {activeGalleryItem && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setActiveGalleryItem(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative h-72 sm:h-80 bg-slate-100">
+              <img
+                src={activeGalleryItem.img}
+                alt={activeGalleryItem.title}
+                className="w-full h-full object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setActiveGalleryItem(null)}
+                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-800 font-bold text-xs flex items-center justify-center shadow-md cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="p-6 space-y-2">
+              <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#E8F5D4] text-[#466E18] text-[10px] font-black uppercase">
+                {activeGalleryItem.tag}
+              </span>
+              <h4 className="text-lg font-black text-[#041E2B]">{activeGalleryItem.title}</h4>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{activeGalleryItem.caption}</p>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
