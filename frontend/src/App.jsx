@@ -257,77 +257,75 @@ function App() {
     scrollToSection('quick-enquiry');
   };
 
-  // If Admin view is active
-  if (currentView === 'admin') {
-    return <AdminDashboard onSwitchToWebsite={() => handleSwitchView('website')} />;
-  }
+  const renderActiveView = () => {
+    // If Admin view is active
+    if (currentView === 'admin') {
+      return <AdminDashboard onSwitchToWebsite={() => handleSwitchView('website')} />;
+    }
 
-  // If Services view is active
-  if (currentView === 'services') {
+    // If Services view is active
+    if (currentView === 'services') {
+      return (
+        <>
+          <ServicesPage
+            categories={landingData.categories || []}
+            products={landingData.products || []}
+            onSwitchToHome={() => handleSwitchView('website')}
+            onSwitchToAdmin={() => handleSwitchView('admin')}
+            onSelectProduct={handleSelectProduct}
+            onViewDetails={(prod) => {
+              setDetailedProduct(prod);
+              handleSwitchView('loan-details');
+            }}
+            onApplyClick={handleApplyClick}
+            onLeadSubmitted={fetchLandingData}
+            initialSearchFilter={searchFilterData}
+            initialCategoryId={selectedCategoryFilter}
+          />
+          <WhatsAppStickyButton />
+        </>
+      );
+    }
+
+    // If Dedicated Loan Details Page view is active
+    if (currentView === 'loan-details') {
+      return (
+        <>
+          <LoanDetailsPage
+            product={detailedProduct || defaultMedicalLoanProduct}
+            categories={landingData.categories || []}
+            onSwitchToHome={() => handleSwitchView('website')}
+            onSwitchToServices={() => handleSwitchView('services')}
+            onSwitchToAdmin={() => handleSwitchView('admin')}
+            onClose={() => handleSwitchView('website')}
+            onApplyNow={(data) => {
+              setSelectedProduct(data.product);
+              setPrefillData({
+                requestedAmount: data.requestedAmount,
+                tenureMonths: data.tenureMonths,
+                monthlyEmi: data.monthlyEmi,
+                productName: data.product?.name
+              });
+              handleSwitchView('website');
+              setTimeout(() => scrollToSection('contact-enquiry'), 100);
+            }}
+            onEnquireNow={(data) => {
+              setPrefillData({
+                requestedAmount: data?.requestedAmount,
+                productName: data?.product?.name || (detailedProduct || defaultMedicalLoanProduct).name
+              });
+              handleSwitchView('website');
+              setTimeout(() => scrollToSection('contact-enquiry'), 100);
+            }}
+          />
+          <WhatsAppStickyButton />
+        </>
+      );
+    }
+
+    // Public Landing Website view (Home Page Scope)
     return (
-      <>
-        <BrandPreloader />
-        <ServicesPage
-          categories={landingData.categories || []}
-          products={landingData.products || []}
-          onSwitchToHome={() => handleSwitchView('website')}
-          onSwitchToAdmin={() => handleSwitchView('admin')}
-          onSelectProduct={handleSelectProduct}
-          onViewDetails={(prod) => {
-            setDetailedProduct(prod);
-            handleSwitchView('loan-details');
-          }}
-          onApplyClick={handleApplyClick}
-          onLeadSubmitted={fetchLandingData}
-          initialSearchFilter={searchFilterData}
-          initialCategoryId={selectedCategoryFilter}
-        />
-        <WhatsAppStickyButton />
-      </>
-    );
-  }
-
-  // If Dedicated Loan Details Page view is active
-  if (currentView === 'loan-details') {
-    return (
-      <>
-        <BrandPreloader />
-        <LoanDetailsPage
-          product={detailedProduct || defaultMedicalLoanProduct}
-          categories={landingData.categories || []}
-          onSwitchToHome={() => handleSwitchView('website')}
-          onSwitchToServices={() => handleSwitchView('services')}
-          onSwitchToAdmin={() => handleSwitchView('admin')}
-          onClose={() => handleSwitchView('website')}
-          onApplyNow={(data) => {
-            setSelectedProduct(data.product);
-            setPrefillData({
-              requestedAmount: data.requestedAmount,
-              tenureMonths: data.tenureMonths,
-              monthlyEmi: data.monthlyEmi,
-              productName: data.product?.name
-            });
-            handleSwitchView('website');
-            setTimeout(() => scrollToSection('contact-enquiry'), 100);
-          }}
-          onEnquireNow={(data) => {
-            setPrefillData({
-              requestedAmount: data?.requestedAmount,
-              productName: data?.product?.name || (detailedProduct || defaultMedicalLoanProduct).name
-            });
-            handleSwitchView('website');
-            setTimeout(() => scrollToSection('contact-enquiry'), 100);
-          }}
-        />
-        <WhatsAppStickyButton />
-      </>
-    );
-  }
-
-  // Public Landing Website view (Home Page Scope)
-  return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-[#6EA928] selection:text-white">
-      <BrandPreloader />
+      <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-[#6EA928] selection:text-white">
 
       {/* Top Header & Navigation */}
       <Navbar
@@ -410,6 +408,14 @@ function App() {
       <WhatsAppStickyButton />
 
     </div>
+    );
+  };
+
+  return (
+    <>
+      {currentView !== 'admin' && <BrandPreloader />}
+      {renderActiveView()}
+    </>
   );
 }
 
