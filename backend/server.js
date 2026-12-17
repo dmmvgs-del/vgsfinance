@@ -71,6 +71,7 @@ app.post('/api/auth/login', async (req, res) => {
     });
 
     const fallbackUser = process.env.ADMIN_USER || 'admin';
+    const fallbackEmail = process.env.ADMIN_EMAIL || 'admin@vgsfinance.in';
     const fallbackPass = process.env.ADMIN_PASS || 'admin123';
 
     if (adminRecord && adminRecord.passwordHash === password) {
@@ -90,8 +91,8 @@ app.post('/api/auth/login', async (req, res) => {
       });
     }
 
-    // Fallback for default env admin
-    if (loginIdentifier === fallbackUser.toLowerCase() && password === fallbackPass) {
+    // Fallback for default env admin (supports email or username)
+    if ((loginIdentifier === fallbackUser.toLowerCase() || loginIdentifier === fallbackEmail.toLowerCase()) && password === fallbackPass) {
       return res.json({
         success: true,
         message: 'Admin authentication successful.',
@@ -100,7 +101,7 @@ app.post('/api/auth/login', async (req, res) => {
           id: 'ADM-001',
           username: fallbackUser,
           name: 'VGS Finance Administrator',
-          email: process.env.ADMIN_EMAIL || 'admin@vgsfinance.in',
+          email: fallbackEmail,
           role: 'SUPER_ADMIN',
           permissions: ['ALL', 'LEAD_MANAGEMENT', 'LOAN_ROUTING', 'CATALOG_MANAGEMENT', 'REPORTS_ACCESS']
         }
@@ -109,7 +110,7 @@ app.post('/api/auth/login', async (req, res) => {
 
     res.status(401).json({
       success: false,
-      message: 'Invalid administrative credentials. Please verify your username and password.'
+      message: 'Invalid administrative credentials. Please verify your admin email and password.'
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

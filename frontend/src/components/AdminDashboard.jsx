@@ -7,7 +7,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return localStorage.getItem('vgs_admin_auth') === 'true';
   });
-  const [authForm, setAuthForm] = useState({ username: 'admin', password: 'admin123' });
+  const [authForm, setAuthForm] = useState({ email: 'admin@vgsfinance.in', password: 'admin123' });
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
@@ -166,12 +166,19 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
       const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(authForm)
+        body: JSON.stringify({
+          email: authForm.email,
+          username: authForm.email,
+          password: authForm.password
+        })
       });
       const data = await res.json();
       if (res.ok && data.success) {
         localStorage.setItem('vgs_admin_auth', 'true');
         localStorage.setItem('vgs_admin_token', data.token);
+        if (data.admin) {
+          localStorage.setItem('vgs_admin_user', JSON.stringify(data.admin));
+        }
         setIsAuthenticated(true);
         fetchAdminData();
       } else {
@@ -664,14 +671,15 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                Admin Username / Email
+                Admin Email Address
               </label>
               <input
-                type="text"
+                type="email"
                 required
-                value={authForm.username}
-                onChange={(e) => setAuthForm({ ...authForm, username: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
+                placeholder="admin@vgsfinance.in"
+                value={authForm.email}
+                onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0A5C80]"
               />
             </div>
 
@@ -682,9 +690,10 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <input
                 type="password"
                 required
+                placeholder="Enter admin password"
                 value={authForm.password}
                 onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0A5C80]"
               />
             </div>
 
@@ -698,7 +707,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           </form>
 
           <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
-            <span className="text-slate-500 text-[11px]">Demo: admin / admin123</span>
+            <span className="text-slate-500 text-[11px]">Login: admin@vgsfinance.in / admin123</span>
             <button
               type="button"
               onClick={onSwitchToWebsite}
