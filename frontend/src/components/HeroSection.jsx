@@ -63,7 +63,7 @@ export default function HeroSection({
         const ease = 1 - Math.pow(1 - progress, 3);
 
         setMetricCounts({
-          banks: Math.round(ease * 15),
+          banks: Math.round(ease * 120),
           categories: Math.round(ease * 16),
           experts: Math.round(ease * 100),
           quickHours: Math.round(ease * 2)
@@ -1589,7 +1589,7 @@ export default function HeroSection({
                     {metricCounts.banks}+
                   </span>
                   <span className="text-[11px] sm:text-xs lg:text-sm font-bold text-white whitespace-nowrap leading-tight">
-                    Banking Partners
+                    Banks & NBFCs
                   </span>
                 </div>
               </div>
