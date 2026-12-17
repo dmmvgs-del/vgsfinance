@@ -764,6 +764,84 @@ const categoryLoanProfiles = {
         benefits: ['Protects Family from Loan Burden', 'Fire & Natural Calamity Cover', 'Single or Monthly Premium']
       }
     ]
+  },
+  'cat-school-funding': {
+    name: 'School Funding & Institutional Loan',
+    tagline: 'Tailored institutional finance for K-12 schools, educational trusts, societies, smart classrooms, campus construction, and school bus fleets.',
+    categoryName: 'School Funding Loan',
+    icon: '🏫',
+    rate: 9.75,
+    minAmount: 500000,
+    maxAmount: 100000000,
+    minTenure: 12,
+    maxTenure: 180,
+    processingFee: '0.50% + GST',
+    turnaround: '48 - 72 Hours',
+    defaultAmount: 2500000,
+    features: [
+      'Up to ₹ 10 Crores funding for schools, colleges, and coaching academies',
+      'Covers new campus construction, extra classrooms, and auditoriums',
+      'Dedicated financing for smart boards, computer labs & STEM equipment',
+      'Fast-track funding for school buses and student transport fleets',
+      'Moratorium period aligned with academic fee collection cycles'
+    ],
+    eligibility: { minAge: '3 Yrs Vintage', maxAge: 'Trust / Society / Pvt Ltd', minIncome: '₹ 1,00,000/month', cibil: '700+' },
+    documents: [
+      'Trust Deed / Society Registration / Incorporation Certificate',
+      'School Affiliation / CBSE / ICSE / State Board Recognition Copy',
+      'Last 3 Years Audited Financials & ITR of the Institution',
+      'Last 12 Months Bank Statements & Fee Collection Summary'
+    ],
+    subOptions: [
+      {
+        id: 'opt-school-infra',
+        title: 'School Campus & Infrastructure Loan',
+        icon: '🏫',
+        tag: 'CAMPUS EXPANSION',
+        description: 'Long-term institutional credit for building new academic blocks, libraries, playgrounds, and campus expansion.',
+        rate: 'From 9.75% p.a.',
+        limit: 'Up to ₹ 10 Crores',
+        tenure: '36 - 180 Months',
+        defaultAmount: 5000000,
+        benefits: ['Long 15-Year Repayment', 'Construction-Linked Disbursal', 'Flexible Academic Moratorium']
+      },
+      {
+        id: 'opt-smart-classroom',
+        title: 'Smart Classrooms & Lab Equipment Loan',
+        icon: '💻',
+        tag: 'ED-TECH UPGRADE',
+        description: 'Upgrade classrooms with interactive smart boards, computer labs, robotics kits, and modern science laboratories.',
+        rate: 'From 10.25% p.a.',
+        limit: 'Up to ₹ 1 Crore',
+        tenure: '12 - 60 Months',
+        defaultAmount: 1000000,
+        benefits: ['Up to 90% Equipment Cost', 'Quick 48-Hour Approval', 'Zero Hidden Charges']
+      },
+      {
+        id: 'opt-school-bus',
+        title: 'School Bus & Transport Fleet Loan',
+        icon: '🚌',
+        tag: 'STUDENT TRANSPORT',
+        description: 'Up to 95% on-road financing for new school buses, vans, GPS tracking systems, and fleet expansion.',
+        rate: 'From 9.50% p.a.',
+        limit: 'Up to ₹ 2 Crores',
+        tenure: '12 - 72 Months',
+        defaultAmount: 2000000,
+        benefits: ['95% On-Road Funding', 'Covers Body & GPS Setup', 'Special Fleet Discounts']
+      },
+      {
+        id: 'opt-school-working-capital',
+        title: 'Institutional Working Capital & Payroll Line',
+        icon: '📑',
+        tag: 'TERM CASHFLOW',
+        description: 'Overdraft and working capital facility to manage teacher salaries, utilities, and seasonal admission cashflows.',
+        rate: 'From 10.50% p.a.',
+        limit: 'Up to ₹ 1.5 Crores',
+        tenure: '12 - 36 Months',
+        defaultAmount: 1500000,
+        benefits: ['Pay Interest Only on Usage', 'Revolving Credit Limit', 'Aligned to Fee Cycles']
+      }
+    ]
   }
 };
 
@@ -799,6 +877,7 @@ export default function LoanDetailsPage({
     if (nameLower.includes('car') || nameLower.includes('vehicle') || nameLower.includes('auto') || nameLower.includes('truck')) return 'cat-car';
     if (nameLower.includes('gold') || nameLower.includes('jewelry') || nameLower.includes('jewel')) return 'cat-gold';
     if (nameLower.includes('insurance')) return 'cat-insurance';
+    if (nameLower.includes('school')) return 'cat-school-funding';
     if (nameLower.includes('doctor') || nameLower.includes('medical') || nameLower.includes('health') || nameLower.includes('clinic') || nameLower.includes('hospital')) return 'cat-doctor';
     return 'cat-doctor';
   })();

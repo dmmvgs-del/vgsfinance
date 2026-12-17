@@ -181,6 +181,17 @@ export default function PopularCategoriesSection({ categories, products = [], on
       perk: 'Term Life, Cashless Health, Motor Zero-Dep, and Loan & Property Protection plans.'
     },
     {
+      id: 'cat-school-funding',
+      family: 'BUSINESS',
+      name: 'School Funding Loan',
+      icon: '🏫',
+      badge: 'INSTITUTIONS & CAMPUSES',
+      rate: 'From 9.75% p.a.',
+      maxAmount: 'Up to ₹ 10 Crores',
+      tenure: '12 - 180 Months',
+      perk: 'Institutional financing for K-12 schools, smart classrooms, science labs, and school bus fleets.'
+    },
+    {
       id: 'cat-other',
       family: 'RETAIL',
       name: 'Other Financial Products',
@@ -194,7 +205,7 @@ export default function PopularCategoriesSection({ categories, products = [], on
   ];
 
   const families = [
-    { id: 'ALL', label: 'All Financial Products (17)' },
+    { id: 'ALL', label: 'All Financial Products (18)' },
     { id: 'RETAIL', label: '👤 Retail & Personal' },
     { id: 'BUSINESS', label: '🏢 Business & Working Capital' },
     { id: 'PROPERTY', label: '🏠 Property & Mortgage' },

@@ -1241,6 +1241,24 @@ export default function HeroSection({
           <path d="M23 27.5L26.5 31L33.5 23.5" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )
+    },
+    {
+      title: 'School Funding Loan',
+      description: 'Dedicated institutional financing for K-12 schools, colleges, smart classrooms, campus expansion, science labs, and school transport fleets.',
+      catId: 'cat-school-funding',
+      modalKey: 'school',
+      imgSrc: cardEducationLoan,
+      iconSvg: (
+        <svg className="w-12 h-12" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="28" cy="28" r="22" fill="#E8F5D4" />
+          <path d="M28 11L12 20H44L28 11Z" fill="#0A5C80" />
+          <rect x="15" y="20" width="26" height="19" rx="2" fill="#FFFFFF" stroke="#0A5C80" strokeWidth="2" />
+          <rect x="24" y="27" width="8" height="12" rx="1" fill="#6EA928" />
+          <rect x="18" y="23" width="4" height="4" rx="0.5" fill="#0A5C80" />
+          <rect x="34" y="23" width="4" height="4" rx="0.5" fill="#0A5C80" />
+          <circle cx="28" cy="16" r="2" fill="#FBBF24" />
+        </svg>
+      )
     }
   ];
 

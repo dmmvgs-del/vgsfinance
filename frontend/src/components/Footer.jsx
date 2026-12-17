@@ -257,6 +257,15 @@ export default function Footer() {
                   <ChevronRight className="w-3 h-3 text-slate-600 group-hover:text-[#6EA928] group-hover:translate-x-0.5 transition-all opacity-0 group-hover:opacity-100" />
                 </a>
               </li>
+              <li>
+                <a href="#featured-products" className="hover:text-white transition-colors flex items-center justify-between group">
+                  <span className="flex items-center gap-2">
+                    <Building2 className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#6EA928] transition-colors" />
+                    <span>School Funding Loan</span>
+                  </span>
+                  <ChevronRight className="w-3 h-3 text-slate-600 group-hover:text-[#6EA928] group-hover:translate-x-0.5 transition-all opacity-0 group-hover:opacity-100" />
+                </a>
+              </li>
             </ul>
           </div>
 
