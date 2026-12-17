@@ -72,24 +72,40 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
 
-            {/* Left: Brand Logo & Title */}
+            {/* Left: Unique Highlighted Brand Logo & Signature Crest */}
             <div
-              className="flex items-center gap-2 sm:gap-3 cursor-pointer select-none min-w-0"
+              className="group relative flex items-center gap-2.5 sm:gap-3.5 px-2.5 py-1.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-[#6EA928]/60 shadow-[0_4px_24px_rgba(0,0,0,0.28)] cursor-pointer select-none min-w-0 transition-all duration-300"
               onClick={() => setCurrentView('website')}
             >
-              <img
-                src={logoImg}
-                alt="VGS Financial Services"
-                className="w-10 h-10 sm:w-14 sm:h-14 object-contain rounded-xl bg-white p-0.5 sm:p-1 border border-[#0A5C80]/40 shadow-lg shadow-[#0A5C80]/20 shrink-0"
-              />
-              <div className="min-w-0">
-                <div className="flex items-center leading-tight">
-                  <span className="text-sm xs:text-base sm:text-xl lg:text-2xl font-black tracking-tight text-white whitespace-nowrap">
-                    VGS <span className="text-[#6EA928]">FINANCIAL SERVICES</span>
+              {/* Glowing Gradient Emblem Frame */}
+              <div className="relative shrink-0">
+                <div className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-[#6EA928]/55 via-cyan-400/35 to-[#0A5C80]/60 blur-md opacity-75 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                <div className="relative p-[2px] rounded-2xl bg-gradient-to-tr from-[#6EA928] via-cyan-300 to-[#0A5C80] shadow-lg shadow-[#6EA928]/30 group-hover:scale-105 transition-transform duration-300">
+                  <div className="bg-white rounded-[14px] p-1 sm:p-1.5 flex items-center justify-center">
+                    <img
+                      src={logoImg}
+                      alt="VGS Financial Services"
+                      className="w-9 h-9 sm:w-12 sm:h-12 object-contain"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Brand Wordmark */}
+              <div className="min-w-0 pr-1">
+                <div className="flex items-center gap-1.5 leading-tight">
+                  <span className="text-sm xs:text-base sm:text-xl lg:text-[22px] font-black tracking-tight text-white drop-shadow-[0_2px_10px_rgba(255,255,255,0.2)] whitespace-nowrap">
+                    VGS{' '}
+                    <span className="bg-gradient-to-r from-[#A5E84D] via-[#84CC16] to-[#6EA928] bg-clip-text text-transparent">
+                      FINANCIAL SERVICES
+                    </span>
                   </span>
                 </div>
-                <div className="text-[8.5px] xs:text-[9.5px] sm:text-[10px] font-bold tracking-wider sm:tracking-widest uppercase text-slate-400 whitespace-nowrap leading-none mt-0.5">
-                  PRIVATE LIMITED <span className="hidden sm:inline">• LOAN SUPER MARKET</span>
+                <div className="flex items-center gap-1.5 text-[8.5px] xs:text-[9.5px] sm:text-[10px] font-bold tracking-wider sm:tracking-widest uppercase text-slate-300 whitespace-nowrap leading-none mt-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16] animate-pulse shrink-0"></span>
+                  <span>PRIVATE LIMITED</span>
+                  <span className="hidden sm:inline text-[#84CC16]">•</span>
+                  <span className="hidden sm:inline text-sky-200">LOAN SUPER MARKET</span>
                 </div>
               </div>
             </div>
