@@ -716,7 +716,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans">
 
       {/* Admin Top Bar */}
-      <div className="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-sm">
+      <div className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-6 py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-sm">
         <div className="flex items-center gap-3.5">
           <div className="relative flex items-center justify-center shrink-0">
             <div className="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-[#0A5C80]/20 via-[#6EA928]/20 to-transparent blur-sm pointer-events-none" />
@@ -774,10 +774,10 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
       {/* Admin Workspace: Left Sidebar + Right Related Data Panel */}
       <div className="flex-1 flex flex-col lg:flex-row bg-white">
 
-        {/* Left Sidebar Navigation */}
-        <aside className="w-full lg:w-64 xl:w-72 shrink-0 bg-slate-50/70 border-b lg:border-b-0 lg:border-r border-slate-200 p-4 flex flex-col justify-between gap-4">
+        {/* Left Sidebar Navigation - Sticky & VGS Logo Blue-Green Theme */}
+        <aside className="w-full lg:w-64 xl:w-72 shrink-0 bg-gradient-to-b from-[#041E2B] via-[#0A5C80] to-[#1D6F42] text-white border-b lg:border-b-0 lg:border-r border-[#0A5C80]/40 p-4 flex flex-col justify-between gap-4 lg:sticky lg:top-[73px] lg:h-[calc(100vh-73px)] lg:overflow-y-auto shadow-lg">
           <div className="space-y-1.5">
-            <div className="px-3 pb-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
+            <div className="px-3 pb-2 text-[10px] font-black uppercase tracking-wider text-[#9BE048]">
               Admin Navigation
             </div>
 
@@ -785,15 +785,15 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <button
                 onClick={() => setActiveAdminTab('leads')}
                 className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between gap-2 cursor-pointer text-left ${activeAdminTab === 'leads'
-                  ? 'bg-[#E8F5D4] text-[#466E18] border border-[#6EA928]/40 shadow-xs'
-                  : 'text-slate-600 hover:bg-white hover:text-slate-900 border border-transparent'
+                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
                   }`}
               >
                 <span className="flex items-center gap-2 truncate">
                   <span>📋</span>
                   <span className="truncate">Lead Pipeline</span>
                 </span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 ${activeAdminTab === 'leads' ? 'bg-[#6EA928] text-white' : 'bg-slate-200 text-slate-700'}`}>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'leads' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
                   {leads.length}
                 </span>
               </button>
@@ -801,8 +801,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <button
                 onClick={() => setActiveAdminTab('overview')}
                 className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left ${activeAdminTab === 'overview'
-                  ? 'bg-[#E8F5D4] text-[#466E18] border border-[#6EA928]/40 shadow-xs'
-                  : 'text-slate-600 hover:bg-white hover:text-slate-900 border border-transparent'
+                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
                   }`}
               >
                 <span>📊</span>
@@ -812,8 +812,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <button
                 onClick={() => setActiveAdminTab('products')}
                 className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left ${activeAdminTab === 'products'
-                  ? 'bg-[#E8F5D4] text-[#466E18] border border-[#6EA928]/40 shadow-xs'
-                  : 'text-slate-600 hover:bg-white hover:text-slate-900 border border-transparent'
+                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
                   }`}
               >
                 <span>⚙️</span>
@@ -823,8 +823,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <button
                 onClick={() => setActiveAdminTab('partners')}
                 className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left ${activeAdminTab === 'partners'
-                  ? 'bg-[#E8F5D4] text-[#466E18] border border-[#6EA928]/40 shadow-xs'
-                  : 'text-slate-600 hover:bg-white hover:text-slate-900 border border-transparent'
+                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
                   }`}
               >
                 <span>🏦</span>
@@ -834,15 +834,15 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <button
                 onClick={() => setActiveAdminTab('customers')}
                 className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between gap-2 cursor-pointer text-left ${activeAdminTab === 'customers'
-                  ? 'bg-[#E8F5D4] text-[#466E18] border border-[#6EA928]/40 shadow-xs'
-                  : 'text-slate-600 hover:bg-white hover:text-slate-900 border border-transparent'
+                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
                   }`}
               >
                 <span className="flex items-center gap-2 truncate">
                   <span>👤</span>
                   <span className="truncate">Customers & KYC</span>
                 </span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 ${activeAdminTab === 'customers' ? 'bg-[#6EA928] text-white' : 'bg-slate-200 text-slate-700'}`}>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'customers' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
                   {customers.length}
                 </span>
               </button>
@@ -850,15 +850,15 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <button
                 onClick={() => setActiveAdminTab('admins')}
                 className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between gap-2 cursor-pointer text-left ${activeAdminTab === 'admins'
-                  ? 'bg-[#E8F5D4] text-[#466E18] border border-[#6EA928]/40 shadow-xs'
-                  : 'text-slate-600 hover:bg-white hover:text-slate-900 border border-transparent'
+                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
                   }`}
               >
                 <span className="flex items-center gap-2 truncate">
                   <span>🛡️</span>
                   <span className="truncate">Staff & Roles</span>
                 </span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 ${activeAdminTab === 'admins' ? 'bg-[#6EA928] text-white' : 'bg-slate-200 text-slate-700'}`}>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'admins' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
                   {adminUsers.length}
                 </span>
               </button>
@@ -866,8 +866,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <button
                 onClick={() => setActiveAdminTab('cms')}
                 className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left ${activeAdminTab === 'cms'
-                  ? 'bg-[#E8F5D4] text-[#466E18] border border-[#6EA928]/40 shadow-xs'
-                  : 'text-slate-600 hover:bg-white hover:text-slate-900 border border-transparent'
+                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
                   }`}
               >
                 <span>📝</span>
@@ -877,8 +877,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               <button
                 onClick={() => setActiveAdminTab('cloud')}
                 className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left ${activeAdminTab === 'cloud'
-                  ? 'bg-[#E8F5D4] text-[#466E18] border border-[#6EA928]/40 shadow-xs'
-                  : 'text-slate-600 hover:bg-white hover:text-slate-900 border border-transparent'
+                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
                   }`}
               >
                 <span>☁️</span>
@@ -888,11 +888,11 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           </div>
 
           {/* Sidebar Footer Quick Summary */}
-          <div className="hidden lg:block p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1.5 shadow-2xs">
-            <div className="text-[10px] font-black uppercase tracking-wider text-[#0A5C80]">
+          <div className="hidden lg:block p-3.5 rounded-2xl bg-white/10 border border-white/15 space-y-1.5 backdrop-blur-sm">
+            <div className="text-[10px] font-black uppercase tracking-wider text-[#9BE048]">
               VGS Admin Desk
             </div>
-            <p className="text-[11px] text-slate-500 leading-relaxed">
+            <p className="text-[11px] text-white/80 leading-relaxed">
               Select any module from the sidebar to view and manage live records on the right.
             </p>
           </div>
