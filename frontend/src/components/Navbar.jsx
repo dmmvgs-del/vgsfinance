@@ -131,21 +131,17 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
                 Home
               </a>
 
-              <a
-                href="#about"
-                onClick={(e) => {
-                  e.preventDefault();
-                  if (currentView !== 'website') {
-                    setCurrentView('website');
-                    setTimeout(() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }), 100);
-                  } else {
-                    document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
-                  }
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrentView('about');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="hover:text-[#6EA928] transition-colors py-2"
+                className={`hover:text-[#6EA928] transition-colors py-2 cursor-pointer ${currentView === 'about' ? 'border-b-2 border-[#6EA928] text-[#6EA928]' : ''
+                  }`}
               >
                 About us
-              </a>
+              </button>
 
               {/* Services Dropdown */}
               <div
@@ -321,22 +317,17 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
             >
               Home
             </a>
-            <a
-              href="#about"
-              onClick={(e) => {
-                e.preventDefault();
+            <button
+              type="button"
+              onClick={() => {
                 setMobileMenuOpen(false);
-                if (currentView !== 'website') {
-                  setCurrentView('website');
-                  setTimeout(() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }), 100);
-                } else {
-                  document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
-                }
+                setCurrentView('about');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="block py-2 text-sm text-slate-300 font-medium"
+              className={`block w-full text-left py-2 text-sm font-medium ${currentView === 'about' ? 'text-[#6EA928] font-bold' : 'text-slate-300'}`}
             >
               About us
-            </a>
+            </button>
             <button
               onClick={() => {
                 setMobileMenuOpen(false);

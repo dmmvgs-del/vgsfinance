@@ -117,6 +117,9 @@ function App() {
       if (window.location.hash === '#services' || window.location.search.includes('view=services')) {
         return 'services';
       }
+      if (window.location.hash === '#about' || window.location.search.includes('view=about')) {
+        return 'about';
+      }
       if (window.location.hash === '#loan-details' || window.location.hash === '#details' || window.location.search.includes('view=details')) {
         return 'loan-details';
       }
@@ -143,11 +146,14 @@ function App() {
       } else if (window.location.hash === '#services') {
         setCurrentView('services');
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (window.location.hash === '#about') {
+        setCurrentView('about');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (window.location.hash === '#loan-details' || window.location.hash === '#details') {
         setCurrentView('loan-details');
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (window.location.hash === '#website' || window.location.hash === '' || (!window.location.hash.includes('admin') && !window.location.hash.includes('services') && !window.location.hash.includes('details'))) {
-        setCurrentView((prev) => (prev === 'admin' || prev === 'services' || prev === 'loan-details' ? 'website' : prev));
+      } else if (window.location.hash === '#website' || window.location.hash === '' || (!window.location.hash.includes('admin') && !window.location.hash.includes('services') && !window.location.hash.includes('about') && !window.location.hash.includes('details'))) {
+        setCurrentView((prev) => (prev === 'admin' || prev === 'services' || prev === 'about' || prev === 'loan-details' ? 'website' : prev));
       }
     };
     window.addEventListener('hashchange', handleHashChange);
@@ -161,11 +167,14 @@ function App() {
     } else if (view === 'services') {
       window.location.hash = 'services';
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (view === 'about') {
+      window.location.hash = 'about';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (view === 'loan-details') {
       window.location.hash = 'loan-details';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      if (window.location.hash === '#admin' || window.location.hash === '#services' || window.location.hash === '#loan-details' || window.location.hash === '#details') {
+      if (window.location.hash === '#admin' || window.location.hash === '#services' || window.location.hash === '#about' || window.location.hash === '#loan-details' || window.location.hash === '#details') {
         window.location.hash = '';
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -261,6 +270,63 @@ function App() {
     // If Admin view is active
     if (currentView === 'admin') {
       return <AdminDashboard onSwitchToWebsite={() => handleSwitchView('website')} />;
+    }
+
+    // If Dedicated About Us Page view is active
+    if (currentView === 'about') {
+      return (
+        <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-[#6EA928] selection:text-white">
+          <Navbar
+            currentView={currentView}
+            setCurrentView={handleSwitchView}
+            onApplyClick={(prod) => {
+              handleApplyClick(prod);
+              handleSwitchView('website');
+              setTimeout(() => scrollToSection('contact-enquiry'), 100);
+            }}
+            onViewDetails={(prod) => {
+              setDetailedProduct(prod);
+              handleSwitchView('loan-details');
+            }}
+          />
+
+          <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3">
+            <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchView('website')}
+                  className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white font-bold cursor-pointer transition-colors"
+                >
+                  ← Back to Home
+                </button>
+                <span className="text-slate-400">/</span>
+                <span className="font-bold text-[#041E2B]">About VGS Financial Services</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSwitchView('services')}
+                className="text-xs font-bold text-[#0A5C80] hover:text-[#6EA928] cursor-pointer"
+              >
+                Explore All Loan Services ➔
+              </button>
+            </div>
+          </div>
+
+          <main className="flex-1 bg-white">
+            <AboutCompany />
+          </main>
+
+          <Footer
+            onGoToServices={() => handleSwitchView('services')}
+            onApplyClick={() => {
+              handleSwitchView('website');
+              setTimeout(() => scrollToSection('contact-enquiry'), 100);
+            }}
+          />
+          <WhatsAppStickyButton />
+        </div>
+      );
     }
 
     // If Services view is active
