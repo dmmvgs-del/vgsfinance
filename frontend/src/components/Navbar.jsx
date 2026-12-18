@@ -12,15 +12,15 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
     const handleOpenEvent = () => setTrackerModalOpen(true);
     window.addEventListener('open-loan-tracker', handleOpenEvent);
     const navigateToSection = (sectionId) => {
-    if (currentView !== 'website') {
-      setCurrentView('website');
-      setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' }), 100);
-    } else {
-      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+      if (currentView !== 'website') {
+        setCurrentView('website');
+        setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' }), 100);
+      } else {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
 
-  return () => window.removeEventListener('open-loan-tracker', handleOpenEvent);
+    return () => window.removeEventListener('open-loan-tracker', handleOpenEvent);
   }, []);
 
   const loanServices = [
@@ -202,14 +202,14 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
                             const nameLower = srv.name.toLowerCase();
                             const catKey = nameLower.includes('personal') ? 'cat-personal'
                               : nameLower.includes('business') ? 'cat-business'
-                              : (nameLower.includes('doctor') || nameLower.includes('professional')) ? 'cat-doctor'
-                              : nameLower.includes('home') ? 'cat-home'
-                              : nameLower.includes('gold') ? 'cat-gold'
-                              : nameLower.includes('insurance') ? 'cat-insurance'
-                              : nameLower.includes('school') ? 'cat-school-funding'
-                              : nameLower.includes('vehicle') ? 'cat-car'
-                              : (nameLower.includes('mortgage') || nameLower.includes('lap')) ? 'cat-mortgage'
-                              : 'cat-business';
+                                : (nameLower.includes('doctor') || nameLower.includes('professional')) ? 'cat-doctor'
+                                  : nameLower.includes('home') ? 'cat-home'
+                                    : nameLower.includes('gold') ? 'cat-gold'
+                                      : nameLower.includes('insurance') ? 'cat-insurance'
+                                        : nameLower.includes('school') ? 'cat-school-funding'
+                                          : nameLower.includes('vehicle') ? 'cat-car'
+                                            : (nameLower.includes('mortgage') || nameLower.includes('lap')) ? 'cat-mortgage'
+                                              : 'cat-business';
 
                             onViewDetails({
                               id: `prod-${catKey}`,
@@ -398,7 +398,7 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
             >
               EMI Calculator
             </button>
-            
+
             {/* Mobile Tracker Button */}
             <button
               type="button"

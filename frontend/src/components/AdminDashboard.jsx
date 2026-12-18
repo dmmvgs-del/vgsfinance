@@ -240,7 +240,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
       try {
         const parsed = JSON.parse(staffUser.permissions);
         if (Array.isArray(parsed)) existingPerms = parsed;
-      } catch {}
+      } catch { }
     }
     const hasDocAccess = existingPerms.includes('VIEW_DOCUMENTS') || existingPerms.includes('ALL');
     const updatedPerms = hasDocAccess
@@ -1361,18 +1361,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
             </nav>
           </div>
 
-          {/* Sidebar Footer Quick Summary & Sign Out */}
-          <div className="space-y-3">
-            <div className="hidden lg:block p-3.5 rounded-2xl bg-white/10 border border-white/15 space-y-1.5 backdrop-blur-sm">
-              <div className="text-[10px] font-black uppercase tracking-wider text-[#9BE048]">
-                {isSuperAdmin ? 'VGS Admin Desk' : 'Employee Workspace'}
-              </div>
-              <p className="text-[11px] text-white/80 leading-relaxed">
-                {isSuperAdmin
-                  ? 'Select any module from the sidebar to view and manage live records on the right.'
-                  : 'Handle customer loan requests, follow-ups, bank routing, and allowed KYC documents.'}
-              </p>
-            </div>
+          {/* Sidebar Footer Sign Out */}
+          <div className="pt-2">
             <button
               onClick={handleLogout}
               className="w-full px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-500/90 hover:bg-rose-600 text-white border border-rose-300/40 shadow-md cursor-pointer flex items-center justify-center gap-2 transition-colors"
@@ -1386,1147 +1376,676 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         {/* Right Side: Related Data Main Body */}
         <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 bg-white space-y-6">
 
-        {/* TAB 0: Comprehensive Executive Admin Dashboard (Every Detail) */}
-        {activeAdminTab === 'dashboard' && (() => {
-          const totalRequestedAmt = leads.reduce((sum, l) => sum + Number(l.requestedAmount || 0), 0);
-          const completedLeads = leads.filter((l) => ['COMPLETED_CLOSED', 'CONVERTED_DISBURSED'].includes(l.status));
-          const totalDisbursedAmt = completedLeads.reduce((sum, l) => sum + Number(l.requestedAmount || 0), 0);
-          const newLeadsCount = leads.filter((l) => ['NEW_ENQUIRY', 'NEW'].includes(l.status)).length;
-          const activeProcessCount = leads.filter((l) => ['CONTACTED', 'FOLLOW_UP', 'PROCESSING', 'DOCUMENT_COLLECTION'].includes(l.status)).length;
-          const totalSubLoansCount = products.reduce((sum, p) => sum + getSubLoansForProduct(p).length, 0);
+          {/* TAB 0: Comprehensive Executive Admin Dashboard (Every Detail) */}
+          {activeAdminTab === 'dashboard' && (() => {
+            const totalRequestedAmt = leads.reduce((sum, l) => sum + Number(l.requestedAmount || 0), 0);
+            const completedLeads = leads.filter((l) => ['COMPLETED_CLOSED', 'CONVERTED_DISBURSED'].includes(l.status));
+            const totalDisbursedAmt = completedLeads.reduce((sum, l) => sum + Number(l.requestedAmount || 0), 0);
+            const newLeadsCount = leads.filter((l) => ['NEW_ENQUIRY', 'NEW'].includes(l.status)).length;
+            const activeProcessCount = leads.filter((l) => ['CONTACTED', 'FOLLOW_UP', 'PROCESSING', 'DOCUMENT_COLLECTION'].includes(l.status)).length;
+            const totalSubLoansCount = products.reduce((sum, p) => sum + getSubLoansForProduct(p).length, 0);
 
-          // Aggregate demand by Main Loan & Sub-Loan
-          const loanDemandMap = {};
-          leads.forEach((l) => {
-            const p = parseLeadDetails(l);
-            const key = `${p.mainLoan}|||${p.subLoan}`;
-            if (!loanDemandMap[key]) {
-              loanDemandMap[key] = { mainLoan: p.mainLoan, subLoan: p.subLoan, count: 0, volume: 0 };
-            }
-            loanDemandMap[key].count += 1;
-            loanDemandMap[key].volume += Number(l.requestedAmount || 0);
-          });
-          const loanDemandList = Object.values(loanDemandMap).sort((a, b) => b.count - a.count);
+            // Aggregate demand by Main Loan & Sub-Loan
+            const loanDemandMap = {};
+            leads.forEach((l) => {
+              const p = parseLeadDetails(l);
+              const key = `${p.mainLoan}|||${p.subLoan}`;
+              if (!loanDemandMap[key]) {
+                loanDemandMap[key] = { mainLoan: p.mainLoan, subLoan: p.subLoan, count: 0, volume: 0 };
+              }
+              loanDemandMap[key].count += 1;
+              loanDemandMap[key].volume += Number(l.requestedAmount || 0);
+            });
+            const loanDemandList = Object.values(loanDemandMap).sort((a, b) => b.count - a.count);
 
-          // Aggregate by Assigned Bank
-          const bankCounts = {};
-          leads.forEach((l) => {
-            const bank = l.assignedBank && l.assignedBank !== 'Not Assigned Yet' ? l.assignedBank : 'Unassigned';
-            bankCounts[bank] = (bankCounts[bank] || 0) + 1;
-          });
-          const bankDistribution = Object.entries(bankCounts).sort((a, b) => b[1] - a[1]);
+            // Aggregate by Assigned Bank
+            const bankCounts = {};
+            leads.forEach((l) => {
+              const bank = l.assignedBank && l.assignedBank !== 'Not Assigned Yet' ? l.assignedBank : 'Unassigned';
+              bankCounts[bank] = (bankCounts[bank] || 0) + 1;
+            });
+            const bankDistribution = Object.entries(bankCounts).sort((a, b) => b[1] - a[1]);
 
-          return (
-            <div className="space-y-6">
-              {/* Executive Welcome & Quick Action Bar */}
-              <div className="rounded-3xl bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#1D6F42] text-white p-6 shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-                <div className="space-y-1">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-wider text-[#9BE048]">
-                    <span>{isSuperAdmin ? '👋 Welcome Admin' : `👔 Welcome, ${currentAdmin?.name || currentAdmin?.fullName || 'Employee'}`}</span>
-                    <span>•</span>
-                    <span>{isSuperAdmin ? 'Everything at a Glance' : `${currentAdmin?.role || 'LOAN_OFFICER'} Workspace`}</span>
+            return (
+              <div className="space-y-6">
+                {/* Executive Welcome & Quick Action Bar */}
+                <div className="rounded-3xl bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#1D6F42] text-white p-6 shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                  <div className="space-y-1">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-wider text-[#9BE048]">
+                      <span>{isSuperAdmin ? '👋 Welcome Admin' : `👔 Welcome, ${currentAdmin?.name || currentAdmin?.fullName || 'Employee'}`}</span>
+                      <span>•</span>
+                      <span>{isSuperAdmin ? 'Everything at a Glance' : `${currentAdmin?.role || 'LOAN_OFFICER'} Workspace`}</span>
+                    </div>
+                    <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+                      {isSuperAdmin ? 'VGS Finance — Admin Summary Dashboard' : 'VGS Finance — Employee Work Dashboard'}
+                    </h2>
+                    <p className="text-xs text-white/85 max-w-2xl">
+                      {isSuperAdmin
+                        ? 'See all customer loan requests, who applied, which Main Loan & Sub-Loan they selected, and which Bank is handling each file.'
+                        : 'Handle assigned loan enquiries, call customers, log follow-ups, route files to partner banks, and view Admin-approved customer documents.'}
+                    </p>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-                    {isSuperAdmin ? 'VGS Finance — Admin Summary Dashboard' : 'VGS Finance — Employee Work Dashboard'}
-                  </h2>
-                  <p className="text-xs text-white/85 max-w-2xl">
-                    {isSuperAdmin
-                      ? 'See all customer loan requests, who applied, which Main Loan & Sub-Loan they selected, and which Bank is handling each file.'
-                      : 'Handle assigned loan enquiries, call customers, log follow-ups, route files to partner banks, and view Admin-approved customer documents.'}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => setActiveAdminTab('leads')}
-                    className="px-3.5 py-2 rounded-xl bg-[#6EA928] hover:bg-[#5f9321] text-white text-xs font-bold cursor-pointer shadow-md"
-                  >
-                    📋 Open All Requests ({leads.length})
-                  </button>
-                  <button
-                    onClick={() => setActiveAdminTab('products')}
-                    className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold cursor-pointer"
-                  >
-                    ⚙️ Loans & Sub-Loans
-                  </button>
-                  <button
-                    onClick={() => setActiveAdminTab('partners')}
-                    className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold cursor-pointer"
-                  >
-                    🏦 Partner Banks ({partners.length})
-                  </button>
-                </div>
-              </div>
-
-              {/* 6 Comprehensive KPI Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Enquiries</div>
-                  <div className="text-2xl font-black text-[#041E2B] mt-1">{leads.length}</div>
-                  <div className="text-[11px] font-bold text-[#0A5C80] mt-1">{newLeadsCount} New Waiting</div>
-                </div>
-
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Requested Volume</div>
-                  <div className="text-xl font-black text-[#0A5C80] mt-1">{formatCurrency(totalRequestedAmt)}</div>
-                  <div className="text-[11px] text-slate-500 mt-1">Across all requests</div>
-                </div>
-
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Disbursed / Closed</div>
-                  <div className="text-xl font-black text-[#466E18] mt-1">{formatCurrency(totalDisbursedAmt)}</div>
-                  <div className="text-[11px] font-bold text-[#6EA928] mt-1">{completedLeads.length} Loans Disbursed</div>
-                </div>
-
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Active Processing</div>
-                  <div className="text-2xl font-black text-amber-600 mt-1">{activeProcessCount}</div>
-                  <div className="text-[11px] text-slate-500 mt-1">Follow-up & Bank Stage</div>
-                </div>
-
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Loans & Sub-Loans</div>
-                  <div className="text-2xl font-black text-[#041E2B] mt-1">{products.length} <span className="text-sm font-bold text-[#6EA928]">/ {totalSubLoansCount}</span></div>
-                  <div className="text-[11px] text-slate-500 mt-1">{categories.length} Categories</div>
-                </div>
-
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Banks, KYC & Staff</div>
-                  <div className="text-2xl font-black text-[#0A5C80] mt-1">{partners.length} <span className="text-xs font-bold text-slate-500">Banks</span></div>
-                  <div className="text-[11px] text-slate-600 mt-1">{customers.length} KYC • {adminUsers.length} Staff</div>
-                </div>
-              </div>
-
-              {/* Pipeline Stage Progress Strip */}
-              <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-[#041E2B]">
-                    🔄 Loan Request Status (Click any stage box to open those requests)
-                  </h3>
-                  <button
-                    onClick={() => setActiveAdminTab('overview')}
-                    className="text-[11px] font-bold text-[#0A5C80] hover:underline cursor-pointer"
-                  >
-                    View Conversion Report ➔
-                  </button>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                  {phase4Stages.map((st) => {
-                    const count = leads.filter(l => {
-                      if (st.key === 'NEW_ENQUIRY') return ['NEW_ENQUIRY', 'NEW'].includes(l.status);
-                      if (st.key === 'CONTACTED') return l.status === 'CONTACTED';
-                      if (st.key === 'FOLLOW_UP') return l.status === 'FOLLOW_UP';
-                      if (st.key === 'PROCESSING') return ['PROCESSING', 'DOCUMENT_COLLECTION', 'DOCUMENT_PROCESSING'].includes(l.status);
-                      if (st.key === 'COMPLETED_CLOSED') return ['COMPLETED_CLOSED', 'CONVERTED_DISBURSED'].includes(l.status);
-                      return false;
-                    }).length;
-                    const pct = leads.length > 0 ? Math.round((count / leads.length) * 100) : 0;
-                    return (
-                      <button
-                        key={st.key}
-                        onClick={() => {
-                          setStatusFilter(st.key);
-                          setActiveAdminTab('leads');
-                        }}
-                        className="p-3.5 rounded-xl bg-slate-50 hover:bg-[#E8F5D4]/50 border border-slate-200 hover:border-[#6EA928]/50 text-left transition-all cursor-pointer space-y-2"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-lg">{st.icon}</span>
-                          <span className="text-lg font-black text-[#041E2B]">{count}</span>
-                        </div>
-                        <div className="text-[11px] font-bold text-slate-700 truncate">{st.label}</div>
-                        <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                          <div className="h-full bg-gradient-to-r from-[#0A5C80] to-[#6EA928]" style={{ width: `${pct}%` }} />
-                        </div>
-                        <div className="text-[10px] text-slate-500 font-semibold">{pct}% of total</div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Recent Loan Enquiries & Full Requester Snapshot Table */}
-              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
-                <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-black text-[#041E2B]">🧾 Recent Customer Loan Requests & Requester Details</h3>
-                    <p className="text-[11px] text-slate-500">Latest enquiries showing applicant info, main loan, sub-loan, income, and bank status</p>
-                  </div>
-                  <button
-                    onClick={() => setActiveAdminTab('leads')}
-                    className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white text-xs font-bold cursor-pointer self-start sm:self-auto"
-                  >
-                    View All {leads.length} Leads ➔
-                  </button>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs text-slate-700">
-                    <thead className="bg-gradient-to-r from-[#041E2B] to-[#0A5C80] text-white uppercase text-[11px] font-bold">
-                      <tr>
-                        <th className="px-4 py-3">Lead ID & Date</th>
-                        <th className="px-4 py-3">Requester Details</th>
-                        <th className="px-4 py-3">Main Loan & Sub-Loan</th>
-                        <th className="px-4 py-3">Stage & Bank</th>
-                        <th className="px-4 py-3 text-right">Full Details</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-200/70">
-                      {leads.slice(0, 6).map((lead) => {
-                        const parsed = parseLeadDetails(lead);
-                        const dt = lead.createdAt
-                          ? new Date(lead.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-                          : 'Recent';
-                        return (
-                          <tr key={lead.id} className="hover:bg-slate-50 transition-colors">
-                            <td className="px-4 py-3 whitespace-nowrap">
-                              <div className="font-mono font-black text-[#0A5C80]">{lead.id}</div>
-                              <div className="text-[10px] text-slate-500">{dt}</div>
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="font-bold text-slate-900">{lead.customerName}</div>
-                              <div className="text-[11px] text-slate-600">
-                                📞 {lead.phone} • 📍 {lead.city || 'India'} {lead.email ? `• ✉️ ${lead.email}` : ''}
-                              </div>
-                              <div className="text-[10px] text-[#466E18] font-bold mt-0.5">
-                                {lead.employmentType || 'Salaried'} • Income: {formatCurrency(lead.monthlyIncome)}/m
-                              </div>
-                            </td>
-                            <td className="px-4 py-3">
-                              <div className="font-black text-[#041E2B]">{formatCurrency(lead.requestedAmount)}</div>
-                              <div className="text-[11px] font-bold text-[#0A5C80]">{parsed.mainLoan}</div>
-                              <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-[10px] font-bold">
-                                Sub: {parsed.subLoan}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3">
-                              <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStageBadgeStyle(lead.status)}`}>
-                                {formatStageLabel(lead.status)}
-                              </span>
-                              <div className="text-[10px] text-slate-600 mt-1 font-semibold">
-                                🏦 {lead.assignedBank || 'Not Assigned Yet'}
-                              </div>
-                            </td>
-                            <td className="px-4 py-3 text-right whitespace-nowrap">
-                              <button
-                                onClick={() => {
-                                  setSelectedLead(lead);
-                                  setFollowUpNewStatus(lead.status);
-                                }}
-                                className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white text-xs font-bold cursor-pointer"
-                              >
-                                👁️ View Details
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              {/* 2-Column Analytics: Loan/Sub-Loan Demand + Bank Distribution & Quick Module Access */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Main Loan & Sub-Loan Demand Table */}
-                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-                  <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-                    <h3 className="text-sm font-black text-[#041E2B]">📌 Requests by Main Loan & Sub-Loan</h3>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={() => setActiveAdminTab('leads')}
+                      className="px-3.5 py-2 rounded-xl bg-[#6EA928] hover:bg-[#5f9321] text-white text-xs font-bold cursor-pointer shadow-md"
+                    >
+                      📋 Open All Requests ({leads.length})
+                    </button>
                     <button
                       onClick={() => setActiveAdminTab('products')}
-                      className="text-[11px] font-bold text-[#0A5C80] hover:underline cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold cursor-pointer"
                     >
-                      Master Table ➔
+                      ⚙️ Loans & Sub-Loans
+                    </button>
+                    <button
+                      onClick={() => setActiveAdminTab('partners')}
+                      className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold cursor-pointer"
+                    >
+                      🏦 Partner Banks ({partners.length})
                     </button>
                   </div>
-                  <div className="overflow-x-auto max-h-72">
+                </div>
+
+                {/* 6 Comprehensive KPI Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Enquiries</div>
+                    <div className="text-2xl font-black text-[#041E2B] mt-1">{leads.length}</div>
+                    <div className="text-[11px] font-bold text-[#0A5C80] mt-1">{newLeadsCount} New Waiting</div>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Requested Volume</div>
+                    <div className="text-xl font-black text-[#0A5C80] mt-1">{formatCurrency(totalRequestedAmt)}</div>
+                    <div className="text-[11px] text-slate-500 mt-1">Across all requests</div>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Disbursed / Closed</div>
+                    <div className="text-xl font-black text-[#466E18] mt-1">{formatCurrency(totalDisbursedAmt)}</div>
+                    <div className="text-[11px] font-bold text-[#6EA928] mt-1">{completedLeads.length} Loans Disbursed</div>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Active Processing</div>
+                    <div className="text-2xl font-black text-amber-600 mt-1">{activeProcessCount}</div>
+                    <div className="text-[11px] text-slate-500 mt-1">Follow-up & Bank Stage</div>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Loans & Sub-Loans</div>
+                    <div className="text-2xl font-black text-[#041E2B] mt-1">{products.length} <span className="text-sm font-bold text-[#6EA928]">/ {totalSubLoansCount}</span></div>
+                    <div className="text-[11px] text-slate-500 mt-1">{categories.length} Categories</div>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Banks, KYC & Staff</div>
+                    <div className="text-2xl font-black text-[#0A5C80] mt-1">{partners.length} <span className="text-xs font-bold text-slate-500">Banks</span></div>
+                    <div className="text-[11px] text-slate-600 mt-1">{customers.length} KYC • {adminUsers.length} Staff</div>
+                  </div>
+                </div>
+
+                {/* Pipeline Stage Progress Strip */}
+                <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-black uppercase tracking-wider text-[#041E2B]">
+                      🔄 Loan Request Status (Click any stage box to open those requests)
+                    </h3>
+                    <button
+                      onClick={() => setActiveAdminTab('overview')}
+                      className="text-[11px] font-bold text-[#0A5C80] hover:underline cursor-pointer"
+                    >
+                      View Conversion Report ➔
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    {phase4Stages.map((st) => {
+                      const count = leads.filter(l => {
+                        if (st.key === 'NEW_ENQUIRY') return ['NEW_ENQUIRY', 'NEW'].includes(l.status);
+                        if (st.key === 'CONTACTED') return l.status === 'CONTACTED';
+                        if (st.key === 'FOLLOW_UP') return l.status === 'FOLLOW_UP';
+                        if (st.key === 'PROCESSING') return ['PROCESSING', 'DOCUMENT_COLLECTION', 'DOCUMENT_PROCESSING'].includes(l.status);
+                        if (st.key === 'COMPLETED_CLOSED') return ['COMPLETED_CLOSED', 'CONVERTED_DISBURSED'].includes(l.status);
+                        return false;
+                      }).length;
+                      const pct = leads.length > 0 ? Math.round((count / leads.length) * 100) : 0;
+                      return (
+                        <button
+                          key={st.key}
+                          onClick={() => {
+                            setStatusFilter(st.key);
+                            setActiveAdminTab('leads');
+                          }}
+                          className="p-3.5 rounded-xl bg-slate-50 hover:bg-[#E8F5D4]/50 border border-slate-200 hover:border-[#6EA928]/50 text-left transition-all cursor-pointer space-y-2"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-lg">{st.icon}</span>
+                            <span className="text-lg font-black text-[#041E2B]">{count}</span>
+                          </div>
+                          <div className="text-[11px] font-bold text-slate-700 truncate">{st.label}</div>
+                          <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div className="h-full bg-gradient-to-r from-[#0A5C80] to-[#6EA928]" style={{ width: `${pct}%` }} />
+                          </div>
+                          <div className="text-[10px] text-slate-500 font-semibold">{pct}% of total</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Recent Loan Enquiries & Full Requester Snapshot Table */}
+                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
+                  <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-black text-[#041E2B]">🧾 Recent Customer Loan Requests & Requester Details</h3>
+                      <p className="text-[11px] text-slate-500">Latest enquiries showing applicant info, main loan, sub-loan, income, and bank status</p>
+                    </div>
+                    <button
+                      onClick={() => setActiveAdminTab('leads')}
+                      className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white text-xs font-bold cursor-pointer self-start sm:self-auto"
+                    >
+                      View All {leads.length} Leads ➔
+                    </button>
+                  </div>
+                  <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs text-slate-700">
-                      <thead className="bg-slate-100 text-[10px] uppercase text-slate-600 font-bold border-b border-slate-200">
+                      <thead className="bg-gradient-to-r from-[#041E2B] to-[#0A5C80] text-white uppercase text-[11px] font-bold">
                         <tr>
-                          <th className="px-4 py-2.5">Main Loan</th>
-                          <th className="px-4 py-2.5">Sub-Loan / Variant</th>
-                          <th className="px-4 py-2.5 text-center">Requests</th>
-                          <th className="px-4 py-2.5 text-right">Total Volume</th>
+                          <th className="px-4 py-3">Lead ID & Date</th>
+                          <th className="px-4 py-3">Requester Details</th>
+                          <th className="px-4 py-3">Main Loan & Sub-Loan</th>
+                          <th className="px-4 py-3">Stage & Bank</th>
+                          <th className="px-4 py-3 text-right">Full Details</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-200/70">
-                        {loanDemandList.length === 0 ? (
-                          <tr>
-                            <td colSpan={4} className="px-4 py-6 text-center text-slate-400">No loan requests yet.</td>
-                          </tr>
-                        ) : (
-                          loanDemandList.map((item, idx) => (
-                            <tr key={idx} className="hover:bg-slate-50">
-                              <td className="px-4 py-2.5 font-bold text-[#041E2B]">{item.mainLoan}</td>
-                              <td className="px-4 py-2.5">
-                                <span className="px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] text-[10px] font-bold">
-                                  {item.subLoan}
+                        {leads.slice(0, 6).map((lead) => {
+                          const parsed = parseLeadDetails(lead);
+                          const dt = lead.createdAt
+                            ? new Date(lead.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                            : 'Recent';
+                          return (
+                            <tr key={lead.id} className="hover:bg-slate-50 transition-colors">
+                              <td className="px-4 py-3 whitespace-nowrap">
+                                <div className="font-mono font-black text-[#0A5C80]">{lead.id}</div>
+                                <div className="text-[10px] text-slate-500">{dt}</div>
+                              </td>
+                              <td className="px-4 py-3">
+                                <div className="font-bold text-slate-900">{lead.customerName}</div>
+                                <div className="text-[11px] text-slate-600">
+                                  📞 {lead.phone} • 📍 {lead.city || 'India'} {lead.email ? `• ✉️ ${lead.email}` : ''}
+                                </div>
+                                <div className="text-[10px] text-[#466E18] font-bold mt-0.5">
+                                  {lead.employmentType || 'Salaried'} • Income: {formatCurrency(lead.monthlyIncome)}/m
+                                </div>
+                              </td>
+                              <td className="px-4 py-3">
+                                <div className="font-black text-[#041E2B]">{formatCurrency(lead.requestedAmount)}</div>
+                                <div className="text-[11px] font-bold text-[#0A5C80]">{parsed.mainLoan}</div>
+                                <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-[10px] font-bold">
+                                  Sub: {parsed.subLoan}
                                 </span>
                               </td>
-                              <td className="px-4 py-2.5 text-center font-black text-[#0A5C80]">{item.count}</td>
-                              <td className="px-4 py-2.5 text-right font-bold text-slate-900">{formatCurrency(item.volume)}</td>
+                              <td className="px-4 py-3">
+                                <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStageBadgeStyle(lead.status)}`}>
+                                  {formatStageLabel(lead.status)}
+                                </span>
+                                <div className="text-[10px] text-slate-600 mt-1 font-semibold">
+                                  🏦 {lead.assignedBank || 'Not Assigned Yet'}
+                                </div>
+                              </td>
+                              <td className="px-4 py-3 text-right whitespace-nowrap">
+                                <button
+                                  onClick={() => {
+                                    setSelectedLead(lead);
+                                    setFollowUpNewStatus(lead.status);
+                                  }}
+                                  className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white text-xs font-bold cursor-pointer"
+                                >
+                                  👁️ View Details
+                                </button>
+                              </td>
                             </tr>
-                          ))
-                        )}
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
                 </div>
 
-                {/* Partner Bank Distribution & Quick Module Shortcuts */}
-                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
-                  <div>
+                {/* 2-Column Analytics: Loan/Sub-Loan Demand + Bank Distribution & Quick Module Access */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Main Loan & Sub-Loan Demand Table */}
+                  <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                     <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-                      <h3 className="text-sm font-black text-[#041E2B]">🏦 Bank / NBFC Routing Distribution</h3>
+                      <h3 className="text-sm font-black text-[#041E2B]">📌 Requests by Main Loan & Sub-Loan</h3>
                       <button
-                        onClick={() => setActiveAdminTab('partners')}
+                        onClick={() => setActiveAdminTab('products')}
                         className="text-[11px] font-bold text-[#0A5C80] hover:underline cursor-pointer"
                       >
-                        Manage Partners ➔
+                        Master Table ➔
                       </button>
                     </div>
-                    <div className="p-4 space-y-2.5 max-h-56 overflow-y-auto">
-                      {bankDistribution.map(([bankName, count]) => {
-                        const pct = leads.length > 0 ? Math.round((count / leads.length) * 100) : 0;
-                        return (
-                          <div key={bankName} className="space-y-1">
-                            <div className="flex justify-between text-xs font-bold">
-                              <span className={bankName === 'Unassigned' ? 'text-amber-700' : 'text-slate-800'}>
-                                {bankName === 'Unassigned' ? '⏳ Unassigned / Pending Routing' : `🏦 ${bankName}`}
-                              </span>
-                              <span className="text-[#0A5C80]">{count} leads ({pct}%)</span>
-                            </div>
-                            <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${bankName === 'Unassigned' ? 'bg-amber-500' : 'bg-gradient-to-r from-[#0A5C80] to-[#6EA928]'}`}
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
+                    <div className="overflow-x-auto max-h-72">
+                      <table className="w-full text-left text-xs text-slate-700">
+                        <thead className="bg-slate-100 text-[10px] uppercase text-slate-600 font-bold border-b border-slate-200">
+                          <tr>
+                            <th className="px-4 py-2.5">Main Loan</th>
+                            <th className="px-4 py-2.5">Sub-Loan / Variant</th>
+                            <th className="px-4 py-2.5 text-center">Requests</th>
+                            <th className="px-4 py-2.5 text-right">Total Volume</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200/70">
+                          {loanDemandList.length === 0 ? (
+                            <tr>
+                              <td colSpan={4} className="px-4 py-6 text-center text-slate-400">No loan requests yet.</td>
+                            </tr>
+                          ) : (
+                            loanDemandList.map((item, idx) => (
+                              <tr key={idx} className="hover:bg-slate-50">
+                                <td className="px-4 py-2.5 font-bold text-[#041E2B]">{item.mainLoan}</td>
+                                <td className="px-4 py-2.5">
+                                  <span className="px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] text-[10px] font-bold">
+                                    {item.subLoan}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-2.5 text-center font-black text-[#0A5C80]">{item.count}</td>
+                                <td className="px-4 py-2.5 text-right font-bold text-slate-900">{formatCurrency(item.volume)}</td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
 
-                  {/* Quick Module Links */}
-                  <div className="p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-3 gap-2">
-                    <button
-                      onClick={() => setActiveAdminTab('customers')}
-                      className="p-2.5 rounded-xl bg-white hover:bg-[#E8F5D4]/40 border border-slate-200 text-left cursor-pointer transition-colors"
-                    >
-                      <div className="text-xs font-black text-[#041E2B]">👤 {customers.length} KYC</div>
-                      <div className="text-[10px] text-slate-500">Customer Profiles</div>
-                    </button>
-                    <button
-                      onClick={() => setActiveAdminTab('admins')}
-                      className="p-2.5 rounded-xl bg-white hover:bg-[#E8F5D4]/40 border border-slate-200 text-left cursor-pointer transition-colors"
-                    >
-                      <div className="text-xs font-black text-[#041E2B]">🛡️ {adminUsers.length} Staff</div>
-                      <div className="text-[10px] text-slate-500">Roles & Access</div>
-                    </button>
-                    <button
-                      onClick={() => setActiveAdminTab('cms')}
-                      className="p-2.5 rounded-xl bg-white hover:bg-[#E8F5D4]/40 border border-slate-200 text-left cursor-pointer transition-colors"
-                    >
-                      <div className="text-xs font-black text-[#041E2B]">📝 CMS</div>
-                      <div className="text-[10px] text-slate-500">Website Content</div>
-                    </button>
+                  {/* Partner Bank Distribution & Quick Module Shortcuts */}
+                  <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
+                    <div>
+                      <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                        <h3 className="text-sm font-black text-[#041E2B]">🏦 Bank / NBFC Routing Distribution</h3>
+                        <button
+                          onClick={() => setActiveAdminTab('partners')}
+                          className="text-[11px] font-bold text-[#0A5C80] hover:underline cursor-pointer"
+                        >
+                          Manage Partners ➔
+                        </button>
+                      </div>
+                      <div className="p-4 space-y-2.5 max-h-56 overflow-y-auto">
+                        {bankDistribution.map(([bankName, count]) => {
+                          const pct = leads.length > 0 ? Math.round((count / leads.length) * 100) : 0;
+                          return (
+                            <div key={bankName} className="space-y-1">
+                              <div className="flex justify-between text-xs font-bold">
+                                <span className={bankName === 'Unassigned' ? 'text-amber-700' : 'text-slate-800'}>
+                                  {bankName === 'Unassigned' ? '⏳ Unassigned / Pending Routing' : `🏦 ${bankName}`}
+                                </span>
+                                <span className="text-[#0A5C80]">{count} leads ({pct}%)</span>
+                              </div>
+                              <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full ${bankName === 'Unassigned' ? 'bg-amber-500' : 'bg-gradient-to-r from-[#0A5C80] to-[#6EA928]'}`}
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Quick Module Links */}
+                    <div className="p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-3 gap-2">
+                      <button
+                        onClick={() => setActiveAdminTab('customers')}
+                        className="p-2.5 rounded-xl bg-white hover:bg-[#E8F5D4]/40 border border-slate-200 text-left cursor-pointer transition-colors"
+                      >
+                        <div className="text-xs font-black text-[#041E2B]">👤 {customers.length} KYC</div>
+                        <div className="text-[10px] text-slate-500">Customer Profiles</div>
+                      </button>
+                      <button
+                        onClick={() => setActiveAdminTab('admins')}
+                        className="p-2.5 rounded-xl bg-white hover:bg-[#E8F5D4]/40 border border-slate-200 text-left cursor-pointer transition-colors"
+                      >
+                        <div className="text-xs font-black text-[#041E2B]">🛡️ {adminUsers.length} Staff</div>
+                        <div className="text-[10px] text-slate-500">Roles & Access</div>
+                      </button>
+                      <button
+                        onClick={() => setActiveAdminTab('cms')}
+                        className="p-2.5 rounded-xl bg-white hover:bg-[#E8F5D4]/40 border border-slate-200 text-left cursor-pointer transition-colors"
+                      >
+                        <div className="text-xs font-black text-[#041E2B]">📝 CMS</div>
+                        <div className="text-[10px] text-slate-500">Website Content</div>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          );
-        })()}
+            );
+          })()}
 
-        {/* TAB 1: Phase 4 Lead Management Workflow */}
-        {activeAdminTab === 'leads' && (
-          <div className="space-y-6">
+          {/* TAB 1: Phase 4 Lead Management Workflow */}
+          {activeAdminTab === 'leads' && (
+            <div className="space-y-6">
 
-            {/* Filter, Search & Status Bar */}
-            <div className="flex flex-col sm:flex-row justify-between gap-3 bg-white border border-slate-200 p-4 rounded-2xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  onClick={() => setStatusFilter('ALL')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${statusFilter === 'ALL' ? 'bg-[#0A5C80] text-white border-[#0A5C80] shadow-md' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
-                    }`}
-                >
-                  All ({leads.length})
-                </button>
-                {phase4Stages.map(st => (
+              {/* Filter, Search & Status Bar */}
+              <div className="flex flex-col sm:flex-row justify-between gap-3 bg-white border border-slate-200 p-4 rounded-2xl">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
-                    key={st.key}
-                    onClick={() => setStatusFilter(st.key)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${statusFilter === st.key ? 'bg-[#0A5C80] text-white border-[#0A5C80] shadow-md' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                    onClick={() => setStatusFilter('ALL')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${statusFilter === 'ALL' ? 'bg-[#0A5C80] text-white border-[#0A5C80] shadow-md' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
                       }`}
                   >
-                    {st.label.split('. ')[1]}
+                    All ({leads.length})
                   </button>
-                ))}
+                  {phase4Stages.map(st => (
+                    <button
+                      key={st.key}
+                      onClick={() => setStatusFilter(st.key)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border ${statusFilter === st.key ? 'bg-[#0A5C80] text-white border-[#0A5C80] shadow-md' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                        }`}
+                    >
+                      {st.label.split('. ')[1]}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <input
+                    type="text"
+                    placeholder="Search customer, phone, location..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full sm:w-64 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                  />
+                  <button
+                    onClick={() => {
+                      setEditingLeadId(null);
+                      setLeadCrudForm({
+                        customerName: '', phone: '', email: '', city: 'Hyderabad',
+                        productName: 'Personal Loan', requestedAmount: 500000,
+                        employmentType: 'Salaried', monthlyIncome: 50000, tenureMonths: 36,
+                        status: 'NEW_ENQUIRY', notes: ''
+                      });
+                      setShowLeadCrudModal(true);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white text-xs font-bold whitespace-nowrap cursor-pointer shadow-sm"
+                  >
+                    + Add Lead
+                  </button>
+                </div>
               </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto">
-                <input
-                  type="text"
-                  placeholder="Search customer, phone, location..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full sm:w-64 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
-                />
+              {/* Phase 6: Financial Institution Filter Strip */}
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+                <span className="text-slate-500 font-bold uppercase text-[10px] whitespace-nowrap">🏦 Lending Partner:</span>
                 <button
-                  onClick={() => {
-                    setEditingLeadId(null);
-                    setLeadCrudForm({
-                      customerName: '', phone: '', email: '', city: 'Hyderabad',
-                      productName: 'Personal Loan', requestedAmount: 500000,
-                      employmentType: 'Salaried', monthlyIncome: 50000, tenureMonths: 36,
-                      status: 'NEW_ENQUIRY', notes: ''
-                    });
-                    setShowLeadCrudModal(true);
-                  }}
-                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white text-xs font-bold whitespace-nowrap cursor-pointer shadow-sm"
-                >
-                  + Add Lead
-                </button>
-              </div>
-            </div>
-
-            {/* Phase 6: Financial Institution Filter Strip */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-              <span className="text-slate-500 font-bold uppercase text-[10px] whitespace-nowrap">🏦 Lending Partner:</span>
-              <button
-                onClick={() => setBankFilter('ALL')}
-                className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer ${bankFilter === 'ALL' ? 'bg-emerald-600 text-white' : 'bg-slate-50 text-slate-500 hover:text-white'
-                  }`}
-              >
-                All Partners
-              </button>
-              {partners.map(p => (
-                <button
-                  key={p.id}
-                  onClick={() => setBankFilter(p.name)}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer border ${bankFilter === p.name ? 'bg-[#0A5C80] text-white border-[#0A5C80]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                  onClick={() => setBankFilter('ALL')}
+                  className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer ${bankFilter === 'ALL' ? 'bg-emerald-600 text-white' : 'bg-slate-50 text-slate-500 hover:text-white'
                     }`}
                 >
-                  {p.name}
+                  All Partners
                 </button>
-              ))}
-              <button
-                onClick={() => setBankFilter('UNASSIGNED')}
-                className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer border ${bankFilter === 'UNASSIGNED' ? 'bg-amber-600 text-white border-amber-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-              >
-                Unassigned
-              </button>
-            </div>
-
-            {/* Leads Workflow Table */}
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/60">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-gradient-to-r from-[#041E2B] to-[#0A5C80] uppercase text-[11px] text-white border-b border-slate-200 font-bold tracking-wide">
-                    <tr>
-                      <th className="px-4 py-3.5">Lead ID & Date</th>
-                      <th className="px-4 py-3.5">Requester / Applicant Details</th>
-                      <th className="px-4 py-3.5">Main Loan & Sub-Loan</th>
-                      <th className="px-4 py-3.5">Workflow Stage</th>
-                      <th className="px-4 py-3.5">Financial Institution & Bank Stage</th>
-                      <th className="px-4 py-3.5">Quick Stage Action</th>
-                      <th className="px-4 py-3.5 text-right">Outreach & Details</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200/80 font-medium">
-                    {filteredLeads.map((lead) => {
-                      const parsed = parseLeadDetails(lead);
-                      const submittedDate = lead.createdAt
-                        ? new Date(lead.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-                        : 'Recent';
-                      return (
-                      <tr key={lead.id} className="hover:bg-slate-50/90 transition-colors align-top">
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <div className="font-mono text-[#0A5C80] font-black text-xs">{lead.id}</div>
-                          <div className="text-[10px] text-slate-500 mt-0.5">{submittedDate}</div>
-                          {lead.leadSource && (
-                            <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[9px] font-bold">
-                              {lead.leadSource}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3.5 min-w-[230px]">
-                          <div className="font-bold text-slate-900 text-sm">{lead.customerName}</div>
-                          <div className="text-[11px] text-slate-600 mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
-                            <span>📞 {lead.phone}</span>
-                            <span>📍 {lead.city || 'India'}</span>
-                          </div>
-                          {lead.email && (
-                            <div className="text-[11px] text-[#0A5C80] truncate max-w-[240px]" title={lead.email}>
-                              ✉️ {lead.email}
-                            </div>
-                          )}
-                          <div className="text-[11px] text-slate-600 mt-1 flex items-center gap-1.5 flex-wrap">
-                            <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">
-                              {lead.employmentType || 'Salaried'}
-                            </span>
-                            <span className="text-[#466E18] font-bold">
-                              {formatCurrency(lead.monthlyIncome)}/mo
-                            </span>
-                          </div>
-                          {parsed.detailItems.length > 0 && (
-                            <div className="mt-1.5 text-[10px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1 space-y-0.5 max-w-[270px]">
-                              {parsed.detailItems.slice(0, 2).map((item, idx) => (
-                                <div key={idx} className="truncate" title={`${item.label}: ${item.value}`}>
-                                  <span className="font-bold text-slate-700">{item.label}:</span> {item.value}
-                                </div>
-                              ))}
-                              {parsed.detailItems.length > 2 && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setSelectedLead(lead);
-                                    setFollowUpNewStatus(lead.status);
-                                  }}
-                                  className="text-[#0A5C80] font-bold hover:underline cursor-pointer"
-                                >
-                                  +{parsed.detailItems.length - 2} more details (View all)
-                                </button>
-                              )}
-                            </div>
-                          )}
-                        </td>
-                        <td className="px-4 py-3.5 min-w-[180px]">
-                          <div className="font-black text-[#041E2B] text-sm">{formatCurrency(lead.requestedAmount)}</div>
-                          <div className="text-[11px] font-bold text-[#0A5C80] mt-0.5">{parsed.mainLoan}</div>
-                          <div className="mt-1 flex flex-wrap items-center gap-1">
-                            <span className="inline-block px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-[10px] font-bold">
-                              Sub: {parsed.subLoan}
-                            </span>
-                            {lead.tenureMonths && (
-                              <span className="text-[10px] text-slate-500 font-semibold">
-                                • {lead.tenureMonths}M
-                              </span>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* Current Status Dropdown */}
-                        <td className="px-4 py-3.5">
-                          <select
-                            value={lead.status}
-                            onChange={(e) => handleUpdateStatus(lead.id, e.target.value)}
-                            className={`border rounded-lg px-2.5 py-1 text-xs font-bold focus:outline-none cursor-pointer ${getStageBadgeStyle(lead.status)}`}
-                          >
-                            <option value="NEW_ENQUIRY">1. New Enquiry</option>
-                            <option value="CONTACTED">2. Contacted</option>
-                            <option value="FOLLOW_UP">3. Follow-up</option>
-                            <option value="PROCESSING">4. Processing</option>
-                            <option value="COMPLETED_CLOSED">5. Completed / Closed</option>
-                            <option value="REJECTED">Closed - Rejected</option>
-                          </select>
-                        </td>
-
-                        {/* Phase 6 – Financial Institution & Bank Loan Process */}
-                        <td className="px-4 py-3.5">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-lg border ${lead.assignedBank && lead.assignedBank !== 'Not Assigned Yet'
-                              ? 'bg-sky-500/10 text-sky-700 border-sky-500/30'
-                              : 'bg-slate-50 text-slate-500 border-slate-300'
-                              }`}>
-                              🏦 {lead.assignedBank || 'Not Assigned Yet'}
-                            </span>
-                          </div>
-                          {lead.bankProcessStage && lead.bankProcessStage !== 'NOT_ROUTED' && (
-                            <div className="text-[10px] text-emerald-700 font-semibold mt-1 flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
-                              <span>{lead.bankProcessStage}</span>
-                              {lead.bankApplicationNo && <span className="font-mono text-slate-500">({lead.bankApplicationNo})</span>}
-                            </div>
-                          )}
-                          <button
-                            onClick={() => handleOpenBankRoutingModal(lead)}
-                            className="mt-1 text-[11px] font-bold text-indigo-700 hover:text-indigo-700 underline cursor-pointer inline-flex items-center gap-1"
-                          >
-                            ⚙️ Route / Update Bank ➔
-                          </button>
-                        </td>
-
-                        {/* Quick 1-click stage progression */}
-                        <td className="px-4 py-3.5">
-                          {['NEW_ENQUIRY', 'NEW'].includes(lead.status) && (
-                            <button
-                              onClick={() => handleUpdateStatus(lead.id, 'CONTACTED')}
-                              className="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 border border-amber-500/30 font-bold text-[11px] cursor-pointer"
-                            >
-                              Mark Contacted ➔
-                            </button>
-                          )}
-                          {lead.status === 'CONTACTED' && (
-                            <button
-                              onClick={() => {
-                                setSelectedLead(lead);
-                                setFollowUpNewStatus('FOLLOW_UP');
-                              }}
-                              className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold text-[11px] cursor-pointer"
-                            >
-                              Log Follow-up ➔
-                            </button>
-                          )}
-                          {lead.status === 'FOLLOW_UP' && (
-                            <button
-                              onClick={() => handleOpenBankRoutingModal(lead)}
-                              className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-[11px] cursor-pointer"
-                            >
-                              Route to Bank ➔
-                            </button>
-                          )}
-                          {['PROCESSING', 'DOCUMENT_COLLECTION'].includes(lead.status) && (
-                            <button
-                              onClick={() => handleUpdateStatus(lead.id, 'COMPLETED_CLOSED')}
-                              className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 font-bold text-[11px] cursor-pointer"
-                            >
-                              Complete / Disburse ✔
-                            </button>
-                          )}
-                          {['COMPLETED_CLOSED', 'CONVERTED_DISBURSED'].includes(lead.status) && (
-                            <span className="text-[11px] font-bold text-emerald-700">
-                              🎉 Disbursed
-                            </span>
-                          )}
-                        </td>
-
-                        {/* Actions */}
-                        <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
-                          <a
-                            href={`tel:${lead.phone}`}
-                            className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-700 border border-emerald-500/30 font-bold text-xs inline-flex items-center gap-1"
-                            title="Call customer via phone"
-                          >
-                            📞
-                          </a>
-                          <a
-                            href={`https://wa.me/${lead.phone.replace(/\D/g, '')}?text=Dear%20${encodeURIComponent(lead.customerName)},%20Greetings%20from%20VGS%20Finance.%20Your%20loan%20enquiry%20(${lead.id})%20for%20${encodeURIComponent(lead.productName)}%20is%20currently%20under%20review.`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-2.5 py-1.5 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 font-bold text-xs inline-flex items-center gap-1"
-                            title="Chat with borrower on WhatsApp"
-                          >
-                            💬
-                          </a>
-                          <button
-                            onClick={() => {
-                              setSelectedLead(lead);
-                              setFollowUpNewStatus(lead.status);
-                            }}
-                            className="px-2.5 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white font-bold text-xs cursor-pointer shadow-sm"
-                          >
-                            👁️ Details ({lead.followUps?.length || 0})
-                          </button>
-                          <button
-                            onClick={() => handleOpenBankRoutingModal(lead)}
-                            className="px-2.5 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/40 text-sky-700 border border-sky-500/30 font-bold text-xs cursor-pointer"
-                            title="Route to Bank / NBFC"
-                          >
-                            🏦 Bank
-                          </button>
-                          <button
-                            onClick={() => {
-                              setEditingLeadId(lead.id);
-                              setLeadCrudForm({
-                                customerName: lead.customerName || '',
-                                phone: lead.phone || '',
-                                email: lead.email || '',
-                                city: lead.city || '',
-                                productName: lead.productName || 'Personal Loan',
-                                requestedAmount: lead.requestedAmount || 0,
-                                employmentType: lead.employmentType || 'Salaried',
-                                monthlyIncome: lead.monthlyIncome || 0,
-                                tenureMonths: lead.tenureMonths || 36,
-                                status: lead.status || 'NEW_ENQUIRY',
-                                notes: lead.notes || ''
-                              });
-                              setShowLeadCrudModal(true);
-                            }}
-                            className="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs cursor-pointer"
-                            title="Edit Loan Request"
-                          >
-                            ✏️
-                          </button>
-                          {isSuperAdmin && (
-                            <button
-                              onClick={() => handleDeleteLead(lead.id)}
-                              className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
-                              title="Delete Loan Request"
-                            >
-                              🗑️
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-          </div>
-        )}
-
-        {/* TAB 2: Stage Reports & Funnel Analysis */}
-        {activeAdminTab === 'overview' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white border border-slate-200 p-5 rounded-2xl">
-                <div className="text-xs uppercase text-slate-500 font-bold">Total Enquiries</div>
-                <div className="text-3xl font-black text-slate-900 mt-1">{reports?.metrics?.totalLeads || 0}</div>
-                <div className="text-xs text-sky-700 mt-1">Total Leads In Database</div>
-              </div>
-
-              <div className="bg-white border border-slate-200 p-5 rounded-2xl">
-                <div className="text-xs uppercase text-slate-500 font-bold">Completed / Closed</div>
-                <div className="text-3xl font-black text-emerald-700 mt-1">
-                  {reports?.metrics?.stageCounts?.COMPLETED_CLOSED || 0}
-                </div>
-                <div className="text-xs text-slate-500 mt-1">Conversion: {reports?.metrics?.conversionRate || '0%'}</div>
-              </div>
-
-              <div className="bg-white border border-slate-200 p-5 rounded-2xl">
-                <div className="text-xs uppercase text-slate-500 font-bold">Pipeline Requested</div>
-                <div className="text-2xl font-black text-amber-700 mt-1">
-                  {formatCurrency(reports?.metrics?.totalRequestedVolume)}
-                </div>
-                <div className="text-xs text-slate-500 mt-1">Across all loan applications</div>
-              </div>
-
-              <div className="bg-white border border-slate-200 p-5 rounded-2xl">
-                <div className="text-xs uppercase text-slate-500 font-bold">Disbursed Capital</div>
-                <div className="text-2xl font-black text-emerald-700 mt-1">
-                  {formatCurrency(reports?.metrics?.totalDisbursedVolume)}
-                </div>
-                <div className="text-xs text-emerald-700 mt-1">Completed Loans Volume</div>
-              </div>
-            </div>
-
-            {/* Funnel Stage Visualization */}
-            <div className="bg-white border border-slate-200 p-6 rounded-3xl space-y-4">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-                Phase 4 Funnel Conversion Analysis
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
-                {phase4Stages.map((st) => {
-                  const count = reports?.metrics?.stageCounts?.[st.key] || 0;
-                  const total = reports?.metrics?.totalLeads || 1;
-                  const pct = Math.round((count / total) * 100);
-
-                  return (
-                    <div key={st.key} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-2">
-                      <div className="text-2xl">{st.icon}</div>
-                      <div className="text-xs font-bold text-slate-900">{st.label.split('. ')[1]}</div>
-                      <div className="text-xl font-black text-emerald-700">{count}</div>
-                      <div className="text-[11px] text-slate-500">{pct}% of pipeline</div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: Products (Inline Create / Edit / View Page + List of Loans) */}
-        {activeAdminTab === 'products' && (
-          <div className="space-y-6">
-            {productViewMode !== 'list' ? (
-              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-lg space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProductViewMode('list');
-                        setViewingProduct(null);
-                        setEditingProductId(null);
-                      }}
-                      className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition-colors"
-                    >
-                      ← Back to Loans List
-                    </button>
-                    <div>
-                      <h2 className="text-lg font-black text-[#041E2B]">
-                        {productViewMode === 'view'
-                          ? `👁️ ${viewingProduct?.name || 'Loan Product Details'}`
-                          : productViewMode === 'edit'
-                            ? '✏️ Edit Loan Product'
-                            : '⚙️ Create New Loan Product'}
-                      </h2>
-                      <p className="text-xs text-slate-500">
-                        {productViewMode === 'view'
-                          ? 'Complete loan specifications synced with database & user portal'
-                          : 'Changes save directly to database and update on user website'}
-                      </p>
-                    </div>
-                  </div>
-                  {productViewMode === 'view' && viewingProduct && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const p = viewingProduct;
-                        setEditingProductId(p.id);
-                        setNewProductForm({
-                          name: p.name || '',
-                          categoryId: p.categoryId || 'cat-personal',
-                          interestRate: p.interestRate ?? 11.5,
-                          minAmount: p.minAmount || 50000,
-                          maxAmount: p.maxAmount || 1500000,
-                          minTenure: p.minTenure || 12,
-                          maxTenure: p.maxTenure || 60,
-                          tagline: p.tagline || '',
-                          processingFee: p.processingFee || '1.5% + GST',
-                          documentsRequired: Array.isArray(p.documentsRequired) ? p.documentsRequired.join(', ') : (p.documentsRequired || ''),
-                          features: Array.isArray(p.features) ? p.features.join(', ') : (p.features || '')
-                        });
-                        setProductViewMode('edit');
-                      }}
-                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white text-xs font-bold cursor-pointer shadow-md"
-                    >
-                      ✏️ Edit This Loan
-                    </button>
-                  )}
-                </div>
-
-                {productViewMode === 'view' && viewingProduct ? (
-                  <div className="space-y-5">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div className="text-[10px] font-bold uppercase text-slate-400">Category</div>
-                        <div className="font-black text-[#0A5C80] text-sm mt-1">
-                          {categories.find((c) => c.id === viewingProduct.categoryId)?.name || viewingProduct.categoryName || 'Retail & Finance'}
-                        </div>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div className="text-[10px] font-bold uppercase text-slate-400">Interest Rate & Fee</div>
-                        <div className="font-black text-[#466E18] text-sm mt-1">
-                          {viewingProduct.interestRate}% p.a. • {viewingProduct.processingFee || '1.5% + GST'}
-                        </div>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div className="text-[10px] font-bold uppercase text-slate-400">Sanction Limit</div>
-                        <div className="font-black text-[#041E2B] text-sm mt-1">
-                          {formatCurrency(viewingProduct.minAmount)} - {formatCurrency(viewingProduct.maxAmount)}
-                        </div>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div className="text-[10px] font-bold uppercase text-slate-400">Tenure</div>
-                        <div className="font-black text-[#0A5C80] text-sm mt-1">
-                          {viewingProduct.minTenure} - {viewingProduct.maxTenure} Months
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-                      <div className="text-[10px] font-bold uppercase text-slate-400">Tagline / Summary</div>
-                      <div className="text-xs sm:text-sm text-slate-700 font-medium">{viewingProduct.tagline || 'Tailored financing solution'}</div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                        <div className="text-xs font-black text-[#041E2B]">📄 Required Documents</div>
-                        <ul className="list-disc pl-5 text-xs text-slate-700 space-y-1">
-                          {(Array.isArray(viewingProduct.documentsRequired)
-                            ? viewingProduct.documentsRequired
-                            : String(viewingProduct.documentsRequired || 'Aadhaar, PAN, Bank Statement').split(',')
-                          ).map((doc, i) => (
-                            <li key={i}>{String(doc).trim()}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-                        <div className="text-xs font-black text-[#466E18]">✨ Key Features & Sub-Loans</div>
-                        <ul className="list-disc pl-5 text-xs text-slate-700 space-y-1">
-                          {(Array.isArray(viewingProduct.features)
-                            ? viewingProduct.features
-                            : String(viewingProduct.features || 'Fast Approval').split(',')
-                          ).map((ft, i) => (
-                            <li key={i}>{String(ft).trim()}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Product Name *</label>
-                        <input type="text" required value={newProductForm.name} onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
-                      </div>
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Category</label>
-                        <select value={newProductForm.categoryId} onChange={(e) => setNewProductForm({ ...newProductForm, categoryId: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5">
-                          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                        </select>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Interest Rate (% p.a.) *</label>
-                        <input type="number" step="0.05" required value={newProductForm.interestRate} onChange={(e) => setNewProductForm({ ...newProductForm, interestRate: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
-                      </div>
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Processing Fee</label>
-                        <input type="text" value={newProductForm.processingFee || ''} onChange={(e) => setNewProductForm({ ...newProductForm, processingFee: e.target.value })} placeholder="e.g. 1.5% + GST" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
-                      </div>
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Min Amount (₹) *</label>
-                        <input type="number" required value={newProductForm.minAmount} onChange={(e) => setNewProductForm({ ...newProductForm, minAmount: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
-                      </div>
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Max Amount (₹) *</label>
-                        <input type="number" required value={newProductForm.maxAmount} onChange={(e) => setNewProductForm({ ...newProductForm, maxAmount: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Min Tenure (Months)</label>
-                        <input type="number" value={newProductForm.minTenure} onChange={(e) => setNewProductForm({ ...newProductForm, minTenure: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
-                      </div>
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Max Tenure (Months)</label>
-                        <input type="number" value={newProductForm.maxTenure} onChange={(e) => setNewProductForm({ ...newProductForm, maxTenure: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
-                      </div>
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Tagline</label>
-                        <input type="text" value={newProductForm.tagline} onChange={(e) => setNewProductForm({ ...newProductForm, tagline: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Documents Required (comma separated)</label>
-                        <textarea rows={2} value={newProductForm.documentsRequired || ''} onChange={(e) => setNewProductForm({ ...newProductForm, documentsRequired: e.target.value })} placeholder="Aadhaar Card, PAN Card, 6 Months Bank Statement" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
-                      </div>
-                      <div>
-                        <label className="font-bold text-slate-700 block mb-1">Key Features (comma separated)</label>
-                        <textarea rows={2} value={newProductForm.features || ''} onChange={(e) => setNewProductForm({ ...newProductForm, features: e.target.value })} placeholder="Instant Approval, Zero Hidden Fees" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setProductViewMode('list');
-                          setEditingProductId(null);
-                        }}
-                        className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 cursor-pointer"
-                      >
-                        Cancel & Back to List
-                      </button>
-                      <button
-                        type="submit"
-                        className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white font-bold cursor-pointer shadow-md"
-                      >
-                        {editingProductId ? '✔ Update Product & Return to List' : '✔ Create Product & Return to List'}
-                      </button>
-                    </div>
-                  </form>
-                )}
-              </div>
-            ) : (
-            <>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-              <div>
-                <h2 className="text-lg font-black text-[#041E2B]">Main Loan & Sub-Loan Portfolio Tables</h2>
-                <p className="text-xs text-slate-500">Structured view of loan categories, main loan products, sub-loan variants, rates, and limits</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
+                {partners.map(p => (
+                  <button
+                    key={p.id}
+                    onClick={() => setBankFilter(p.name)}
+                    className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer border ${bankFilter === p.name ? 'bg-[#0A5C80] text-white border-[#0A5C80]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                      }`}
+                  >
+                    {p.name}
+                  </button>
+                ))}
                 <button
-                  onClick={() => {
-                    setEditingCategoryId(null);
-                    setNewCategoryForm({ name: '', icon: '📄', description: '' });
-                    setShowAddCategory(true);
-                  }}
-                  className="px-3.5 py-2 bg-white hover:bg-slate-50 text-[#0A5C80] border border-[#0A5C80]/30 rounded-xl text-xs font-bold cursor-pointer shadow-xs"
+                  onClick={() => setBankFilter('UNASSIGNED')}
+                  className={`px-2.5 py-1 rounded-lg font-bold transition-all whitespace-nowrap cursor-pointer border ${bankFilter === 'UNASSIGNED' ? 'bg-amber-600 text-white border-amber-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
                 >
-                  + Add Category
-                </button>
-                <button
-                  onClick={() => {
-                    setEditingProductId(null);
-                    setNewProductForm({
-                      name: '', categoryId: categories[0]?.id || 'cat-personal',
-                      interestRate: 11.5, minAmount: 50000, maxAmount: 1500000,
-                      minTenure: 12, maxTenure: 60, tagline: '',
-                      processingFee: '1.5% + GST',
-                      documentsRequired: 'Aadhaar Card & PAN Card, Income Proof, 6 Months Bank Statement',
-                      features: 'Quick Verification, Instant Approval'
-                    });
-                    setProductViewMode('create');
-                  }}
-                  className="px-4 py-2 bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-95 rounded-xl text-xs font-bold text-white cursor-pointer shadow-md"
-                >
-                  + Add New Loan Product
+                  Unassigned
                 </button>
               </div>
-            </div>
 
-            {/* Table 1: Main Loan Products Master Table */}
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/50">
-              <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-                <h3 className="text-sm font-black text-[#041E2B]">📊 Main Loans Master Table</h3>
-                <span className="text-[11px] font-bold text-[#0A5C80] bg-[#0A5C80]/10 px-2.5 py-0.5 rounded-full">
-                  {products.length} Main Loans
-                </span>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-gradient-to-r from-[#041E2B] to-[#0A5C80] uppercase text-[11px] text-white font-bold tracking-wide">
-                    <tr>
-                      <th className="px-4 py-3">Main Loan Product</th>
-                      <th className="px-4 py-3">Category</th>
-                      <th className="px-4 py-3">Rate & Fee</th>
-                      <th className="px-4 py-3">Limits & Tenure</th>
-                      <th className="px-4 py-3">Required Documents & Features</th>
-                      <th className="px-4 py-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200/80">
-                    {products.map((p) => {
-                      const cat = categories.find((c) => c.id === p.categoryId);
-                      return (
-                        <tr key={p.id} className="hover:bg-slate-50 transition-colors align-top">
-                          <td className="px-4 py-3.5 min-w-[180px]">
-                            <div className="font-bold text-[#041E2B] text-sm">{p.name}</div>
-                            <div className="text-[11px] text-slate-500 mt-0.5">{p.tagline}</div>
-                          </td>
-                          <td className="px-4 py-3.5 whitespace-nowrap">
-                            <span className="px-2.5 py-1 rounded-lg bg-[#0A5C80]/10 text-[#0A5C80] border border-[#0A5C80]/20 text-[11px] font-bold">
-                              {cat?.name || p.categoryName || 'Retail & Finance'}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3.5 whitespace-nowrap">
-                            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-black inline-block">
-                              {p.interestRate}% p.a.
-                            </span>
-                            <div className="text-[10px] text-slate-500 mt-1 font-semibold">
-                              Fee: {p.processingFee || '1.5% + GST'}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3.5 whitespace-nowrap">
-                            <div className="font-bold text-slate-900">{formatCurrency(p.minAmount)} - {formatCurrency(p.maxAmount)}</div>
-                            <div className="text-[11px] font-bold text-[#0A5C80] mt-0.5">{p.minTenure} - {p.maxTenure} Months</div>
-                          </td>
-                          <td className="px-4 py-3.5 min-w-[220px] max-w-[280px]">
-                            <div className="text-[10px] text-slate-600 space-y-0.5">
-                              <div>
-                                <span className="font-bold text-[#041E2B]">Docs: </span>
-                                {Array.isArray(p.documentsRequired) ? p.documentsRequired.join(', ') : (p.documentsRequired || 'Aadhaar, PAN, Bank Statement')}
-                              </div>
-                              <div>
-                                <span className="font-bold text-[#466E18]">Features: </span>
-                                {Array.isArray(p.features) ? p.features.join(', ') : (p.features || 'Fast Approval')}
-                              </div>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
-                            <button
-                              onClick={() => {
-                                setViewingProduct(p);
-                                setProductViewMode('view');
-                              }}
-                              className="px-2 py-1 rounded-lg bg-[#0A5C80]/10 hover:bg-[#0A5C80]/20 text-[#0A5C80] border border-[#0A5C80]/30 font-bold text-xs cursor-pointer"
-                              title="View Full Loan Details"
-                            >
-                              👁️
-                            </button>
-                            <button
-                              onClick={() => {
-                                setEditingProductId(p.id);
-                                setNewProductForm({
-                                  name: p.name || '',
-                                  categoryId: p.categoryId || 'cat-personal',
-                                  interestRate: p.interestRate ?? 11.5,
-                                  minAmount: p.minAmount || 50000,
-                                  maxAmount: p.maxAmount || 1500000,
-                                  minTenure: p.minTenure || 12,
-                                  maxTenure: p.maxTenure || 60,
-                                  tagline: p.tagline || '',
-                                  processingFee: p.processingFee || '1.5% + GST',
-                                  documentsRequired: Array.isArray(p.documentsRequired) ? p.documentsRequired.join(', ') : (p.documentsRequired || ''),
-                                  features: Array.isArray(p.features) ? p.features.join(', ') : (p.features || '')
-                                });
-                                setProductViewMode('edit');
-                              }}
-                              className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs cursor-pointer"
-                              title="Edit Product"
-                            >
-                              ✏️
-                            </button>
-                            <button
-                              onClick={() => handleDeleteProduct(p.id)}
-                              className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
-                              title="Delete Product"
-                            >
-                              🗑️
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Table 2: Loan Categories Summary Table */}
-            {categories.length > 0 && (
-              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
-                <div className="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-                  <h3 className="text-sm font-black text-[#041E2B]">🗂️ Loan Categories Table</h3>
-                  <span className="text-[11px] font-bold text-[#466E18] bg-[#6EA928]/15 px-2.5 py-0.5 rounded-full">
-                    {categories.length} Categories
-                  </span>
-                </div>
+              {/* Leads Workflow Table */}
+              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/60">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs text-slate-700">
-                    <thead className="bg-slate-100 uppercase text-[11px] text-slate-600 border-b border-slate-200 font-bold">
+                    <thead className="bg-gradient-to-r from-[#041E2B] to-[#0A5C80] uppercase text-[11px] text-white border-b border-slate-200 font-bold tracking-wide">
                       <tr>
-                        <th className="px-4 py-3">Category ID</th>
-                        <th className="px-4 py-3">Category Name</th>
-                        <th className="px-4 py-3">Linked Main Loans</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3 text-right">Actions</th>
+                        <th className="px-4 py-3.5">Lead ID & Date</th>
+                        <th className="px-4 py-3.5">Requester / Applicant Details</th>
+                        <th className="px-4 py-3.5">Main Loan & Sub-Loan</th>
+                        <th className="px-4 py-3.5">Workflow Stage</th>
+                        <th className="px-4 py-3.5">Financial Institution & Bank Stage</th>
+                        <th className="px-4 py-3.5">Quick Stage Action</th>
+                        <th className="px-4 py-3.5 text-right">Outreach & Details</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200/70">
-                      {categories.map((c) => {
-                        const linkedCount = products.filter((p) => p.categoryId === c.id).length;
+                    <tbody className="divide-y divide-slate-200/80 font-medium">
+                      {filteredLeads.map((lead) => {
+                        const parsed = parseLeadDetails(lead);
+                        const submittedDate = lead.createdAt
+                          ? new Date(lead.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                          : 'Recent';
                         return (
-                          <tr key={c.id} className="hover:bg-slate-50">
-                            <td className="px-4 py-3 font-mono text-[#0A5C80] font-bold">{c.id}</td>
-                            <td className="px-4 py-3 font-bold text-slate-900">{c.name}</td>
-                            <td className="px-4 py-3 font-semibold text-slate-600">{linkedCount} Products</td>
-                            <td className="px-4 py-3">
-                              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
-                                Active
-                              </span>
+                          <tr key={lead.id} className="hover:bg-slate-50/90 transition-colors align-top">
+                            <td className="px-4 py-3.5 whitespace-nowrap">
+                              <div className="font-mono text-[#0A5C80] font-black text-xs">{lead.id}</div>
+                              <div className="text-[10px] text-slate-500 mt-0.5">{submittedDate}</div>
+                              {lead.leadSource && (
+                                <span className="inline-block mt-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 text-[9px] font-bold">
+                                  {lead.leadSource}
+                                </span>
+                              )}
                             </td>
-                            <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                            <td className="px-4 py-3.5 min-w-[230px]">
+                              <div className="font-bold text-slate-900 text-sm">{lead.customerName}</div>
+                              <div className="text-[11px] text-slate-600 mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
+                                <span>📞 {lead.phone}</span>
+                                <span>📍 {lead.city || 'India'}</span>
+                              </div>
+                              {lead.email && (
+                                <div className="text-[11px] text-[#0A5C80] truncate max-w-[240px]" title={lead.email}>
+                                  ✉️ {lead.email}
+                                </div>
+                              )}
+                              <div className="text-[11px] text-slate-600 mt-1 flex items-center gap-1.5 flex-wrap">
+                                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[10px]">
+                                  {lead.employmentType || 'Salaried'}
+                                </span>
+                                <span className="text-[#466E18] font-bold">
+                                  {formatCurrency(lead.monthlyIncome)}/mo
+                                </span>
+                              </div>
+                              {parsed.detailItems.length > 0 && (
+                                <div className="mt-1.5 text-[10px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-2 py-1 space-y-0.5 max-w-[270px]">
+                                  {parsed.detailItems.slice(0, 2).map((item, idx) => (
+                                    <div key={idx} className="truncate" title={`${item.label}: ${item.value}`}>
+                                      <span className="font-bold text-slate-700">{item.label}:</span> {item.value}
+                                    </div>
+                                  ))}
+                                  {parsed.detailItems.length > 2 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setSelectedLead(lead);
+                                        setFollowUpNewStatus(lead.status);
+                                      }}
+                                      className="text-[#0A5C80] font-bold hover:underline cursor-pointer"
+                                    >
+                                      +{parsed.detailItems.length - 2} more details (View all)
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </td>
+                            <td className="px-4 py-3.5 min-w-[180px]">
+                              <div className="font-black text-[#041E2B] text-sm">{formatCurrency(lead.requestedAmount)}</div>
+                              <div className="text-[11px] font-bold text-[#0A5C80] mt-0.5">{parsed.mainLoan}</div>
+                              <div className="mt-1 flex flex-wrap items-center gap-1">
+                                <span className="inline-block px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-[10px] font-bold">
+                                  Sub: {parsed.subLoan}
+                                </span>
+                                {lead.tenureMonths && (
+                                  <span className="text-[10px] text-slate-500 font-semibold">
+                                    • {lead.tenureMonths}M
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+
+                            {/* Current Status Dropdown */}
+                            <td className="px-4 py-3.5">
+                              <select
+                                value={lead.status}
+                                onChange={(e) => handleUpdateStatus(lead.id, e.target.value)}
+                                className={`border rounded-lg px-2.5 py-1 text-xs font-bold focus:outline-none cursor-pointer ${getStageBadgeStyle(lead.status)}`}
+                              >
+                                <option value="NEW_ENQUIRY">1. New Enquiry</option>
+                                <option value="CONTACTED">2. Contacted</option>
+                                <option value="FOLLOW_UP">3. Follow-up</option>
+                                <option value="PROCESSING">4. Processing</option>
+                                <option value="COMPLETED_CLOSED">5. Completed / Closed</option>
+                                <option value="REJECTED">Closed - Rejected</option>
+                              </select>
+                            </td>
+
+                            {/* Phase 6 – Financial Institution & Bank Loan Process */}
+                            <td className="px-4 py-3.5">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-lg border ${lead.assignedBank && lead.assignedBank !== 'Not Assigned Yet'
+                                  ? 'bg-sky-500/10 text-sky-700 border-sky-500/30'
+                                  : 'bg-slate-50 text-slate-500 border-slate-300'
+                                  }`}>
+                                  🏦 {lead.assignedBank || 'Not Assigned Yet'}
+                                </span>
+                              </div>
+                              {lead.bankProcessStage && lead.bankProcessStage !== 'NOT_ROUTED' && (
+                                <div className="text-[10px] text-emerald-700 font-semibold mt-1 flex items-center gap-1">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+                                  <span>{lead.bankProcessStage}</span>
+                                  {lead.bankApplicationNo && <span className="font-mono text-slate-500">({lead.bankApplicationNo})</span>}
+                                </div>
+                              )}
+                              <button
+                                onClick={() => handleOpenBankRoutingModal(lead)}
+                                className="mt-1 text-[11px] font-bold text-indigo-700 hover:text-indigo-700 underline cursor-pointer inline-flex items-center gap-1"
+                              >
+                                ⚙️ Route / Update Bank ➔
+                              </button>
+                            </td>
+
+                            {/* Quick 1-click stage progression */}
+                            <td className="px-4 py-3.5">
+                              {['NEW_ENQUIRY', 'NEW'].includes(lead.status) && (
+                                <button
+                                  onClick={() => handleUpdateStatus(lead.id, 'CONTACTED')}
+                                  className="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 border border-amber-500/30 font-bold text-[11px] cursor-pointer"
+                                >
+                                  Mark Contacted ➔
+                                </button>
+                              )}
+                              {lead.status === 'CONTACTED' && (
+                                <button
+                                  onClick={() => {
+                                    setSelectedLead(lead);
+                                    setFollowUpNewStatus('FOLLOW_UP');
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold text-[11px] cursor-pointer"
+                                >
+                                  Log Follow-up ➔
+                                </button>
+                              )}
+                              {lead.status === 'FOLLOW_UP' && (
+                                <button
+                                  onClick={() => handleOpenBankRoutingModal(lead)}
+                                  className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-[11px] cursor-pointer"
+                                >
+                                  Route to Bank ➔
+                                </button>
+                              )}
+                              {['PROCESSING', 'DOCUMENT_COLLECTION'].includes(lead.status) && (
+                                <button
+                                  onClick={() => handleUpdateStatus(lead.id, 'COMPLETED_CLOSED')}
+                                  className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 font-bold text-[11px] cursor-pointer"
+                                >
+                                  Complete / Disburse ✔
+                                </button>
+                              )}
+                              {['COMPLETED_CLOSED', 'CONVERTED_DISBURSED'].includes(lead.status) && (
+                                <span className="text-[11px] font-bold text-emerald-700">
+                                  🎉 Disbursed
+                                </span>
+                              )}
+                            </td>
+
+                            {/* Actions */}
+                            <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                              <a
+                                href={`tel:${lead.phone}`}
+                                className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-700 border border-emerald-500/30 font-bold text-xs inline-flex items-center gap-1"
+                                title="Call customer via phone"
+                              >
+                                📞
+                              </a>
+                              <a
+                                href={`https://wa.me/${lead.phone.replace(/\D/g, '')}?text=Dear%20${encodeURIComponent(lead.customerName)},%20Greetings%20from%20VGS%20Finance.%20Your%20loan%20enquiry%20(${lead.id})%20for%20${encodeURIComponent(lead.productName)}%20is%20currently%20under%20review.`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-2.5 py-1.5 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 font-bold text-xs inline-flex items-center gap-1"
+                                title="Chat with borrower on WhatsApp"
+                              >
+                                💬
+                              </a>
                               <button
                                 onClick={() => {
-                                  setEditingCategoryId(c.id);
-                                  setNewCategoryForm({ name: c.name || '', icon: c.icon || '📄', description: c.description || '' });
-                                  setShowAddCategory(true);
+                                  setSelectedLead(lead);
+                                  setFollowUpNewStatus(lead.status);
                                 }}
-                                className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs cursor-pointer"
-                                title="Edit Category"
+                                className="px-2.5 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white font-bold text-xs cursor-pointer shadow-sm"
+                              >
+                                👁️ Details ({lead.followUps?.length || 0})
+                              </button>
+                              <button
+                                onClick={() => handleOpenBankRoutingModal(lead)}
+                                className="px-2.5 py-1.5 rounded-lg bg-sky-600/20 hover:bg-sky-600/40 text-sky-700 border border-sky-500/30 font-bold text-xs cursor-pointer"
+                                title="Route to Bank / NBFC"
+                              >
+                                🏦 Bank
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setEditingLeadId(lead.id);
+                                  setLeadCrudForm({
+                                    customerName: lead.customerName || '',
+                                    phone: lead.phone || '',
+                                    email: lead.email || '',
+                                    city: lead.city || '',
+                                    productName: lead.productName || 'Personal Loan',
+                                    requestedAmount: lead.requestedAmount || 0,
+                                    employmentType: lead.employmentType || 'Salaried',
+                                    monthlyIncome: lead.monthlyIncome || 0,
+                                    tenureMonths: lead.tenureMonths || 36,
+                                    status: lead.status || 'NEW_ENQUIRY',
+                                    notes: lead.notes || ''
+                                  });
+                                  setShowLeadCrudModal(true);
+                                }}
+                                className="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs cursor-pointer"
+                                title="Edit Loan Request"
                               >
                                 ✏️
                               </button>
-                              <button
-                                onClick={() => handleDeleteCategory(c.id)}
-                                className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
-                                title="Delete Category"
-                              >
-                                🗑️
-                              </button>
+                              {isSuperAdmin && (
+                                <button
+                                  onClick={() => handleDeleteLead(lead.id)}
+                                  className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
+                                  title="Delete Loan Request"
+                                >
+                                  🗑️
+                                </button>
+                              )}
                             </td>
                           </tr>
                         );
@@ -2535,132 +2054,810 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   </table>
                 </div>
               </div>
-            )}
-            {/* Table 3: Active / Disbursed Loans Table (`loans` DB Table) */}
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
-              <div className="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-black text-[#041E2B]">💳 Active & Disbursed Loans (`loans` Table)</h3>
-                  <p className="text-[11px] text-slate-500">All user-side loan schemes synced with the database `loans` table</p>
+
+            </div>
+          )}
+
+          {/* TAB 2: Stage Reports & Funnel Analysis */}
+          {activeAdminTab === 'overview' && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="bg-white border border-slate-200 p-5 rounded-2xl">
+                  <div className="text-xs uppercase text-slate-500 font-bold">Total Enquiries</div>
+                  <div className="text-3xl font-black text-slate-900 mt-1">{reports?.metrics?.totalLeads || 0}</div>
+                  <div className="text-xs text-sky-700 mt-1">Total Leads In Database</div>
                 </div>
-                <span className="text-[11px] font-bold text-[#0A5C80] bg-[#0A5C80]/10 px-2.5 py-0.5 rounded-full">
-                  {loansList.length} Loans
-                </span>
+
+                <div className="bg-white border border-slate-200 p-5 rounded-2xl">
+                  <div className="text-xs uppercase text-slate-500 font-bold">Completed / Closed</div>
+                  <div className="text-3xl font-black text-emerald-700 mt-1">
+                    {reports?.metrics?.stageCounts?.COMPLETED_CLOSED || 0}
+                  </div>
+                  <div className="text-xs text-slate-500 mt-1">Conversion: {reports?.metrics?.conversionRate || '0%'}</div>
+                </div>
+
+                <div className="bg-white border border-slate-200 p-5 rounded-2xl">
+                  <div className="text-xs uppercase text-slate-500 font-bold">Pipeline Requested</div>
+                  <div className="text-2xl font-black text-amber-700 mt-1">
+                    {formatCurrency(reports?.metrics?.totalRequestedVolume)}
+                  </div>
+                  <div className="text-xs text-slate-500 mt-1">Across all loan applications</div>
+                </div>
+
+                <div className="bg-white border border-slate-200 p-5 rounded-2xl">
+                  <div className="text-xs uppercase text-slate-500 font-bold">Disbursed Capital</div>
+                  <div className="text-2xl font-black text-emerald-700 mt-1">
+                    {formatCurrency(reports?.metrics?.totalDisbursedVolume)}
+                  </div>
+                  <div className="text-xs text-emerald-700 mt-1">Completed Loans Volume</div>
+                </div>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-slate-100 uppercase text-[11px] text-slate-600 border-b border-slate-200 font-bold">
-                    <tr>
-                      <th className="px-4 py-3">Loan ID</th>
-                      <th className="px-4 py-3">Loan Type</th>
-                      <th className="px-4 py-3">Amount</th>
-                      <th className="px-4 py-3">Rate & Tenure</th>
-                      <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200/70">
-                    {loansList.map((ln) => (
-                      <tr key={ln.id} className="hover:bg-slate-50">
-                        <td className="px-4 py-3 font-mono font-bold text-[#0A5C80]">{ln.id}</td>
-                        <td className="px-4 py-3 font-bold text-slate-900">{ln.loanType}</td>
-                        <td className="px-4 py-3 font-black text-[#041E2B]">{formatCurrency(ln.amount)}</td>
-                        <td className="px-4 py-3 font-semibold text-slate-600">{ln.interestRate}% • {ln.tenureMonths}M</td>
-                        <td className="px-4 py-3">
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
-                            {ln.status || 'ACTIVE'}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <button
-                            onClick={async () => {
-                              if (!confirm('Delete this loan record?')) return;
-                              const res = await fetch(`${API_BASE_URL}/api/loans/${ln.id}`, { method: 'DELETE' });
-                              if (res.ok) fetchAdminData();
-                            }}
-                            className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
-                            title="Delete Loan Record"
-                          >
-                            🗑️
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+
+              {/* Funnel Stage Visualization */}
+              <div className="bg-white border border-slate-200 p-6 rounded-3xl space-y-4">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+                  Phase 4 Funnel Conversion Analysis
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                  {phase4Stages.map((st) => {
+                    const count = reports?.metrics?.stageCounts?.[st.key] || 0;
+                    const total = reports?.metrics?.totalLeads || 1;
+                    const pct = Math.round((count / total) * 100);
+
+                    return (
+                      <div key={st.key} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-2">
+                        <div className="text-2xl">{st.icon}</div>
+                        <div className="text-xs font-bold text-slate-900">{st.label.split('. ')[1]}</div>
+                        <div className="text-xl font-black text-emerald-700">{count}</div>
+                        <div className="text-[11px] text-slate-500">{pct}% of pipeline</div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-            </>
-            )}
-          </div>
-        )}
+          )}
 
-        {/* TAB 3B: Dedicated Sub-Loans Table Page */}
-        {activeAdminTab === 'subloans' && (() => {
-          const allSubLoanRows = [];
-          products.forEach((p) => {
-            const cat = categories.find((c) => c.id === p.categoryId);
-            const subs = getSubLoansForProduct(p);
-            subs.forEach((subName, idx) => {
-              allSubLoanRows.push({
-                code: `SUB-${String(allSubLoanRows.length + 1).padStart(2, '0')}`,
-                subName,
-                parentProduct: p,
-                categoryName: cat?.name || p.categoryName || 'Retail & Finance',
-                key: `${p.id}-sub-${idx}`
+          {/* TAB 3: Products (Inline Create / Edit / View Page + List of Loans) */}
+          {activeAdminTab === 'products' && (
+            <div className="space-y-6">
+              {productViewMode !== 'list' ? (
+                <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-lg space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProductViewMode('list');
+                          setViewingProduct(null);
+                          setEditingProductId(null);
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition-colors"
+                      >
+                        ← Back to Loans List
+                      </button>
+                      <div>
+                        <h2 className="text-lg font-black text-[#041E2B]">
+                          {productViewMode === 'view'
+                            ? `👁️ ${viewingProduct?.name || 'Loan Product Details'}`
+                            : productViewMode === 'edit'
+                              ? '✏️ Edit Loan Product'
+                              : '⚙️ Create New Loan Product'}
+                        </h2>
+                        <p className="text-xs text-slate-500">
+                          {productViewMode === 'view'
+                            ? 'Complete loan specifications synced with database & user portal'
+                            : 'Changes save directly to database and update on user website'}
+                        </p>
+                      </div>
+                    </div>
+                    {productViewMode === 'view' && viewingProduct && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const p = viewingProduct;
+                          setEditingProductId(p.id);
+                          setNewProductForm({
+                            name: p.name || '',
+                            categoryId: p.categoryId || 'cat-personal',
+                            interestRate: p.interestRate ?? 11.5,
+                            minAmount: p.minAmount || 50000,
+                            maxAmount: p.maxAmount || 1500000,
+                            minTenure: p.minTenure || 12,
+                            maxTenure: p.maxTenure || 60,
+                            tagline: p.tagline || '',
+                            processingFee: p.processingFee || '1.5% + GST',
+                            documentsRequired: Array.isArray(p.documentsRequired) ? p.documentsRequired.join(', ') : (p.documentsRequired || ''),
+                            features: Array.isArray(p.features) ? p.features.join(', ') : (p.features || '')
+                          });
+                          setProductViewMode('edit');
+                        }}
+                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white text-xs font-bold cursor-pointer shadow-md"
+                      >
+                        ✏️ Edit This Loan
+                      </button>
+                    )}
+                  </div>
+
+                  {productViewMode === 'view' && viewingProduct ? (
+                    <div className="space-y-5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                          <div className="text-[10px] font-bold uppercase text-slate-400">Category</div>
+                          <div className="font-black text-[#0A5C80] text-sm mt-1">
+                            {categories.find((c) => c.id === viewingProduct.categoryId)?.name || viewingProduct.categoryName || 'Retail & Finance'}
+                          </div>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                          <div className="text-[10px] font-bold uppercase text-slate-400">Interest Rate & Fee</div>
+                          <div className="font-black text-[#466E18] text-sm mt-1">
+                            {viewingProduct.interestRate}% p.a. • {viewingProduct.processingFee || '1.5% + GST'}
+                          </div>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                          <div className="text-[10px] font-bold uppercase text-slate-400">Sanction Limit</div>
+                          <div className="font-black text-[#041E2B] text-sm mt-1">
+                            {formatCurrency(viewingProduct.minAmount)} - {formatCurrency(viewingProduct.maxAmount)}
+                          </div>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                          <div className="text-[10px] font-bold uppercase text-slate-400">Tenure</div>
+                          <div className="font-black text-[#0A5C80] text-sm mt-1">
+                            {viewingProduct.minTenure} - {viewingProduct.maxTenure} Months
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                        <div className="text-[10px] font-bold uppercase text-slate-400">Tagline / Summary</div>
+                        <div className="text-xs sm:text-sm text-slate-700 font-medium">{viewingProduct.tagline || 'Tailored financing solution'}</div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                          <div className="text-xs font-black text-[#041E2B]">📄 Required Documents</div>
+                          <ul className="list-disc pl-5 text-xs text-slate-700 space-y-1">
+                            {(Array.isArray(viewingProduct.documentsRequired)
+                              ? viewingProduct.documentsRequired
+                              : String(viewingProduct.documentsRequired || 'Aadhaar, PAN, Bank Statement').split(',')
+                            ).map((doc, i) => (
+                              <li key={i}>{String(doc).trim()}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                          <div className="text-xs font-black text-[#466E18]">✨ Key Features & Sub-Loans</div>
+                          <ul className="list-disc pl-5 text-xs text-slate-700 space-y-1">
+                            {(Array.isArray(viewingProduct.features)
+                              ? viewingProduct.features
+                              : String(viewingProduct.features || 'Fast Approval').split(',')
+                            ).map((ft, i) => (
+                              <li key={i}>{String(ft).trim()}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">Product Name *</label>
+                          <input type="text" required value={newProductForm.name} onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                        </div>
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">Category</label>
+                          <select value={newProductForm.categoryId} onChange={(e) => setNewProductForm({ ...newProductForm, categoryId: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5">
+                            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">Interest Rate (% p.a.) *</label>
+                          <input type="number" step="0.05" required value={newProductForm.interestRate} onChange={(e) => setNewProductForm({ ...newProductForm, interestRate: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                        </div>
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">Processing Fee</label>
+                          <input type="text" value={newProductForm.processingFee || ''} onChange={(e) => setNewProductForm({ ...newProductForm, processingFee: e.target.value })} placeholder="e.g. 1.5% + GST" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                        </div>
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">Min Amount (₹) *</label>
+                          <input type="number" required value={newProductForm.minAmount} onChange={(e) => setNewProductForm({ ...newProductForm, minAmount: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                        </div>
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">Max Amount (₹) *</label>
+                          <input type="number" required value={newProductForm.maxAmount} onChange={(e) => setNewProductForm({ ...newProductForm, maxAmount: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">Min Tenure (Months)</label>
+                          <input type="number" value={newProductForm.minTenure} onChange={(e) => setNewProductForm({ ...newProductForm, minTenure: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                        </div>
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">Max Tenure (Months)</label>
+                          <input type="number" value={newProductForm.maxTenure} onChange={(e) => setNewProductForm({ ...newProductForm, maxTenure: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                        </div>
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">Tagline</label>
+                          <input type="text" value={newProductForm.tagline} onChange={(e) => setNewProductForm({ ...newProductForm, tagline: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">Documents Required (comma separated)</label>
+                          <textarea rows={2} value={newProductForm.documentsRequired || ''} onChange={(e) => setNewProductForm({ ...newProductForm, documentsRequired: e.target.value })} placeholder="Aadhaar Card, PAN Card, 6 Months Bank Statement" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                        </div>
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">Key Features (comma separated)</label>
+                          <textarea rows={2} value={newProductForm.features || ''} onChange={(e) => setNewProductForm({ ...newProductForm, features: e.target.value })} placeholder="Instant Approval, Zero Hidden Fees" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProductViewMode('list');
+                            setEditingProductId(null);
+                          }}
+                          className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 cursor-pointer"
+                        >
+                          Cancel & Back to List
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white font-bold cursor-pointer shadow-md"
+                        >
+                          {editingProductId ? '✔ Update Product & Return to List' : '✔ Create Product & Return to List'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                      <h2 className="text-lg font-black text-[#041E2B]">Main Loan & Sub-Loan Portfolio Tables</h2>
+                      <p className="text-xs text-slate-500">Structured view of loan categories, main loan products, sub-loan variants, rates, and limits</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        onClick={() => {
+                          setEditingCategoryId(null);
+                          setNewCategoryForm({ name: '', icon: '📄', description: '' });
+                          setShowAddCategory(true);
+                        }}
+                        className="px-3.5 py-2 bg-white hover:bg-slate-50 text-[#0A5C80] border border-[#0A5C80]/30 rounded-xl text-xs font-bold cursor-pointer shadow-xs"
+                      >
+                        + Add Category
+                      </button>
+                      <button
+                        onClick={() => {
+                          setEditingProductId(null);
+                          setNewProductForm({
+                            name: '', categoryId: categories[0]?.id || 'cat-personal',
+                            interestRate: 11.5, minAmount: 50000, maxAmount: 1500000,
+                            minTenure: 12, maxTenure: 60, tagline: '',
+                            processingFee: '1.5% + GST',
+                            documentsRequired: 'Aadhaar Card & PAN Card, Income Proof, 6 Months Bank Statement',
+                            features: 'Quick Verification, Instant Approval'
+                          });
+                          setProductViewMode('create');
+                        }}
+                        className="px-4 py-2 bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-95 rounded-xl text-xs font-bold text-white cursor-pointer shadow-md"
+                      >
+                        + Add New Loan Product
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Table 1: Main Loan Products Master Table */}
+                  <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/50">
+                    <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                      <h3 className="text-sm font-black text-[#041E2B]">📊 Main Loans Master Table</h3>
+                      <span className="text-[11px] font-bold text-[#0A5C80] bg-[#0A5C80]/10 px-2.5 py-0.5 rounded-full">
+                        {products.length} Main Loans
+                      </span>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs text-slate-700">
+                        <thead className="bg-gradient-to-r from-[#041E2B] to-[#0A5C80] uppercase text-[11px] text-white font-bold tracking-wide">
+                          <tr>
+                            <th className="px-4 py-3">Main Loan Product</th>
+                            <th className="px-4 py-3">Category</th>
+                            <th className="px-4 py-3">Rate & Fee</th>
+                            <th className="px-4 py-3">Limits & Tenure</th>
+                            <th className="px-4 py-3">Required Documents & Features</th>
+                            <th className="px-4 py-3 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200/80">
+                          {products.map((p) => {
+                            const cat = categories.find((c) => c.id === p.categoryId);
+                            return (
+                              <tr key={p.id} className="hover:bg-slate-50 transition-colors align-top">
+                                <td className="px-4 py-3.5 min-w-[180px]">
+                                  <div className="font-bold text-[#041E2B] text-sm">{p.name}</div>
+                                  <div className="text-[11px] text-slate-500 mt-0.5">{p.tagline}</div>
+                                </td>
+                                <td className="px-4 py-3.5 whitespace-nowrap">
+                                  <span className="px-2.5 py-1 rounded-lg bg-[#0A5C80]/10 text-[#0A5C80] border border-[#0A5C80]/20 text-[11px] font-bold">
+                                    {cat?.name || p.categoryName || 'Retail & Finance'}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-3.5 whitespace-nowrap">
+                                  <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-black inline-block">
+                                    {p.interestRate}% p.a.
+                                  </span>
+                                  <div className="text-[10px] text-slate-500 mt-1 font-semibold">
+                                    Fee: {p.processingFee || '1.5% + GST'}
+                                  </div>
+                                </td>
+                                <td className="px-4 py-3.5 whitespace-nowrap">
+                                  <div className="font-bold text-slate-900">{formatCurrency(p.minAmount)} - {formatCurrency(p.maxAmount)}</div>
+                                  <div className="text-[11px] font-bold text-[#0A5C80] mt-0.5">{p.minTenure} - {p.maxTenure} Months</div>
+                                </td>
+                                <td className="px-4 py-3.5 min-w-[220px] max-w-[280px]">
+                                  <div className="text-[10px] text-slate-600 space-y-0.5">
+                                    <div>
+                                      <span className="font-bold text-[#041E2B]">Docs: </span>
+                                      {Array.isArray(p.documentsRequired) ? p.documentsRequired.join(', ') : (p.documentsRequired || 'Aadhaar, PAN, Bank Statement')}
+                                    </div>
+                                    <div>
+                                      <span className="font-bold text-[#466E18]">Features: </span>
+                                      {Array.isArray(p.features) ? p.features.join(', ') : (p.features || 'Fast Approval')}
+                                    </div>
+                                  </div>
+                                </td>
+                                <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                                  <button
+                                    onClick={() => {
+                                      setViewingProduct(p);
+                                      setProductViewMode('view');
+                                    }}
+                                    className="px-2 py-1 rounded-lg bg-[#0A5C80]/10 hover:bg-[#0A5C80]/20 text-[#0A5C80] border border-[#0A5C80]/30 font-bold text-xs cursor-pointer"
+                                    title="View Full Loan Details"
+                                  >
+                                    👁️
+                                  </button>
+                                  <button
+                                    onClick={() => {
+                                      setEditingProductId(p.id);
+                                      setNewProductForm({
+                                        name: p.name || '',
+                                        categoryId: p.categoryId || 'cat-personal',
+                                        interestRate: p.interestRate ?? 11.5,
+                                        minAmount: p.minAmount || 50000,
+                                        maxAmount: p.maxAmount || 1500000,
+                                        minTenure: p.minTenure || 12,
+                                        maxTenure: p.maxTenure || 60,
+                                        tagline: p.tagline || '',
+                                        processingFee: p.processingFee || '1.5% + GST',
+                                        documentsRequired: Array.isArray(p.documentsRequired) ? p.documentsRequired.join(', ') : (p.documentsRequired || ''),
+                                        features: Array.isArray(p.features) ? p.features.join(', ') : (p.features || '')
+                                      });
+                                      setProductViewMode('edit');
+                                    }}
+                                    className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs cursor-pointer"
+                                    title="Edit Product"
+                                  >
+                                    ✏️
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeleteProduct(p.id)}
+                                    className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
+                                    title="Delete Product"
+                                  >
+                                    🗑️
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Table 2: Loan Categories Summary Table */}
+                  {categories.length > 0 && (
+                    <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
+                      <div className="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                        <h3 className="text-sm font-black text-[#041E2B]">🗂️ Loan Categories Table</h3>
+                        <span className="text-[11px] font-bold text-[#466E18] bg-[#6EA928]/15 px-2.5 py-0.5 rounded-full">
+                          {categories.length} Categories
+                        </span>
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left text-xs text-slate-700">
+                          <thead className="bg-slate-100 uppercase text-[11px] text-slate-600 border-b border-slate-200 font-bold">
+                            <tr>
+                              <th className="px-4 py-3">Category ID</th>
+                              <th className="px-4 py-3">Category Name</th>
+                              <th className="px-4 py-3">Linked Main Loans</th>
+                              <th className="px-4 py-3">Status</th>
+                              <th className="px-4 py-3 text-right">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-200/70">
+                            {categories.map((c) => {
+                              const linkedCount = products.filter((p) => p.categoryId === c.id).length;
+                              return (
+                                <tr key={c.id} className="hover:bg-slate-50">
+                                  <td className="px-4 py-3 font-mono text-[#0A5C80] font-bold">{c.id}</td>
+                                  <td className="px-4 py-3 font-bold text-slate-900">{c.name}</td>
+                                  <td className="px-4 py-3 font-semibold text-slate-600">{linkedCount} Products</td>
+                                  <td className="px-4 py-3">
+                                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                                      Active
+                                    </span>
+                                  </td>
+                                  <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                                    <button
+                                      onClick={() => {
+                                        setEditingCategoryId(c.id);
+                                        setNewCategoryForm({ name: c.name || '', icon: c.icon || '📄', description: c.description || '' });
+                                        setShowAddCategory(true);
+                                      }}
+                                      className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs cursor-pointer"
+                                      title="Edit Category"
+                                    >
+                                      ✏️
+                                    </button>
+                                    <button
+                                      onClick={() => handleDeleteCategory(c.id)}
+                                      className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
+                                      title="Delete Category"
+                                    >
+                                      🗑️
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  )}
+                  {/* Table 3: Active / Disbursed Loans Table (`loans` DB Table) */}
+                  <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
+                    <div className="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                      <div>
+                        <h3 className="text-sm font-black text-[#041E2B]">💳 Active & Disbursed Loans (`loans` Table)</h3>
+                        <p className="text-[11px] text-slate-500">All user-side loan schemes synced with the database `loans` table</p>
+                      </div>
+                      <span className="text-[11px] font-bold text-[#0A5C80] bg-[#0A5C80]/10 px-2.5 py-0.5 rounded-full">
+                        {loansList.length} Loans
+                      </span>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs text-slate-700">
+                        <thead className="bg-slate-100 uppercase text-[11px] text-slate-600 border-b border-slate-200 font-bold">
+                          <tr>
+                            <th className="px-4 py-3">Loan ID</th>
+                            <th className="px-4 py-3">Loan Type</th>
+                            <th className="px-4 py-3">Amount</th>
+                            <th className="px-4 py-3">Rate & Tenure</th>
+                            <th className="px-4 py-3">Status</th>
+                            <th className="px-4 py-3 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200/70">
+                          {loansList.map((ln) => (
+                            <tr key={ln.id} className="hover:bg-slate-50">
+                              <td className="px-4 py-3 font-mono font-bold text-[#0A5C80]">{ln.id}</td>
+                              <td className="px-4 py-3 font-bold text-slate-900">{ln.loanType}</td>
+                              <td className="px-4 py-3 font-black text-[#041E2B]">{formatCurrency(ln.amount)}</td>
+                              <td className="px-4 py-3 font-semibold text-slate-600">{ln.interestRate}% • {ln.tenureMonths}M</td>
+                              <td className="px-4 py-3">
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                                  {ln.status || 'ACTIVE'}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                <button
+                                  onClick={async () => {
+                                    if (!confirm('Delete this loan record?')) return;
+                                    const res = await fetch(`${API_BASE_URL}/api/loans/${ln.id}`, { method: 'DELETE' });
+                                    if (res.ok) fetchAdminData();
+                                  }}
+                                  className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
+                                  title="Delete Loan Record"
+                                >
+                                  🗑️
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {/* TAB 3B: Dedicated Sub-Loans Table Page */}
+          {activeAdminTab === 'subloans' && (() => {
+            const allSubLoanRows = [];
+            products.forEach((p) => {
+              const cat = categories.find((c) => c.id === p.categoryId);
+              const subs = getSubLoansForProduct(p);
+              subs.forEach((subName, idx) => {
+                allSubLoanRows.push({
+                  code: `SUB-${String(allSubLoanRows.length + 1).padStart(2, '0')}`,
+                  subName,
+                  parentProduct: p,
+                  categoryName: cat?.name || p.categoryName || 'Retail & Finance',
+                  key: `${p.id}-sub-${idx}`
+                });
               });
             });
-          });
-          return (
-            <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <div>
-                  <h2 className="text-lg font-black text-[#041E2B]">🧩 Sub-Loans & Specialized Variants</h2>
-                  <p className="text-xs text-slate-500">Complete separate table of every sub-loan scheme mapped to its Parent Main Loan & Category</p>
+            return (
+              <div className="space-y-6">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                  <div>
+                    <h2 className="text-lg font-black text-[#041E2B]">🧩 Sub-Loans & Specialized Variants</h2>
+                    <p className="text-xs text-slate-500">Complete separate table of every sub-loan scheme mapped to its Parent Main Loan & Category</p>
+                  </div>
+                  <span className="px-3.5 py-1.5 rounded-xl bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-xs font-black">
+                    Total Sub-Loans: {allSubLoanRows.length}
+                  </span>
                 </div>
-                <span className="px-3.5 py-1.5 rounded-xl bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-xs font-black">
-                  Total Sub-Loans: {allSubLoanRows.length}
-                </span>
+
+                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/50">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs text-slate-700">
+                      <thead className="bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#1D6F42] uppercase text-[11px] text-white font-bold tracking-wide">
+                        <tr>
+                          <th className="px-4 py-3.5">Sub-Loan ID</th>
+                          <th className="px-4 py-3.5">Sub-Loan / Variant Name</th>
+                          <th className="px-4 py-3.5">Parent Main Loan</th>
+                          <th className="px-4 py-3.5">Category</th>
+                          <th className="px-4 py-3.5">Rate & Tenure</th>
+                          <th className="px-4 py-3.5 text-right">Parent Details</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200/80">
+                        {allSubLoanRows.map((row) => (
+                          <tr key={row.key} className="hover:bg-slate-50 transition-colors">
+                            <td className="px-4 py-3.5 font-mono font-bold text-[#0A5C80] whitespace-nowrap">{row.code}</td>
+                            <td className="px-4 py-3.5">
+                              <span className="px-2.5 py-1 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 font-bold text-[11px]">
+                                {row.subName}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3.5 font-bold text-[#041E2B]">{row.parentProduct.name}</td>
+                            <td className="px-4 py-3.5 text-slate-600 font-semibold">{row.categoryName}</td>
+                            <td className="px-4 py-3.5 whitespace-nowrap font-semibold text-slate-700">
+                              {row.parentProduct.interestRate}% p.a. • {row.parentProduct.minTenure}-{row.parentProduct.maxTenure}M
+                            </td>
+                            <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                              <button
+                                onClick={() => {
+                                  setViewingProduct(row.parentProduct);
+                                  setProductViewMode('view');
+                                  setActiveAdminTab('products');
+                                }}
+                                className="px-2.5 py-1 rounded-lg bg-[#0A5C80]/10 hover:bg-[#0A5C80]/20 text-[#0A5C80] font-bold text-[11px] cursor-pointer"
+                              >
+                                👁️ View Main Loan
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* TAB 4: Partners */}
+          {activeAdminTab === 'partners' && (
+            <div className="space-y-4">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">Partner / Bank / NBFC Information Management</h2>
+                  <p className="text-xs text-slate-500">Manage participating financial institutions</p>
+                </div>
+                <button
+                  onClick={() => {
+                    setEditingPartnerId(null);
+                    setNewPartnerForm({ name: '', code: '', type: 'Private Bank', logoText: '', maxLtv: '85%', approvalRate: '95%' });
+                    setShowAddPartner(true);
+                  }}
+                  className="px-4 py-2 bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-95 rounded-xl text-xs font-bold text-white cursor-pointer shadow-md"
+                >
+                  + Add Partner Bank / NBFC
+                </button>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/50">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {partners.map((pt) => (
+                  <div key={pt.id} className="bg-white border border-slate-200 p-5 rounded-2xl flex flex-col justify-between space-y-4">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-300 flex items-center justify-center font-bold text-slate-900">
+                          {pt.logoText}
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-slate-900 text-sm">{pt.name}</h4>
+                          <span className="text-[11px] text-slate-500">{pt.type}</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => {
+                            setEditingPartnerId(pt.id);
+                            setNewPartnerForm({
+                              name: pt.name || '',
+                              code: pt.code || '',
+                              type: pt.type || 'Private Bank',
+                              logoText: pt.logoText || '',
+                              maxLtv: pt.maxLtv || '85%',
+                              approvalRate: pt.approvalRate || '95%'
+                            });
+                            setShowAddPartner(true);
+                          }}
+                          className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs cursor-pointer"
+                          title="Edit Partner"
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          onClick={() => handleDeletePartner(pt.id)}
+                          className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs cursor-pointer"
+                          title="Delete Partner"
+                        >
+                          🗑️
+                        </button>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-200 text-slate-700">
+                      <div>Max LTV: <span className="font-bold text-emerald-700">{pt.maxLtv}</span></div>
+                      <div>Approval Rate: <span className="font-bold text-sky-700">{pt.approvalRate}</span></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: Customer Profiles & Accounts (Customer Tables) */}
+          {activeAdminTab === 'customers' && (
+            <div className="space-y-4">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <span>👤</span> Customer Profiles & KYC Management
+                    <span className="text-[10px] bg-indigo-500/20 text-indigo-700 border border-indigo-500/30 px-2.5 py-0.5 rounded-full font-bold">
+                      Database Layer: Customer Tables
+                    </span>
+                  </h2>
+                  <p className="text-xs text-slate-500">Borrower profile directory, CIBIL credit scores, KYC status, and linked enquiries</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-emerald-700 font-bold bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/20">
+                    Total Borrowers: {customers.length}
+                  </span>
+                  <button
+                    onClick={() => {
+                      setEditingCustomerId(null);
+                      setCustomerCrudForm({
+                        fullName: '', phone: '', email: '', city: 'Hyderabad',
+                        employmentType: 'Salaried', monthlyIncome: 50000, cibilScore: 750, kycStatus: 'PENDING'
+                      });
+                      setShowCustomerCrudModal(true);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white text-xs font-bold cursor-pointer shadow-sm"
+                  >
+                    + Add Customer
+                  </button>
+                </div>
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xl">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs text-slate-700">
-                    <thead className="bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#1D6F42] uppercase text-[11px] text-white font-bold tracking-wide">
+                    <thead className="bg-slate-100 uppercase text-[11px] text-slate-500 border-b border-slate-200 font-bold">
                       <tr>
-                        <th className="px-4 py-3.5">Sub-Loan ID</th>
-                        <th className="px-4 py-3.5">Sub-Loan / Variant Name</th>
-                        <th className="px-4 py-3.5">Parent Main Loan</th>
-                        <th className="px-4 py-3.5">Category</th>
-                        <th className="px-4 py-3.5">Rate & Tenure</th>
-                        <th className="px-4 py-3.5 text-right">Parent Details</th>
+                        <th className="px-4 py-3.5">Customer ID</th>
+                        <th className="px-4 py-3.5">Borrower Name & Location</th>
+                        <th className="px-4 py-3.5">Employment & Income</th>
+                        <th className="px-4 py-3.5">CIBIL Score</th>
+                        <th className="px-4 py-3.5">KYC Verification</th>
+                        <th className="px-4 py-3.5">Loan Applications</th>
+                        <th className="px-4 py-3.5 text-right">Direct Outreach</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200/80">
-                      {allSubLoanRows.map((row) => (
-                        <tr key={row.key} className="hover:bg-slate-50 transition-colors">
-                          <td className="px-4 py-3.5 font-mono font-bold text-[#0A5C80] whitespace-nowrap">{row.code}</td>
+                    <tbody className="divide-y divide-slate-200/60 font-medium">
+                      {customers.map((cust) => (
+                        <tr key={cust.id} className="hover:bg-slate-100/30 transition-colors">
+                          <td className="px-4 py-3.5 font-mono text-indigo-700 font-bold">{cust.id}</td>
                           <td className="px-4 py-3.5">
-                            <span className="px-2.5 py-1 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 font-bold text-[11px]">
-                              {row.subName}
+                            <div className="font-bold text-slate-900 text-sm">{cust.fullName}</div>
+                            <div className="text-[11px] text-slate-500 mt-0.5">📞 {cust.phone} • 📍 {cust.city}</div>
+                            {cust.email && <div className="text-[10px] text-slate-500">✉️ {cust.email}</div>}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div>{cust.employmentType}</div>
+                            <div className="text-emerald-700 font-bold">{formatCurrency(cust.monthlyIncome)}/m</div>
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${cust.cibilScore >= 750 ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30' :
+                              cust.cibilScore >= 700 ? 'bg-sky-500/10 text-sky-700 border-sky-500/30' :
+                                'bg-amber-500/10 text-amber-700 border-amber-500/30'
+                              }`}>
+                              {cust.cibilScore} Score
                             </span>
                           </td>
-                          <td className="px-4 py-3.5 font-bold text-[#041E2B]">{row.parentProduct.name}</td>
-                          <td className="px-4 py-3.5 text-slate-600 font-semibold">{row.categoryName}</td>
-                          <td className="px-4 py-3.5 whitespace-nowrap font-semibold text-slate-700">
-                            {row.parentProduct.interestRate}% p.a. • {row.parentProduct.minTenure}-{row.parentProduct.maxTenure}M
+                          <td className="px-4 py-3.5">
+                            <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${cust.kycStatus === 'VERIFIED' ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30' :
+                              'bg-amber-500/10 text-amber-700 border-amber-500/30'
+                              }`}>
+                              {cust.kycStatus === 'VERIFIED' ? '✔ KYC Verified' : '⏳ Pending KYC'}
+                            </span>
                           </td>
-                          <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                          <td className="px-4 py-3.5">
+                            <div className="font-bold text-slate-900">{cust.totalLoansEnquired || 1} Application(s)</div>
+                            <div className="text-[11px] text-emerald-700 font-semibold">{formatCurrency(cust.totalAmountEnquired)}</div>
+                          </td>
+                          <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                            <a
+                              href={`tel:${cust.phone}`}
+                              className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-700 border border-emerald-500/30 font-bold text-xs inline-flex items-center gap-1"
+                              title="Call customer"
+                            >
+                              📞
+                            </a>
+                            <a
+                              href={`https://wa.me/${cust.phone.replace(/\D/g, '')}?text=Dear%20${encodeURIComponent(cust.fullName)},%20Greetings%20from%20VGS%20Finance.%20How%20can%20we%20assist%20you%20with%20your%20loan%20requirements%20today?`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2.5 py-1.5 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 font-bold text-xs inline-flex items-center gap-1"
+                              title="WhatsApp customer"
+                            >
+                              💬
+                            </a>
                             <button
                               onClick={() => {
-                                setViewingProduct(row.parentProduct);
-                                setProductViewMode('view');
-                                setActiveAdminTab('products');
+                                setEditingCustomerId(cust.id);
+                                setCustomerCrudForm({
+                                  fullName: cust.fullName || '',
+                                  phone: cust.phone || '',
+                                  email: cust.email || '',
+                                  city: cust.city || '',
+                                  employmentType: cust.employmentType || 'Salaried',
+                                  monthlyIncome: cust.monthlyIncome || 0,
+                                  cibilScore: cust.cibilScore || 720,
+                                  kycStatus: cust.kycStatus || 'PENDING'
+                                });
+                                setShowCustomerCrudModal(true);
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-[#0A5C80]/10 hover:bg-[#0A5C80]/20 text-[#0A5C80] font-bold text-[11px] cursor-pointer"
+                              className="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs cursor-pointer"
+                              title="Edit Customer"
                             >
-                              👁️ View Main Loan
+                              ✏️
                             </button>
+                            {isSuperAdmin && (
+                              <button
+                                onClick={() => handleDeleteCustomer(cust.id)}
+                                className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
+                                title="Delete Customer"
+                              >
+                                🗑️
+                              </button>
+                            )}
                           </td>
                         </tr>
                       ))}
@@ -2669,1037 +2866,830 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 </div>
               </div>
             </div>
-          );
-        })()}
+          )}
 
-        {/* TAB 4: Partners */}
-        {activeAdminTab === 'partners' && (
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">Partner / Bank / NBFC Information Management</h2>
-                <p className="text-xs text-slate-500">Manage participating financial institutions</p>
-              </div>
-              <button
-                onClick={() => {
-                  setEditingPartnerId(null);
-                  setNewPartnerForm({ name: '', code: '', type: 'Private Bank', logoText: '', maxLtv: '85%', approvalRate: '95%' });
-                  setShowAddPartner(true);
-                }}
-                className="px-4 py-2 bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-95 rounded-xl text-xs font-bold text-white cursor-pointer shadow-md"
-              >
-                + Add Partner Bank / NBFC
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {partners.map((pt) => (
-                <div key={pt.id} className="bg-white border border-slate-200 p-5 rounded-2xl flex flex-col justify-between space-y-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-300 flex items-center justify-center font-bold text-slate-900">
-                        {pt.logoText}
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-slate-900 text-sm">{pt.name}</h4>
-                        <span className="text-[11px] text-slate-500">{pt.type}</span>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => {
-                          setEditingPartnerId(pt.id);
-                          setNewPartnerForm({
-                            name: pt.name || '',
-                            code: pt.code || '',
-                            type: pt.type || 'Private Bank',
-                            logoText: pt.logoText || '',
-                            maxLtv: pt.maxLtv || '85%',
-                            approvalRate: pt.approvalRate || '95%'
-                          });
-                          setShowAddPartner(true);
-                        }}
-                        className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs cursor-pointer"
-                        title="Edit Partner"
-                      >
-                        ✏️
-                      </button>
-                      <button
-                        onClick={() => handleDeletePartner(pt.id)}
-                        className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs cursor-pointer"
-                        title="Delete Partner"
-                      >
-                        🗑️
-                      </button>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-200 text-slate-700">
-                    <div>Max LTV: <span className="font-bold text-emerald-700">{pt.maxLtv}</span></div>
-                    <div>Approval Rate: <span className="font-bold text-sky-700">{pt.approvalRate}</span></div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 5: Customer Profiles & Accounts (Customer Tables) */}
-        {activeAdminTab === 'customers' && (
-          <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  <span>👤</span> Customer Profiles & KYC Management
-                  <span className="text-[10px] bg-indigo-500/20 text-indigo-700 border border-indigo-500/30 px-2.5 py-0.5 rounded-full font-bold">
-                    Database Layer: Customer Tables
-                  </span>
-                </h2>
-                <p className="text-xs text-slate-500">Borrower profile directory, CIBIL credit scores, KYC status, and linked enquiries</p>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-emerald-700 font-bold bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/20">
-                  Total Borrowers: {customers.length}
-                </span>
-                <button
-                  onClick={() => {
-                    setEditingCustomerId(null);
-                    setCustomerCrudForm({
-                      fullName: '', phone: '', email: '', city: 'Hyderabad',
-                      employmentType: 'Salaried', monthlyIncome: 50000, cibilScore: 750, kycStatus: 'PENDING'
-                    });
-                    setShowCustomerCrudModal(true);
-                  }}
-                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white text-xs font-bold cursor-pointer shadow-sm"
-                >
-                  + Add Customer
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xl">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-slate-100 uppercase text-[11px] text-slate-500 border-b border-slate-200 font-bold">
-                    <tr>
-                      <th className="px-4 py-3.5">Customer ID</th>
-                      <th className="px-4 py-3.5">Borrower Name & Location</th>
-                      <th className="px-4 py-3.5">Employment & Income</th>
-                      <th className="px-4 py-3.5">CIBIL Score</th>
-                      <th className="px-4 py-3.5">KYC Verification</th>
-                      <th className="px-4 py-3.5">Loan Applications</th>
-                      <th className="px-4 py-3.5 text-right">Direct Outreach</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200/60 font-medium">
-                    {customers.map((cust) => (
-                      <tr key={cust.id} className="hover:bg-slate-100/30 transition-colors">
-                        <td className="px-4 py-3.5 font-mono text-indigo-700 font-bold">{cust.id}</td>
-                        <td className="px-4 py-3.5">
-                          <div className="font-bold text-slate-900 text-sm">{cust.fullName}</div>
-                          <div className="text-[11px] text-slate-500 mt-0.5">📞 {cust.phone} • 📍 {cust.city}</div>
-                          {cust.email && <div className="text-[10px] text-slate-500">✉️ {cust.email}</div>}
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <div>{cust.employmentType}</div>
-                          <div className="text-emerald-700 font-bold">{formatCurrency(cust.monthlyIncome)}/m</div>
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${cust.cibilScore >= 750 ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30' :
-                              cust.cibilScore >= 700 ? 'bg-sky-500/10 text-sky-700 border-sky-500/30' :
-                                'bg-amber-500/10 text-amber-700 border-amber-500/30'
-                            }`}>
-                            {cust.cibilScore} Score
-                          </span>
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${cust.kycStatus === 'VERIFIED' ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30' :
-                              'bg-amber-500/10 text-amber-700 border-amber-500/30'
-                            }`}>
-                            {cust.kycStatus === 'VERIFIED' ? '✔ KYC Verified' : '⏳ Pending KYC'}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <div className="font-bold text-slate-900">{cust.totalLoansEnquired || 1} Application(s)</div>
-                          <div className="text-[11px] text-emerald-700 font-semibold">{formatCurrency(cust.totalAmountEnquired)}</div>
-                        </td>
-                        <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
-                          <a
-                            href={`tel:${cust.phone}`}
-                            className="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-700 border border-emerald-500/30 font-bold text-xs inline-flex items-center gap-1"
-                            title="Call customer"
-                          >
-                            📞
-                          </a>
-                          <a
-                            href={`https://wa.me/${cust.phone.replace(/\D/g, '')}?text=Dear%20${encodeURIComponent(cust.fullName)},%20Greetings%20from%20VGS%20Finance.%20How%20can%20we%20assist%20you%20with%20your%20loan%20requirements%20today?`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="px-2.5 py-1.5 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 font-bold text-xs inline-flex items-center gap-1"
-                            title="WhatsApp customer"
-                          >
-                            💬
-                          </a>
-                          <button
-                            onClick={() => {
-                              setEditingCustomerId(cust.id);
-                              setCustomerCrudForm({
-                                fullName: cust.fullName || '',
-                                phone: cust.phone || '',
-                                email: cust.email || '',
-                                city: cust.city || '',
-                                employmentType: cust.employmentType || 'Salaried',
-                                monthlyIncome: cust.monthlyIncome || 0,
-                                cibilScore: cust.cibilScore || 720,
-                                kycStatus: cust.kycStatus || 'PENDING'
-                              });
-                              setShowCustomerCrudModal(true);
-                            }}
-                            className="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs cursor-pointer"
-                            title="Edit Customer"
-                          >
-                            ✏️
-                          </button>
-                          {isSuperAdmin && (
-                            <button
-                              onClick={() => handleDeleteCustomer(cust.id)}
-                              className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
-                              title="Delete Customer"
-                            >
-                              🗑️
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* =========================================================================
+          {/* =========================================================================
             TAB 5B: CUSTOMER UPLOADED DOCUMENTS & ADMIN ACCESS CONTROL
            ========================================================================= */}
-        {activeAdminTab === 'documents' && (
-          <div className="space-y-6">
-            <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <h2 className="text-lg font-black text-[#041E2B] flex items-center gap-2">
-                  <span>📄</span> Customer Uploaded Documents & Employee Access Control
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Admin decides which employees can view customer documents, and which uploaded documents are visible or hidden from employees.
-                </p>
+          {activeAdminTab === 'documents' && (
+            <div className="space-y-6">
+              <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h2 className="text-lg font-black text-[#041E2B] flex items-center gap-2">
+                    <span>📄</span> Customer Uploaded Documents & Employee Access Control
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Admin decides which employees can view customer documents, and which uploaded documents are visible or hidden from employees.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="px-3 py-1.5 rounded-xl bg-[#0A5C80]/10 text-[#0A5C80] text-xs font-bold border border-[#0A5C80]/20">
+                    Total Docs: {customerDocs.length}
+                  </span>
+                  <span className="px-3 py-1.5 rounded-xl bg-[#6EA928]/15 text-[#466E18] text-xs font-bold border border-[#6EA928]/30">
+                    Visible to Employees: {customerDocs.filter((d) => d.employeeVisible).length}
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="px-3 py-1.5 rounded-xl bg-[#0A5C80]/10 text-[#0A5C80] text-xs font-bold border border-[#0A5C80]/20">
-                  Total Docs: {customerDocs.length}
-                </span>
-                <span className="px-3 py-1.5 rounded-xl bg-[#6EA928]/15 text-[#466E18] text-xs font-bold border border-[#6EA928]/30">
-                  Visible to Employees: {customerDocs.filter((d) => d.employeeVisible).length}
-                </span>
-              </div>
-            </div>
 
-            {/* Section 1: Which Employees Can View Customer Documents */}
-            {isSuperAdmin && (
-              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+              {/* Section 1: Which Employees Can View Customer Documents */}
+              {isSuperAdmin && (
+                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                  <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-black text-[#041E2B]">🛡️ Employee Document Viewing Permission</h3>
+                      <p className="text-[11px] text-slate-500">Turn ON or OFF whether each employee can open customer-uploaded KYC documents</p>
+                    </div>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs text-slate-700">
+                      <thead className="bg-slate-100 uppercase text-[10px] text-slate-600 font-bold border-b border-slate-200">
+                        <tr>
+                          <th className="px-4 py-3">Employee Name</th>
+                          <th className="px-4 py-3">Role</th>
+                          <th className="px-4 py-3">Account Status</th>
+                          <th className="px-4 py-3">Customer Docs Access</th>
+                          <th className="px-4 py-3 text-right">Admin Control</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200/70">
+                        {adminUsers.map((u) => {
+                          const isTopAdmin = u.role === 'SUPER_ADMIN';
+                          const perms = Array.isArray(u.permissions) ? u.permissions : [];
+                          const canViewDocs = isTopAdmin || perms.includes('ALL') || perms.includes('VIEW_DOCUMENTS');
+                          return (
+                            <tr key={u.id} className="hover:bg-slate-50">
+                              <td className="px-4 py-3">
+                                <div className="font-bold text-slate-900">{u.fullName}</div>
+                                <div className="text-[10px] text-slate-500">{u.email}</div>
+                              </td>
+                              <td className="px-4 py-3 font-bold text-[#0A5C80]">{u.role}</td>
+                              <td className="px-4 py-3">
+                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${u.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+                                  {u.isActive ? 'Active' : 'Suspended'}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3">
+                                {isTopAdmin ? (
+                                  <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200">
+                                    👁️ Full Access (Admin)
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleEmployeeDocPermission(u)}
+                                    title="Click to toggle Customer Documents viewing access for this employee"
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition-all ${canViewDocs ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'}`}
+                                  >
+                                    {canViewDocs ? '👁️ Allowed to View' : '🔒 Blocked by Admin'}
+                                  </button>
+                                )}
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                {isTopAdmin ? (
+                                  <span className="text-[10px] font-bold text-slate-400">Super Admin (Always Allowed)</span>
+                                ) : (
+                                  <button
+                                    onClick={() => handleToggleEmployeeDocPermission(u)}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${canViewDocs
+                                      ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
+                                      : 'bg-[#6EA928] hover:bg-[#5f9321] text-white shadow-xs'
+                                      }`}
+                                  >
+                                    {canViewDocs ? '🔒 Block Employee Access' : '✔ Allow Employee Access'}
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* Section 2: Customer Uploaded Documents List */}
+              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
                 <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-black text-[#041E2B]">🛡️ Employee Document Viewing Permission</h3>
-                    <p className="text-[11px] text-slate-500">Turn ON or OFF whether each employee can open customer-uploaded KYC documents</p>
+                    <h3 className="text-sm font-black text-[#041E2B]">📂 Uploaded Customer Documents</h3>
+                    <p className="text-[11px] text-slate-500">Toggle individual documents to allow or hide them from employees</p>
                   </div>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs text-slate-700">
-                    <thead className="bg-slate-100 uppercase text-[10px] text-slate-600 font-bold border-b border-slate-200">
+                    <thead className="bg-gradient-to-r from-[#041E2B] to-[#0A5C80] text-white uppercase text-[11px] font-bold">
                       <tr>
-                        <th className="px-4 py-3">Employee Name</th>
-                        <th className="px-4 py-3">Role</th>
-                        <th className="px-4 py-3">Account Status</th>
-                        <th className="px-4 py-3">Customer Docs Access</th>
-                        <th className="px-4 py-3 text-right">Admin Control</th>
+                        <th className="px-4 py-3">Doc ID & Date</th>
+                        <th className="px-4 py-3">Customer & Lead</th>
+                        <th className="px-4 py-3">Document Type & File</th>
+                        <th className="px-4 py-3">Employee Visibility</th>
+                        <th className="px-4 py-3 text-right">View / Admin Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200/70">
-                      {adminUsers.map((u) => {
-                        const isTopAdmin = u.role === 'SUPER_ADMIN';
-                        const perms = Array.isArray(u.permissions) ? u.permissions : [];
-                        const canViewDocs = isTopAdmin || perms.includes('ALL') || perms.includes('VIEW_DOCUMENTS');
-                        return (
-                          <tr key={u.id} className="hover:bg-slate-50">
-                            <td className="px-4 py-3">
-                              <div className="font-bold text-slate-900">{u.fullName}</div>
-                              <div className="text-[10px] text-slate-500">{u.email}</div>
+                    <tbody className="divide-y divide-slate-200/80">
+                      {customerDocs.length === 0 ? (
+                        <tr>
+                          <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
+                            No customer documents uploaded yet. When customers attach KYC documents in the Loan Enquiry Form, they appear here.
+                          </td>
+                        </tr>
+                      ) : (
+                        customerDocs.map((doc) => (
+                          <tr key={doc.id} className="hover:bg-slate-50 transition-colors">
+                            <td className="px-4 py-3 whitespace-nowrap">
+                              <div className="font-mono font-bold text-[#0A5C80]">{doc.id}</div>
+                              <div className="text-[10px] text-slate-500">
+                                {doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('en-IN') : 'Recent'}
+                              </div>
                             </td>
-                            <td className="px-4 py-3 font-bold text-[#0A5C80]">{u.role}</td>
                             <td className="px-4 py-3">
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${u.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
-                                {u.isActive ? 'Active' : 'Suspended'}
+                              <div className="font-bold text-slate-900">{doc.customerName}</div>
+                              <div className="text-[11px] text-slate-500">📞 {doc.phone} {doc.leadId ? `• Lead: ${doc.leadId}` : ''}</div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <span className="px-2 py-0.5 rounded-full bg-[#0A5C80]/10 text-[#0A5C80] text-[10px] font-bold">
+                                {doc.documentType}
+                              </span>
+                              <div className="text-[11px] text-slate-700 font-semibold mt-1 truncate max-w-[220px]" title={doc.fileName}>
+                                📄 {doc.fileName}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${doc.employeeVisible
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : 'bg-amber-50 text-amber-700 border-amber-200'
+                                }`}>
+                                {doc.employeeVisible ? '👁️ Visible to Employees' : '🔒 Hidden from Employees'}
                               </span>
                             </td>
-                            <td className="px-4 py-3">
-                              {isTopAdmin ? (
-                                <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200">
-                                  👁️ Full Access (Admin)
+                            <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                              {doc.fileData ? (
+                                <button
+                                  onClick={() => setPreviewDoc(doc)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white text-xs font-bold cursor-pointer"
+                                >
+                                  👁️ Preview
+                                </button>
+                              ) : (
+                                <span className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold border border-slate-200">
+                                  🔒 Restricted
                                 </span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => handleToggleEmployeeDocPermission(u)}
-                                  title="Click to toggle Customer Documents viewing access for this employee"
-                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition-all ${canViewDocs ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'}`}
-                                >
-                                  {canViewDocs ? '👁️ Allowed to View' : '🔒 Blocked by Admin'}
-                                </button>
                               )}
-                            </td>
-                            <td className="px-4 py-3 text-right">
-                              {isTopAdmin ? (
-                                <span className="text-[10px] font-bold text-slate-400">Super Admin (Always Allowed)</span>
-                              ) : (
-                                <button
-                                  onClick={() => handleToggleEmployeeDocPermission(u)}
-                                  className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${canViewDocs
-                                    ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
-                                    : 'bg-[#6EA928] hover:bg-[#5f9321] text-white shadow-xs'
-                                    }`}
-                                >
-                                  {canViewDocs ? '🔒 Block Employee Access' : '✔ Allow Employee Access'}
-                                </button>
+                              {isSuperAdmin && (
+                                <>
+                                  <button
+                                    onClick={() => handleToggleDocEmployeeVisibility(doc)}
+                                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${doc.employeeVisible
+                                      ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
+                                      : 'bg-[#6EA928] hover:bg-[#5f9321] text-white'
+                                      }`}
+                                  >
+                                    {doc.employeeVisible ? '🔒 Hide from Employees' : '✔ Allow Employees'}
+                                  </button>
+                                  <button
+                                    onClick={() => handleDeleteDocument(doc.id)}
+                                    className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
+                                    title="Delete Document"
+                                  >
+                                    🗑️
+                                  </button>
+                                </>
                               )}
                             </td>
                           </tr>
-                        );
-                      })}
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>
               </div>
-            )}
+            </div>
+          )}
 
-            {/* Section 2: Customer Uploaded Documents List */}
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
-              <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+          {/* =========================================================================
+            TAB 6: ADMIN TABLES - STAFF & ROLES MANAGEMENT
+           ========================================================================= */}
+          {activeAdminTab === 'admins' && (
+            <div className="space-y-6">
+              <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                  <h3 className="text-sm font-black text-[#041E2B]">📂 Uploaded Customer Documents</h3>
-                  <p className="text-[11px] text-slate-500">Toggle individual documents to allow or hide them from employees</p>
+                  <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    🛡️ Administrative Staff & Roles Management
+                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 font-bold border border-emerald-500/30">
+                      admin_users Table
+                    </span>
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Manage executive loan officers, credit underwriting managers, role-based access control (RBAC), and authentication credentials.
+                  </p>
                 </div>
+                <button
+                  onClick={() => {
+                    setEditingAdminId(null);
+                    setNewAdminForm({ username: '', password: '', fullName: '', email: '', phone: '', role: 'LOAN_OFFICER' });
+                    setShowAddAdmin(true);
+                  }}
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-95 text-white shadow-lg transition-all cursor-pointer flex items-center gap-1.5"
+                >
+                  + Add Administrative Officer
+                </button>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-gradient-to-r from-[#041E2B] to-[#0A5C80] text-white uppercase text-[11px] font-bold">
-                    <tr>
-                      <th className="px-4 py-3">Doc ID & Date</th>
-                      <th className="px-4 py-3">Customer & Lead</th>
-                      <th className="px-4 py-3">Document Type & File</th>
-                      <th className="px-4 py-3">Employee Visibility</th>
-                      <th className="px-4 py-3 text-right">View / Admin Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200/80">
-                    {customerDocs.length === 0 ? (
+
+              <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xl">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs text-slate-700">
+                    <thead className="bg-slate-100 uppercase text-[11px] text-slate-500 border-b border-slate-200 font-bold">
                       <tr>
-                        <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
-                          No customer documents uploaded yet. When customers attach KYC documents in the Loan Enquiry Form, they appear here.
-                        </td>
+                        <th className="px-4 py-3.5">Staff ID</th>
+                        <th className="px-4 py-3.5">Officer Name & Contact</th>
+                        <th className="px-4 py-3.5">Username</th>
+                        <th className="px-4 py-3.5">Assigned Role</th>
+                        <th className="px-4 py-3.5">Customer Docs Access</th>
+                        <th className="px-4 py-3.5">Assigned Permissions</th>
+                        <th className="px-4 py-3.5">Account Status</th>
+                        <th className="px-4 py-3.5 text-right">Actions</th>
                       </tr>
-                    ) : (
-                      customerDocs.map((doc) => (
-                        <tr key={doc.id} className="hover:bg-slate-50 transition-colors">
-                          <td className="px-4 py-3 whitespace-nowrap">
-                            <div className="font-mono font-bold text-[#0A5C80]">{doc.id}</div>
-                            <div className="text-[10px] text-slate-500">
-                              {doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('en-IN') : 'Recent'}
-                            </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200/60 font-medium">
+                      {adminUsers.map((u) => (
+                        <tr key={u.id} className="hover:bg-slate-100/30 transition-colors">
+                          <td className="px-4 py-3.5 font-mono text-indigo-700 font-bold">{u.id}</td>
+                          <td className="px-4 py-3.5">
+                            <div className="font-bold text-slate-900 text-sm">{u.fullName}</div>
+                            <div className="text-[11px] text-slate-500 mt-0.5">✉️ {u.email} {u.phone && `• 📞 ${u.phone}`}</div>
                           </td>
-                          <td className="px-4 py-3">
-                            <div className="font-bold text-slate-900">{doc.customerName}</div>
-                            <div className="text-[11px] text-slate-500">📞 {doc.phone} {doc.leadId ? `• Lead: ${doc.leadId}` : ''}</div>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span className="px-2 py-0.5 rounded-full bg-[#0A5C80]/10 text-[#0A5C80] text-[10px] font-bold">
-                              {doc.documentType}
-                            </span>
-                            <div className="text-[11px] text-slate-700 font-semibold mt-1 truncate max-w-[220px]" title={doc.fileName}>
-                              📄 {doc.fileName}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${doc.employeeVisible
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                              : 'bg-amber-50 text-amber-700 border-amber-200'
+                          <td className="px-4 py-3.5 font-mono text-slate-700">{u.username}</td>
+                          <td className="px-4 py-3.5">
+                            <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${u.role === 'SUPER_ADMIN' ? 'bg-purple-500/10 text-purple-700 border-purple-500/30' :
+                              u.role === 'CREDIT_MANAGER' ? 'bg-sky-500/10 text-sky-700 border-sky-500/30' :
+                                'bg-emerald-500/10 text-emerald-700 border-emerald-500/30'
                               }`}>
-                              {doc.employeeVisible ? '👁️ Visible to Employees' : '🔒 Hidden from Employees'}
+                              {u.role}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
-                            {doc.fileData ? (
-                              <button
-                                onClick={() => setPreviewDoc(doc)}
-                                className="px-2.5 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white text-xs font-bold cursor-pointer"
-                              >
-                                👁️ Preview
-                              </button>
-                            ) : (
-                              <span className="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-500 text-xs font-bold border border-slate-200">
-                                🔒 Restricted
-                              </span>
-                            )}
-                            {isSuperAdmin && (
-                              <>
+                          <td className="px-4 py-3.5">
+                            {(() => {
+                              const perms = Array.isArray(u.permissions) ? u.permissions : [];
+                              const canViewDocs = u.role === 'SUPER_ADMIN' || perms.includes('ALL') || perms.includes('VIEW_DOCUMENTS');
+                              if (u.role === 'SUPER_ADMIN') {
+                                return <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">👁️ Full Access</span>;
+                              }
+                              return (
                                 <button
-                                  onClick={() => handleToggleDocEmployeeVisibility(doc)}
-                                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${doc.employeeVisible
-                                    ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
-                                    : 'bg-[#6EA928] hover:bg-[#5f9321] text-white'
+                                  onClick={() => handleToggleEmployeeDocPermission(u)}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${canViewDocs
+                                    ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'
+                                    : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
                                     }`}
+                                  title="Click to allow or block this employee from viewing customer documents"
                                 >
-                                  {doc.employeeVisible ? '🔒 Hide from Employees' : '✔ Allow Employees'}
+                                  {canViewDocs ? '👁️ Allowed (Click to Block)' : '🔒 Blocked (Click to Allow)'}
                                 </button>
-                                <button
-                                  onClick={() => handleDeleteDocument(doc.id)}
-                                  className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
-                                  title="Delete Document"
-                                >
-                                  🗑️
-                                </button>
-                              </>
+                              );
+                            })()}
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="flex flex-wrap gap-1 max-w-xs">
+                              {(u.permissions || ['ALL']).map((p, idx) => (
+                                <span key={idx} className="px-1.5 py-0.5 rounded bg-slate-50 text-[10px] text-slate-700 border border-slate-300">
+                                  {p}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${u.isActive ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30' : 'bg-rose-500/10 text-rose-700 border-rose-500/30'
+                              }`}>
+                              {u.isActive ? '✔ Active' : '✕ Suspended'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                            <button
+                              onClick={() => {
+                                setEditingAdminId(u.id);
+                                setNewAdminForm({
+                                  username: u.username || '',
+                                  password: '',
+                                  fullName: u.fullName || '',
+                                  email: u.email || '',
+                                  phone: u.phone || '',
+                                  role: u.role || 'LOAN_OFFICER'
+                                });
+                                setShowAddAdmin(true);
+                              }}
+                              className="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold cursor-pointer"
+                              title="Edit Staff"
+                            >
+                              ✏️
+                            </button>
+                            <button
+                              onClick={() => handleToggleAdminStatus(u.id, u.isActive)}
+                              className="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"
+                            >
+                              {u.isActive ? 'Suspend' : 'Activate'}
+                            </button>
+                            {u.id !== 'ADM-001' && (
+                              <button
+                                onClick={() => handleDeleteAdminUser(u.id)}
+                                className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer"
+                                title="Delete Staff"
+                              >
+                                🗑️
+                              </button>
                             )}
                           </td>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* =========================================================================
-            TAB 6: ADMIN TABLES - STAFF & ROLES MANAGEMENT
-           ========================================================================= */}
-        {activeAdminTab === 'admins' && (
-          <div className="space-y-6">
-            <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  🛡️ Administrative Staff & Roles Management
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 font-bold border border-emerald-500/30">
-                    admin_users Table
-                  </span>
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Manage executive loan officers, credit underwriting managers, role-based access control (RBAC), and authentication credentials.
-                </p>
-              </div>
-              <button
-                onClick={() => {
-                  setEditingAdminId(null);
-                  setNewAdminForm({ username: '', password: '', fullName: '', email: '', phone: '', role: 'LOAN_OFFICER' });
-                  setShowAddAdmin(true);
-                }}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-95 text-white shadow-lg transition-all cursor-pointer flex items-center gap-1.5"
-              >
-                + Add Administrative Officer
-              </button>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xl">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-700">
-                  <thead className="bg-slate-100 uppercase text-[11px] text-slate-500 border-b border-slate-200 font-bold">
-                    <tr>
-                      <th className="px-4 py-3.5">Staff ID</th>
-                      <th className="px-4 py-3.5">Officer Name & Contact</th>
-                      <th className="px-4 py-3.5">Username</th>
-                      <th className="px-4 py-3.5">Assigned Role</th>
-                      <th className="px-4 py-3.5">Customer Docs Access</th>
-                      <th className="px-4 py-3.5">Assigned Permissions</th>
-                      <th className="px-4 py-3.5">Account Status</th>
-                      <th className="px-4 py-3.5 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-200/60 font-medium">
-                    {adminUsers.map((u) => (
-                      <tr key={u.id} className="hover:bg-slate-100/30 transition-colors">
-                        <td className="px-4 py-3.5 font-mono text-indigo-700 font-bold">{u.id}</td>
-                        <td className="px-4 py-3.5">
-                          <div className="font-bold text-slate-900 text-sm">{u.fullName}</div>
-                          <div className="text-[11px] text-slate-500 mt-0.5">✉️ {u.email} {u.phone && `• 📞 ${u.phone}`}</div>
-                        </td>
-                        <td className="px-4 py-3.5 font-mono text-slate-700">{u.username}</td>
-                        <td className="px-4 py-3.5">
-                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${u.role === 'SUPER_ADMIN' ? 'bg-purple-500/10 text-purple-700 border-purple-500/30' :
-                              u.role === 'CREDIT_MANAGER' ? 'bg-sky-500/10 text-sky-700 border-sky-500/30' :
-                                'bg-emerald-500/10 text-emerald-700 border-emerald-500/30'
-                            }`}>
-                            {u.role}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3.5">
-                          {(() => {
-                            const perms = Array.isArray(u.permissions) ? u.permissions : [];
-                            const canViewDocs = u.role === 'SUPER_ADMIN' || perms.includes('ALL') || perms.includes('VIEW_DOCUMENTS');
-                            if (u.role === 'SUPER_ADMIN') {
-                              return <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">👁️ Full Access</span>;
-                            }
-                            return (
-                              <button
-                                onClick={() => handleToggleEmployeeDocPermission(u)}
-                                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer border ${canViewDocs
-                                  ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'
-                                  : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
-                                  }`}
-                                title="Click to allow or block this employee from viewing customer documents"
-                              >
-                                {canViewDocs ? '👁️ Allowed (Click to Block)' : '🔒 Blocked (Click to Allow)'}
-                              </button>
-                            );
-                          })()}
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <div className="flex flex-wrap gap-1 max-w-xs">
-                            {(u.permissions || ['ALL']).map((p, idx) => (
-                              <span key={idx} className="px-1.5 py-0.5 rounded bg-slate-50 text-[10px] text-slate-700 border border-slate-300">
-                                {p}
-                              </span>
-                            ))}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3.5">
-                          <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${u.isActive ? 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30' : 'bg-rose-500/10 text-rose-700 border-rose-500/30'
-                            }`}>
-                            {u.isActive ? '✔ Active' : '✕ Suspended'}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
-                          <button
-                            onClick={() => {
-                              setEditingAdminId(u.id);
-                              setNewAdminForm({
-                                username: u.username || '',
-                                password: '',
-                                fullName: u.fullName || '',
-                                email: u.email || '',
-                                phone: u.phone || '',
-                                role: u.role || 'LOAN_OFFICER'
-                              });
-                              setShowAddAdmin(true);
-                            }}
-                            className="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold cursor-pointer"
-                            title="Edit Staff"
-                          >
-                            ✏️
-                          </button>
-                          <button
-                            onClick={() => handleToggleAdminStatus(u.id, u.isActive)}
-                            className="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"
-                          >
-                            {u.isActive ? 'Suspend' : 'Activate'}
-                          </button>
-                          {u.id !== 'ADM-001' && (
-                            <button
-                              onClick={() => handleDeleteAdminUser(u.id)}
-                              className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer"
-                              title="Delete Staff"
-                            >
-                              🗑️
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* =========================================================================
+          {/* =========================================================================
             TAB 7: WEBSITE CONTENT TABLES - CMS MANAGEMENT
            ========================================================================= */}
-        {activeAdminTab === 'cms' && (
-          <div className="space-y-6">
-            <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  📝 Website Content & Corporate Disclosures Management
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 font-bold border border-emerald-500/30">
-                    website_content Table
-                  </span>
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Dynamic administrative control over corporate profile, contact desks, statutory disclaimers, and service settings.
-                </p>
+          {activeAdminTab === 'cms' && (
+            <div className="space-y-6">
+              <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    📝 Website Content & Corporate Disclosures Management
+                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 font-bold border border-emerald-500/30">
+                      website_content Table
+                    </span>
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Dynamic administrative control over corporate profile, contact desks, statutory disclaimers, and service settings.
+                  </p>
+                </div>
+                {cmsSaveStatus && (
+                  <div className="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 text-xs font-bold animate-pulse">
+                    {cmsSaveStatus}
+                  </div>
+                )}
               </div>
-              {cmsSaveStatus && (
-                <div className="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 text-xs font-bold animate-pulse">
-                  {cmsSaveStatus}
-                </div>
-              )}
-            </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Card 1: Company Profile */}
-              {webContent.company_profile && (
-                <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-4 shadow-xl">
-                  <div className="flex justify-between items-center border-b border-slate-200 pb-3">
-                    <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                      🏛️ Corporate Profile & Details
-                    </h3>
-                    <span className="text-[10px] font-mono text-slate-500">key: company_profile</span>
-                  </div>
-                  <div className="space-y-3 text-xs">
-                    <div>
-                      <label className="text-slate-500 block font-semibold mb-1">Company Registered Name</label>
-                      <input
-                        type="text"
-                        defaultValue={webContent.company_profile.content?.companyName}
-                        onChange={(e) => {
-                          webContent.company_profile.content.companyName = e.target.value;
-                        }}
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
-                      />
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Card 1: Company Profile */}
+                {webContent.company_profile && (
+                  <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-4 shadow-xl">
+                    <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+                      <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        🏛️ Corporate Profile & Details
+                      </h3>
+                      <span className="text-[10px] font-mono text-slate-500">key: company_profile</span>
                     </div>
-                    <div>
-                      <label className="text-slate-500 block font-semibold mb-1">Corporate Tagline</label>
-                      <input
-                        type="text"
-                        defaultValue={webContent.company_profile.content?.tagline}
-                        onChange={(e) => {
-                          webContent.company_profile.content.tagline = e.target.value;
-                        }}
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-3 text-xs">
                       <div>
-                        <label className="text-slate-500 block font-semibold mb-1">CIN Number</label>
+                        <label className="text-slate-500 block font-semibold mb-1">Company Registered Name</label>
                         <input
                           type="text"
-                          defaultValue={webContent.company_profile.content?.cin}
+                          defaultValue={webContent.company_profile.content?.companyName}
                           onChange={(e) => {
-                            webContent.company_profile.content.cin = e.target.value;
+                            webContent.company_profile.content.companyName = e.target.value;
                           }}
                           className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                         />
                       </div>
                       <div>
-                        <label className="text-slate-500 block font-semibold mb-1">GST Registration</label>
+                        <label className="text-slate-500 block font-semibold mb-1">Corporate Tagline</label>
                         <input
                           type="text"
-                          defaultValue={webContent.company_profile.content?.gstNumber}
+                          defaultValue={webContent.company_profile.content?.tagline}
                           onChange={(e) => {
-                            webContent.company_profile.content.gstNumber = e.target.value;
+                            webContent.company_profile.content.tagline = e.target.value;
                           }}
                           className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                         />
                       </div>
-                    </div>
-                    <div>
-                      <label className="text-slate-500 block font-semibold mb-1">Headquarters Address</label>
-                      <textarea
-                        rows={2}
-                        defaultValue={webContent.company_profile.content?.headquarters}
-                        onChange={(e) => {
-                          webContent.company_profile.content.headquarters = e.target.value;
-                        }}
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
-                      ></textarea>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => handleSaveWebContent('company_profile', webContent.company_profile.content)}
-                    className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white shadow-md cursor-pointer"
-                  >
-                    💾 Save Corporate Profile
-                  </button>
-                </div>
-              )}
-
-              {/* Card 2: Contact Desk */}
-              {webContent.contact_desk && (
-                <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-4 shadow-xl">
-                  <div className="flex justify-between items-center border-b border-slate-200 pb-3">
-                    <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                      📞 Customer Contact & Advisory Desk
-                    </h3>
-                    <span className="text-[10px] font-mono text-slate-500">key: contact_desk</span>
-                  </div>
-                  <div className="space-y-3 text-xs">
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="text-slate-500 block font-semibold mb-1">Hotline / Direct Number</label>
-                        <input
-                          type="text"
-                          defaultValue={webContent.contact_desk.content?.hotline}
-                          onChange={(e) => {
-                            webContent.contact_desk.content.hotline = e.target.value;
-                          }}
-                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
-                        />
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-slate-500 block font-semibold mb-1">CIN Number</label>
+                          <input
+                            type="text"
+                            defaultValue={webContent.company_profile.content?.cin}
+                            onChange={(e) => {
+                              webContent.company_profile.content.cin = e.target.value;
+                            }}
+                            className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-slate-500 block font-semibold mb-1">GST Registration</label>
+                          <input
+                            type="text"
+                            defaultValue={webContent.company_profile.content?.gstNumber}
+                            onChange={(e) => {
+                              webContent.company_profile.content.gstNumber = e.target.value;
+                            }}
+                            className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                          />
+                        </div>
                       </div>
                       <div>
-                        <label className="text-slate-500 block font-semibold mb-1">WhatsApp Advisory Desk</label>
-                        <input
-                          type="text"
-                          defaultValue={webContent.contact_desk.content?.whatsappDesk}
-                          onChange={(e) => {
-                            webContent.contact_desk.content.whatsappDesk = e.target.value;
-                          }}
-                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
-                        />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="text-slate-500 block font-semibold mb-1">Customer Support Email</label>
-                        <input
-                          type="email"
-                          defaultValue={webContent.contact_desk.content?.supportEmail}
-                          onChange={(e) => {
-                            webContent.contact_desk.content.supportEmail = e.target.value;
-                          }}
-                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-slate-500 block font-semibold mb-1">Grievance / Nodal Email</label>
-                        <input
-                          type="email"
-                          defaultValue={webContent.contact_desk.content?.grievanceEmail}
-                          onChange={(e) => {
-                            webContent.contact_desk.content.grievanceEmail = e.target.value;
-                          }}
-                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-slate-500 block font-semibold mb-1">Operating Working Hours</label>
-                      <input
-                        type="text"
-                        defaultValue={webContent.contact_desk.content?.workingHours}
-                        onChange={(e) => {
-                          webContent.contact_desk.content.workingHours = e.target.value;
-                        }}
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
-                      />
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => handleSaveWebContent('contact_desk', webContent.contact_desk.content)}
-                    className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white shadow-md cursor-pointer"
-                  >
-                    💾 Save Contact Desk Info
-                  </button>
-                </div>
-              )}
-
-              {/* Card 3: Regulatory & Indicative Calculations Disclaimer */}
-              {webContent.regulatory_disclaimer && (
-                <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-4 shadow-xl lg:col-span-2">
-                  <div className="flex justify-between items-center border-b border-slate-200 pb-3">
-                    <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                      ⚖️ Statutory Regulatory & Indicative Calculations Disclaimer
-                    </h3>
-                    <span className="text-[10px] font-mono text-slate-500">key: regulatory_disclaimer</span>
-                  </div>
-                  <div className="space-y-3 text-xs">
-                    <div>
-                      <label className="text-slate-500 block font-semibold mb-1">Mandatory Financial Disclaimer Text</label>
-                      <textarea
-                        rows={3}
-                        defaultValue={webContent.regulatory_disclaimer.content?.disclaimerText}
-                        onChange={(e) => {
-                          webContent.regulatory_disclaimer.content.disclaimerText = e.target.value;
-                        }}
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-mono text-xs"
-                      ></textarea>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="text-slate-500 block font-semibold mb-1">Lending Facilitator (DSA) Policy Note</label>
+                        <label className="text-slate-500 block font-semibold mb-1">Headquarters Address</label>
                         <textarea
                           rows={2}
-                          defaultValue={webContent.regulatory_disclaimer.content?.rbiComplianceNote}
+                          defaultValue={webContent.company_profile.content?.headquarters}
                           onChange={(e) => {
-                            webContent.regulatory_disclaimer.content.rbiComplianceNote = e.target.value;
+                            webContent.company_profile.content.headquarters = e.target.value;
                           }}
-                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 text-xs"
-                        ></textarea>
-                      </div>
-                      <div>
-                        <label className="text-slate-500 block font-semibold mb-1">Data Privacy Statement (DPDP Act)</label>
-                        <textarea
-                          rows={2}
-                          defaultValue={webContent.regulatory_disclaimer.content?.dataPrivacyStatement}
-                          onChange={(e) => {
-                            webContent.regulatory_disclaimer.content.dataPrivacyStatement = e.target.value;
-                          }}
-                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 text-xs"
+                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
                         ></textarea>
                       </div>
                     </div>
+                    <button
+                      onClick={() => handleSaveWebContent('company_profile', webContent.company_profile.content)}
+                      className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white shadow-md cursor-pointer"
+                    >
+                      💾 Save Corporate Profile
+                    </button>
                   </div>
-                  <button
-                    onClick={() => handleSaveWebContent('regulatory_disclaimer', webContent.regulatory_disclaimer.content)}
-                    className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white shadow-md cursor-pointer"
-                  >
-                    💾 Save Statutory Disclaimers
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+                )}
 
-        {/* =========================================================================
+                {/* Card 2: Contact Desk */}
+                {webContent.contact_desk && (
+                  <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-4 shadow-xl">
+                    <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+                      <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        📞 Customer Contact & Advisory Desk
+                      </h3>
+                      <span className="text-[10px] font-mono text-slate-500">key: contact_desk</span>
+                    </div>
+                    <div className="space-y-3 text-xs">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-slate-500 block font-semibold mb-1">Hotline / Direct Number</label>
+                          <input
+                            type="text"
+                            defaultValue={webContent.contact_desk.content?.hotline}
+                            onChange={(e) => {
+                              webContent.contact_desk.content.hotline = e.target.value;
+                            }}
+                            className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-slate-500 block font-semibold mb-1">WhatsApp Advisory Desk</label>
+                          <input
+                            type="text"
+                            defaultValue={webContent.contact_desk.content?.whatsappDesk}
+                            onChange={(e) => {
+                              webContent.contact_desk.content.whatsappDesk = e.target.value;
+                            }}
+                            className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-slate-500 block font-semibold mb-1">Customer Support Email</label>
+                          <input
+                            type="email"
+                            defaultValue={webContent.contact_desk.content?.supportEmail}
+                            onChange={(e) => {
+                              webContent.contact_desk.content.supportEmail = e.target.value;
+                            }}
+                            className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-slate-500 block font-semibold mb-1">Grievance / Nodal Email</label>
+                          <input
+                            type="email"
+                            defaultValue={webContent.contact_desk.content?.grievanceEmail}
+                            onChange={(e) => {
+                              webContent.contact_desk.content.grievanceEmail = e.target.value;
+                            }}
+                            className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-slate-500 block font-semibold mb-1">Operating Working Hours</label>
+                        <input
+                          type="text"
+                          defaultValue={webContent.contact_desk.content?.workingHours}
+                          onChange={(e) => {
+                            webContent.contact_desk.content.workingHours = e.target.value;
+                          }}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                        />
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleSaveWebContent('contact_desk', webContent.contact_desk.content)}
+                      className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white shadow-md cursor-pointer"
+                    >
+                      💾 Save Contact Desk Info
+                    </button>
+                  </div>
+                )}
+
+                {/* Card 3: Regulatory & Indicative Calculations Disclaimer */}
+                {webContent.regulatory_disclaimer && (
+                  <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-4 shadow-xl lg:col-span-2">
+                    <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+                      <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        ⚖️ Statutory Regulatory & Indicative Calculations Disclaimer
+                      </h3>
+                      <span className="text-[10px] font-mono text-slate-500">key: regulatory_disclaimer</span>
+                    </div>
+                    <div className="space-y-3 text-xs">
+                      <div>
+                        <label className="text-slate-500 block font-semibold mb-1">Mandatory Financial Disclaimer Text</label>
+                        <textarea
+                          rows={3}
+                          defaultValue={webContent.regulatory_disclaimer.content?.disclaimerText}
+                          onChange={(e) => {
+                            webContent.regulatory_disclaimer.content.disclaimerText = e.target.value;
+                          }}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-mono text-xs"
+                        ></textarea>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-slate-500 block font-semibold mb-1">Lending Facilitator (DSA) Policy Note</label>
+                          <textarea
+                            rows={2}
+                            defaultValue={webContent.regulatory_disclaimer.content?.rbiComplianceNote}
+                            onChange={(e) => {
+                              webContent.regulatory_disclaimer.content.rbiComplianceNote = e.target.value;
+                            }}
+                            className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 text-xs"
+                          ></textarea>
+                        </div>
+                        <div>
+                          <label className="text-slate-500 block font-semibold mb-1">Data Privacy Statement (DPDP Act)</label>
+                          <textarea
+                            rows={2}
+                            defaultValue={webContent.regulatory_disclaimer.content?.dataPrivacyStatement}
+                            onChange={(e) => {
+                              webContent.regulatory_disclaimer.content.dataPrivacyStatement = e.target.value;
+                            }}
+                            className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 text-xs"
+                          ></textarea>
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleSaveWebContent('regulatory_disclaimer', webContent.regulatory_disclaimer.content)}
+                      className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-xs text-white shadow-md cursor-pointer"
+                    >
+                      💾 Save Statutory Disclaimers
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* =========================================================================
             TAB 8: CLOUD / EXTERNAL SERVICES & INTEGRATIONS HUB
            ========================================================================= */}
-        {activeAdminTab === 'cloud' && (
-          <div className="space-y-6">
-            <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-xl">
-              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                ☁️ Cloud Infrastructure & External Services Registry
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-700 font-bold border border-sky-500/30">
-                  Step 5 Integration Layer
-                </span>
-              </h2>
-              <p className="text-xs text-slate-500 mt-1">
-                Overview of VPS Hosting, Nginx Reverse Proxy, OTP / SMS Providers, WhatsApp Business API, SMTP Business Email, and Third-Party Financial Bureau APIs.
-              </p>
-            </div>
-
-            {/* Cloud Architecture Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-
-              {/* 1. VPS / Hosting Server */}
-              <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
-                <div className="flex justify-between items-center">
-                  <span className="text-xl">🖥️</span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/30 text-[10px] font-bold">
-                    ONLINE (Port 5000)
+          {activeAdminTab === 'cloud' && (
+            <div className="space-y-6">
+              <div className="bg-white border border-slate-200 p-6 rounded-3xl shadow-xl">
+                <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                  ☁️ Cloud Infrastructure & External Services Registry
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-700 font-bold border border-sky-500/30">
+                    Step 5 Integration Layer
                   </span>
-                </div>
-                <h3 className="font-bold text-slate-900 text-sm">VPS / Hosting Server</h3>
-                <p className="text-xs text-slate-500">
-                  Node.js Express runtime with PM2 cluster support (`ecosystem.config.js`) and Docker container configuration.
+                </h2>
+                <p className="text-xs text-slate-500 mt-1">
+                  Overview of VPS Hosting, Nginx Reverse Proxy, OTP / SMS Providers, WhatsApp Business API, SMTP Business Email, and Third-Party Financial Bureau APIs.
                 </p>
-                <div className="text-[11px] font-mono text-slate-700 bg-slate-100 p-2.5 rounded-xl space-y-1">
-                  <div>OS: Linux Ubuntu 24.04 LTS / Win</div>
-                  <div>Process: PM2 Cluster Engine</div>
-                  <div>DB: Multi-Dialect (SQLite / MySQL)</div>
-                </div>
               </div>
 
-              {/* 2. Nginx Reverse Proxy */}
-              <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
-                <div className="flex justify-between items-center">
-                  <span className="text-xl">🛡️</span>
-                  <span className="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 border border-sky-500/30 text-[10px] font-bold">
-                    CONFIGURED
-                  </span>
-                </div>
-                <h3 className="font-bold text-slate-900 text-sm">Nginx Reverse Proxy</h3>
-                <p className="text-xs text-slate-500">
-                  Production reverse proxy file (`deploy/nginx.conf`) handling SSL, rate limiting, and SPA routing.
-                </p>
-                <div className="text-[11px] font-mono text-slate-700 bg-slate-100 p-2.5 rounded-xl space-y-1">
-                  <div>SSL: Let's Encrypt / Certbot</div>
-                  <div>Rate Limit: 30r/m API, 5r/m Leads</div>
-                  <div>Headers: HSTS, CSP, X-Frame</div>
-                </div>
-              </div>
+              {/* Cloud Architecture Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
 
-              {/* 3. OTP / SMS Provider */}
-              <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
-                <div className="flex justify-between items-center">
-                  <span className="text-xl">📱</span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/30 text-[10px] font-bold">
-                    ACTIVE GATEWAY
-                  </span>
-                </div>
-                <h3 className="font-bold text-slate-900 text-sm">OTP / SMS Provider</h3>
-                <p className="text-xs text-slate-500">
-                  Multi-provider adapter supporting Fast2SMS, MSG91, Twilio, and console simulation for phone verification.
-                </p>
-                <div className="space-y-2 pt-1">
-                  <input
-                    type="text"
-                    value={otpTestPhone}
-                    onChange={(e) => setOtpTestPhone(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
-                    placeholder="Enter Phone Number"
-                  />
-                  <div className="flex gap-2">
-                    <button
-                      onClick={handleTestOtpSend}
-                      className="w-1/2 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white cursor-pointer"
-                    >
-                      Send OTP
-                    </button>
-                    <button
-                      onClick={handleTestOtpVerify}
-                      className="w-1/2 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white cursor-pointer"
-                    >
-                      Verify OTP
-                    </button>
+                {/* 1. VPS / Hosting Server */}
+                <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xl">🖥️</span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/30 text-[10px] font-bold">
+                      ONLINE (Port 5000)
+                    </span>
                   </div>
-                  {otpSentData && (
-                    <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-slate-700">
-                      OTP Sent: <span className="text-amber-700 font-bold">{otpSentData.demoOtp || 'Delivered'}</span>
-                    </div>
-                  )}
-                  {otpVerifyResult && (
-                    <div className={`text-[10px] p-2 rounded-lg ${otpVerifyResult.success ? 'bg-emerald-500/20 text-emerald-700' : 'bg-rose-500/20 text-rose-700'}`}>
-                      {otpVerifyResult.message}
-                    </div>
-                  )}
+                  <h3 className="font-bold text-slate-900 text-sm">VPS / Hosting Server</h3>
+                  <p className="text-xs text-slate-500">
+                    Node.js Express runtime with PM2 cluster support (`ecosystem.config.js`) and Docker container configuration.
+                  </p>
+                  <div className="text-[11px] font-mono text-slate-700 bg-slate-100 p-2.5 rounded-xl space-y-1">
+                    <div>OS: Linux Ubuntu 24.04 LTS / Win</div>
+                    <div>Process: PM2 Cluster Engine</div>
+                    <div>DB: Multi-Dialect (SQLite / MySQL)</div>
+                  </div>
                 </div>
-              </div>
 
-              {/* 4. WhatsApp Business API */}
-              <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
-                <div className="flex justify-between items-center">
-                  <span className="text-xl">💬</span>
-                  <span className="px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/30 text-[10px] font-bold">
-                    CLOUD API + WA.ME
-                  </span>
+                {/* 2. Nginx Reverse Proxy */}
+                <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xl">🛡️</span>
+                    <span className="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 border border-sky-500/30 text-[10px] font-bold">
+                      CONFIGURED
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-slate-900 text-sm">Nginx Reverse Proxy</h3>
+                  <p className="text-xs text-slate-500">
+                    Production reverse proxy file (`deploy/nginx.conf`) handling SSL, rate limiting, and SPA routing.
+                  </p>
+                  <div className="text-[11px] font-mono text-slate-700 bg-slate-100 p-2.5 rounded-xl space-y-1">
+                    <div>SSL: Let's Encrypt / Certbot</div>
+                    <div>Rate Limit: 30r/m API, 5r/m Leads</div>
+                    <div>Headers: HSTS, CSP, X-Frame</div>
+                  </div>
                 </div>
-                <h3 className="font-bold text-slate-900 text-sm">WhatsApp Business API</h3>
-                <p className="text-xs text-slate-500">
-                  Meta WhatsApp Cloud API v19.0 with transactional templates and 1-click fallback URL generation.
-                </p>
-                <div className="space-y-2 pt-1">
-                  <input
-                    type="text"
-                    value={waTestPhone}
-                    onChange={(e) => setWaTestPhone(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
-                  />
-                  <button
-                    onClick={handleTestWhatsApp}
-                    className="w-full py-2 rounded-xl bg-green-600 hover:bg-green-500 text-[11px] font-bold text-white cursor-pointer flex items-center justify-center gap-1"
-                  >
-                    💬 Dispatch WhatsApp Template
-                  </button>
-                  {waTestResult && (
-                    <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-slate-700 space-y-1">
-                      <div>Channel: {waTestResult.channel}</div>
-                      <a href={waTestResult.directWaUrl} target="_blank" rel="noreferrer" className="text-emerald-700 underline block font-bold">
-                        Open WhatsApp Direct Chat ➔
-                      </a>
-                    </div>
-                  )}
-                </div>
-              </div>
 
-              {/* 5. SMTP / Business Email */}
-              <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
-                <div className="flex justify-between items-center">
-                  <span className="text-xl">✉️</span>
-                  <span className="px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 border border-indigo-500/30 text-[10px] font-bold">
-                    SMTP GATEWAY
-                  </span>
-                </div>
-                <h3 className="font-bold text-slate-900 text-sm">SMTP / Business Email</h3>
-                <p className="text-xs text-slate-500">
-                  Transactional HTML email dispatcher for borrower loan receipts, sanction letters, and admin alerts.
-                </p>
-                <div className="space-y-2 pt-1">
-                  <input
-                    type="email"
-                    value={emailTestAddress}
-                    onChange={(e) => setEmailTestAddress(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
-                  />
-                  <select
-                    value={emailTestType}
-                    onChange={(e) => setEmailTestType(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
-                  >
-                    <option value="ENQUIRY_ACKNOWLEDGEMENT">Enquiry Acknowledgement</option>
-                    <option value="SANCTION_APPROVED">Sanction Letter Approved</option>
-                    <option value="ADMIN_LEAD_ALERT">Admin Lead Alert</option>
-                  </select>
-                  <button
-                    onClick={handleTestEmail}
-                    className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white cursor-pointer"
-                  >
-                    ✉️ Dispatch Branded Email
-                  </button>
-                  {emailTestResult && (
-                    <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-emerald-700">
-                      Dispatched! ID: {emailTestResult.messageId}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* 6. Third-Party Financial APIs */}
-              <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
-                <div className="flex justify-between items-center">
-                  <span className="text-xl">🏦</span>
-                  <span className="px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/30 text-[10px] font-bold">
-                    BUREAU & KYC READY
-                  </span>
-                </div>
-                <h3 className="font-bold text-slate-900 text-sm">Third-Party Financial APIs</h3>
-                <p className="text-xs text-slate-500">
-                  Credit bureau integration (CIBIL/Experian), NSDL PAN card verification, and NPCI penny drop bank account checking.
-                </p>
-                <div className="space-y-2 pt-1">
-                  <div className="flex gap-2">
+                {/* 3. OTP / SMS Provider */}
+                <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xl">📱</span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/30 text-[10px] font-bold">
+                      ACTIVE GATEWAY
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-slate-900 text-sm">OTP / SMS Provider</h3>
+                  <p className="text-xs text-slate-500">
+                    Multi-provider adapter supporting Fast2SMS, MSG91, Twilio, and console simulation for phone verification.
+                  </p>
+                  <div className="space-y-2 pt-1">
                     <input
                       type="text"
-                      value={cibilTestPan}
-                      onChange={(e) => setCibilTestPan(e.target.value)}
-                      placeholder="PAN Number"
-                      className="w-2/3 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
+                      value={otpTestPhone}
+                      onChange={(e) => setOtpTestPhone(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
+                      placeholder="Enter Phone Number"
                     />
-                    <button
-                      onClick={handleTestCibil}
-                      className="w-1/3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-[11px] font-bold text-white cursor-pointer"
-                    >
-                      CIBIL Check
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={handleTestOtpSend}
+                        className="w-1/2 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white cursor-pointer"
+                      >
+                        Send OTP
+                      </button>
+                      <button
+                        onClick={handleTestOtpVerify}
+                        className="w-1/2 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold text-white cursor-pointer"
+                      >
+                        Verify OTP
+                      </button>
+                    </div>
+                    {otpSentData && (
+                      <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-slate-700">
+                        OTP Sent: <span className="text-amber-700 font-bold">{otpSentData.demoOtp || 'Delivered'}</span>
+                      </div>
+                    )}
+                    {otpVerifyResult && (
+                      <div className={`text-[10px] p-2 rounded-lg ${otpVerifyResult.success ? 'bg-emerald-500/20 text-emerald-700' : 'bg-rose-500/20 text-rose-700'}`}>
+                        {otpVerifyResult.message}
+                      </div>
+                    )}
                   </div>
-                  <div className="flex gap-2">
+                </div>
+
+                {/* 4. WhatsApp Business API */}
+                <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xl">💬</span>
+                    <span className="px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/30 text-[10px] font-bold">
+                      CLOUD API + WA.ME
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-slate-900 text-sm">WhatsApp Business API</h3>
+                  <p className="text-xs text-slate-500">
+                    Meta WhatsApp Cloud API v19.0 with transactional templates and 1-click fallback URL generation.
+                  </p>
+                  <div className="space-y-2 pt-1">
                     <input
                       type="text"
-                      value={panTestNumber}
-                      onChange={(e) => setPanTestNumber(e.target.value)}
-                      placeholder="Verify PAN"
-                      className="w-2/3 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
+                      value={waTestPhone}
+                      onChange={(e) => setWaTestPhone(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
                     />
                     <button
-                      onClick={handleTestPan}
-                      className="w-1/3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-[11px] font-bold text-white cursor-pointer"
+                      onClick={handleTestWhatsApp}
+                      className="w-full py-2 rounded-xl bg-green-600 hover:bg-green-500 text-[11px] font-bold text-white cursor-pointer flex items-center justify-center gap-1"
                     >
-                      Verify PAN
+                      💬 Dispatch WhatsApp Template
                     </button>
+                    {waTestResult && (
+                      <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-slate-700 space-y-1">
+                        <div>Channel: {waTestResult.channel}</div>
+                        <a href={waTestResult.directWaUrl} target="_blank" rel="noreferrer" className="text-emerald-700 underline block font-bold">
+                          Open WhatsApp Direct Chat ➔
+                        </a>
+                      </div>
+                    )}
                   </div>
-                  {cibilTestResult && (
-                    <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-slate-700">
-                      Score: <span className="text-emerald-700 font-bold">{cibilTestResult.cibilScore}</span> ({cibilTestResult.riskBand}) • Approval: {cibilTestResult.approvalProbability}
-                    </div>
-                  )}
-                  {panTestResult && (
-                    <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-sky-700">
-                      PAN Status: {panTestResult.status} ({panTestResult.holderCategory})
-                    </div>
-                  )}
                 </div>
-              </div>
 
+                {/* 5. SMTP / Business Email */}
+                <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xl">✉️</span>
+                    <span className="px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 border border-indigo-500/30 text-[10px] font-bold">
+                      SMTP GATEWAY
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-slate-900 text-sm">SMTP / Business Email</h3>
+                  <p className="text-xs text-slate-500">
+                    Transactional HTML email dispatcher for borrower loan receipts, sanction letters, and admin alerts.
+                  </p>
+                  <div className="space-y-2 pt-1">
+                    <input
+                      type="email"
+                      value={emailTestAddress}
+                      onChange={(e) => setEmailTestAddress(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
+                    />
+                    <select
+                      value={emailTestType}
+                      onChange={(e) => setEmailTestType(e.target.value)}
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
+                    >
+                      <option value="ENQUIRY_ACKNOWLEDGEMENT">Enquiry Acknowledgement</option>
+                      <option value="SANCTION_APPROVED">Sanction Letter Approved</option>
+                      <option value="ADMIN_LEAD_ALERT">Admin Lead Alert</option>
+                    </select>
+                    <button
+                      onClick={handleTestEmail}
+                      className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white cursor-pointer"
+                    >
+                      ✉️ Dispatch Branded Email
+                    </button>
+                    {emailTestResult && (
+                      <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-emerald-700">
+                        Dispatched! ID: {emailTestResult.messageId}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 6. Third-Party Financial APIs */}
+                <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xl">🏦</span>
+                    <span className="px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/30 text-[10px] font-bold">
+                      BUREAU & KYC READY
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-slate-900 text-sm">Third-Party Financial APIs</h3>
+                  <p className="text-xs text-slate-500">
+                    Credit bureau integration (CIBIL/Experian), NSDL PAN card verification, and NPCI penny drop bank account checking.
+                  </p>
+                  <div className="space-y-2 pt-1">
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={cibilTestPan}
+                        onChange={(e) => setCibilTestPan(e.target.value)}
+                        placeholder="PAN Number"
+                        className="w-2/3 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
+                      />
+                      <button
+                        onClick={handleTestCibil}
+                        className="w-1/3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-[11px] font-bold text-white cursor-pointer"
+                      >
+                        CIBIL Check
+                      </button>
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={panTestNumber}
+                        onChange={(e) => setPanTestNumber(e.target.value)}
+                        placeholder="Verify PAN"
+                        className="w-2/3 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900"
+                      />
+                      <button
+                        onClick={handleTestPan}
+                        className="w-1/3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-[11px] font-bold text-white cursor-pointer"
+                      >
+                        Verify PAN
+                      </button>
+                    </div>
+                    {cibilTestResult && (
+                      <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-slate-700">
+                        Score: <span className="text-emerald-700 font-bold">{cibilTestResult.cibilScore}</span> ({cibilTestResult.riskBand}) • Approval: {cibilTestResult.approvalProbability}
+                      </div>
+                    )}
+                    {panTestResult && (
+                      <div className="text-[10px] bg-slate-50 p-2 rounded-lg text-sky-700">
+                        PAN Status: {panTestResult.status} ({panTestResult.holderCategory})
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
         </main>
       </div>
