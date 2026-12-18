@@ -280,6 +280,36 @@ const defaultProducts = [
     features: ['Co-branding tie-ups with JCB, CAT, Tata Hitachi, Komatsu', 'Up to 90% funding on asset invoice', 'Custom structured seasonal repayment EMIs']
   },
   {
+    id: 'prod-school-funding',
+    categoryId: 'cat-school-funding',
+    name: 'VGS School & Campus Funding Loan',
+    tagline: 'Infrastructure, smart classrooms, buses, and expansion loans for schools & trusts',
+    interestRate: 9.75,
+    minAmount: 500000,
+    maxAmount: 50000000,
+    minTenure: 24,
+    maxTenure: 180,
+    processingFee: '1.0% + GST',
+    eligibility: { minAge: 25, maxAge: 65, minIncome: 100000, employmentType: 'Educational Trust / Society / School Management', minCibilScore: 700 },
+    documentsRequired: ['Trust Deed / Society Registration', 'School Affiliation / Recognition Certificate', '3 Years Audited Financials', '12 Months Bank Statement'],
+    features: ['Funding up to ₹5 Crores', 'Moratorium up to 12 months', 'Low institutional rates']
+  },
+  {
+    id: 'prod-insurance-shield',
+    categoryId: 'cat-insurance',
+    name: 'VGS Insurance & Wealth Protection',
+    tagline: 'Term Life, Comprehensive Health, Motor & Loan Shield Protection Plans',
+    interestRate: 0.0,
+    minAmount: 100000,
+    maxAmount: 100000000,
+    minTenure: 12,
+    maxTenure: 360,
+    processingFee: 'Zero Fee',
+    eligibility: { minAge: 18, maxAge: 65, minIncome: 15000, employmentType: 'Salaried / Self-Employed / Families', minCibilScore: 0 },
+    documentsRequired: ['Aadhaar Card & PAN Card', 'Age Proof', 'Nominee Details'],
+    features: ['Instant Digital Policy', 'Cashless Hospitalization', 'Loan Liability Protection']
+  },
+  {
     id: 'prod-other-bt',
     categoryId: 'cat-other',
     name: 'VGS Smart Balance Transfer & Debt Consolidation',

@@ -259,7 +259,7 @@ export default function PopularCategoriesSection({ categories, products = [], on
             <span>Comprehensive Financial Advisory Hub</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#041E2B] tracking-tight">
-            Explore All 16 Loan Categories
+            Explore All 18 Loan Categories
           </h2>
         </div>
 

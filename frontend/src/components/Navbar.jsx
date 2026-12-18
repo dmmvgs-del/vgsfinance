@@ -191,7 +191,7 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
                       className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-[#6EA928] hover:bg-[#0A5C80]/30 transition-colors cursor-pointer border-b border-slate-700/50 pb-2 mb-1"
                     >
                       <span>🌟</span>
-                      <span>View All 16+ Categories ➔</span>
+                      <span>View All 18 Categories ➔</span>
                     </button>
                     {loanServices.map((srv, idx) => (
                       <button
