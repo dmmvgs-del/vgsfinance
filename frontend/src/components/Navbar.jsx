@@ -11,7 +11,16 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
   useEffect(() => {
     const handleOpenEvent = () => setTrackerModalOpen(true);
     window.addEventListener('open-loan-tracker', handleOpenEvent);
-    return () => window.removeEventListener('open-loan-tracker', handleOpenEvent);
+    const navigateToSection = (sectionId) => {
+    if (currentView !== 'website') {
+      setCurrentView('website');
+      setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' }), 100);
+    } else {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  return () => window.removeEventListener('open-loan-tracker', handleOpenEvent);
   }, []);
 
   const loanServices = [
@@ -26,6 +35,15 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
     { name: 'Insurance (Life, Health & Motor)', href: '#featured-products', icon: '🛡️' },
     { name: 'School Funding Loan', href: '#featured-products', icon: '🏫' }
   ];
+
+  const navigateToSection = (sectionId) => {
+    if (currentView !== 'website') {
+      setCurrentView('website');
+      setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' }), 100);
+    } else {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
     <>
@@ -215,17 +233,29 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
                 )}
               </div>
 
-              <a href="#featured-products" className="hover:text-[#6EA928] transition-colors py-2">
+              <button
+                type="button"
+                onClick={() => navigateToSection('featured-products')}
+                className="hover:text-[#6EA928] transition-colors py-2 cursor-pointer"
+              >
                 Gallery / Products
-              </a>
+              </button>
 
-              <a href="#contact-enquiry" className="hover:text-[#6EA928] transition-colors py-2">
+              <button
+                type="button"
+                onClick={() => navigateToSection('contact-enquiry')}
+                className="hover:text-[#6EA928] transition-colors py-2 cursor-pointer"
+              >
                 Contact us
-              </a>
+              </button>
 
-              <a href="#emi-calc" className="hover:text-[#6EA928] transition-colors py-2">
+              <button
+                type="button"
+                onClick={() => navigateToSection('emi-calc')}
+                className="hover:text-[#6EA928] transition-colors py-2 cursor-pointer"
+              >
                 EMI Calculator
-              </a>
+              </button>
 
               {/* Track Loan Status Button (Opens Real-Time Modal Popup) */}
               <button

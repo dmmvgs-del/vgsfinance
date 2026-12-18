@@ -109,23 +109,22 @@ const defaultMedicalLoanProduct = {
 };
 
 function App() {
-  const [currentView, setCurrentView] = useState(() => {
-    if (typeof window !== 'undefined') {
-      if (window.location.hash === '#admin' || window.location.search.includes('view=admin')) {
-        return 'admin';
-      }
-      if (window.location.hash === '#services' || window.location.search.includes('view=services')) {
-        return 'services';
-      }
-      if (window.location.hash === '#about' || window.location.search.includes('view=about')) {
-        return 'about';
-      }
-      if (window.location.hash === '#loan-details' || window.location.hash === '#details' || window.location.search.includes('view=details')) {
-        return 'loan-details';
-      }
+  const getViewFromLocation = () => {
+    if (typeof window === 'undefined') return 'website';
+    const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+    const hash = window.location.hash.toLowerCase();
+    const search = window.location.search.toLowerCase();
+
+    if (path === '/admin' || hash === '#admin' || search.includes('view=admin')) return 'admin';
+    if (path === '/services' || hash === '#services' || search.includes('view=services')) return 'services';
+    if (path === '/about' || hash === '#about' || search.includes('view=about')) return 'about';
+    if (path === '/loan-details' || path === '/details' || hash === '#loan-details' || hash === '#details' || search.includes('view=details')) {
+      return 'loan-details';
     }
     return 'website';
-  });
+  };
+
+  const [currentView, setCurrentView] = useState(getViewFromLocation);
   const [landingData, setLandingData] = useState({
     categories: [],
     products: [],
@@ -138,45 +137,37 @@ function App() {
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState('all');
   const [searchFilterData, setSearchFilterData] = useState(null);
 
-  // Sync hash changes with currentView
+  // Sync browser back/forward (popstate) and legacy hash links with clean path URLs
   useEffect(() => {
-    const handleHashChange = () => {
-      if (window.location.hash === '#admin') {
-        setCurrentView('admin');
-      } else if (window.location.hash === '#services') {
-        setCurrentView('services');
+    const syncViewFromUrl = () => {
+      const nextView = getViewFromLocation();
+      setCurrentView(nextView);
+      if (nextView !== 'website' && nextView !== 'admin') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (window.location.hash === '#about') {
-        setCurrentView('about');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (window.location.hash === '#loan-details' || window.location.hash === '#details') {
-        setCurrentView('loan-details');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (window.location.hash === '#website' || window.location.hash === '' || (!window.location.hash.includes('admin') && !window.location.hash.includes('services') && !window.location.hash.includes('about') && !window.location.hash.includes('details'))) {
-        setCurrentView((prev) => (prev === 'admin' || prev === 'services' || prev === 'about' || prev === 'loan-details' ? 'website' : prev));
       }
     };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', syncViewFromUrl);
+    window.addEventListener('hashchange', syncViewFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncViewFromUrl);
+      window.removeEventListener('hashchange', syncViewFromUrl);
+    };
   }, []);
 
   const handleSwitchView = (view) => {
     setCurrentView(view);
-    if (view === 'admin') {
-      window.location.hash = 'admin';
-    } else if (view === 'services') {
-      window.location.hash = 'services';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (view === 'about') {
-      window.location.hash = 'about';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (view === 'loan-details') {
-      window.location.hash = 'loan-details';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      if (window.location.hash === '#admin' || window.location.hash === '#services' || window.location.hash === '#about' || window.location.hash === '#loan-details' || window.location.hash === '#details') {
-        window.location.hash = '';
-      }
+    const pathMap = {
+      admin: '/admin',
+      services: '/services',
+      about: '/about',
+      'loan-details': '/loan-details',
+      website: '/'
+    };
+    const nextPath = pathMap[view] || '/';
+    if (window.location.pathname !== nextPath || window.location.hash) {
+      window.history.pushState({}, '', nextPath);
+    }
+    if (view !== 'admin') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
