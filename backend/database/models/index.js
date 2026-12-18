@@ -1,3 +1,4 @@
+const { Op } = require('sequelize');
 const sequelize = require('../connection');
 const Category = require('./Category');
 const Product = require('./Product');
@@ -510,8 +511,24 @@ async function initDB() {
     }
     console.log('✅ All database tables and columns synchronized automatically.');
 
-    // Synchronize all 16 Loan Categories
-    console.log('🌱 Synchronizing all 16 loan categories...');
+    // Synchronize all 18 Loan Categories
+    console.log('🌱 Synchronizing all 18 loan categories...');
+    const canonicalCatIds = defaultCategories.map((c) => c.id);
+    const canonicalProdIds = defaultProducts.map((p) => p.id);
+
+    const syncFlag = await WebsiteContent.findByPk('sync_18_loans_v1');
+    if (!syncFlag) {
+      await Product.destroy({ where: { id: { [Op.notIn]: canonicalProdIds } } });
+      await Category.destroy({ where: { id: { [Op.notIn]: canonicalCatIds } } });
+      await WebsiteContent.create({
+        key: 'sync_18_loans_v1',
+        section: 'system',
+        title: '18 Loans Canonical Sync',
+        content: { syncedAt: new Date().toISOString(), count: 18 },
+        lastUpdatedBy: 'System'
+      });
+    }
+
     for (const cat of defaultCategories) {
       const existing = await Category.findByPk(cat.id);
       if (!existing) {
