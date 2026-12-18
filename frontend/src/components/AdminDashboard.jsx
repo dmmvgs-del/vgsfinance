@@ -1694,54 +1694,6 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         {activeAdminTab === 'leads' && (
           <div className="space-y-6">
 
-            {/* Visual 5-Stage Pipeline Stepper */}
-            <div className="bg-white border border-slate-200 p-5 rounded-3xl space-y-3 shadow-xl">
-              <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-wider">
-                <span>Step-by-Step Loan Request Status</span>
-                <span className="text-[#0A5C80]">Click any step below to filter requests</span>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                {phase4Stages.map((st, idx) => {
-                  const count = leads.filter(l => {
-                    if (st.key === 'NEW_ENQUIRY') return ['NEW_ENQUIRY', 'NEW'].includes(l.status);
-                    if (st.key === 'CONTACTED') return l.status === 'CONTACTED';
-                    if (st.key === 'FOLLOW_UP') return l.status === 'FOLLOW_UP';
-                    if (st.key === 'PROCESSING') return ['PROCESSING', 'DOCUMENT_COLLECTION', 'DOCUMENT_PROCESSING'].includes(l.status);
-                    if (st.key === 'COMPLETED_CLOSED') return ['COMPLETED_CLOSED', 'CONVERTED_DISBURSED'].includes(l.status);
-                    return false;
-                  }).length;
-
-                  const isSelected = statusFilter === st.key;
-
-                  return (
-                    <button
-                      key={st.key}
-                      onClick={() => setStatusFilter(isSelected ? 'ALL' : st.key)}
-                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden ${isSelected
-                        ? 'bg-slate-50 border-emerald-400 shadow-lg shadow-emerald-500/10'
-                        : 'bg-white/50 border-slate-200 hover:border-slate-300'
-                        }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xl">{st.icon}</span>
-                        <span className={`text-sm font-black px-2 py-0.5 rounded-full ${isSelected ? 'bg-emerald-500 text-white' : 'bg-slate-50 text-slate-700'
-                          }`}>
-                          {count}
-                        </span>
-                      </div>
-                      <div className="font-bold text-slate-900 text-xs mt-2 truncate">{st.label}</div>
-                      {idx < 4 && (
-                        <div className="hidden sm:block absolute right-1 top-1/2 -translate-y-1/2 text-slate-700 font-bold text-xs">
-                          ➔
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
             {/* Filter, Search & Status Bar */}
             <div className="flex flex-col sm:flex-row justify-between gap-3 bg-white border border-slate-200 p-4 rounded-2xl">
               <div className="flex flex-wrap items-center gap-2">
