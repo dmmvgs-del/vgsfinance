@@ -107,6 +107,39 @@ function ensureSchema(PDO $pdo) {
             $pdo->exec("DELETE FROM `categories` WHERE `id` NOT IN ('cat-personal','cat-business','cat-home','cat-car','cat-gold','cat-education','cat-mortgage','cat-lap','cat-professional','cat-doctor','cat-equipment','cat-commercial-vehicle','cat-working-capital','cat-sep','cat-construction-equipment','cat-school-funding','cat-insurance','cat-other')");
             $pdo->prepare("INSERT INTO `website_contents` (`key`,`section`,`title`,`content`,`lastUpdatedBy`) VALUES ('sync_18_loans_v1','system','18 Loans Canonical Sync','{\"count\":18}','System')")->execute();
         }
+
+        // One-time sync of exact user-side loan names & content into MySQL products & categories
+        $namesChk = $pdo->prepare("SELECT `key` FROM `website_contents` WHERE `key`='sync_18_names_v2' LIMIT 1");
+        $namesChk->execute();
+        if (!$namesChk->fetch()) {
+            $canonicalLoans = [
+                ['prod-personal-express', 'cat-personal', 'Personal Loan', 'Pan-India personal loans (min ₹12K salary, bank credit only) from ₹1,00,000 to ₹1 Crore.', 10.5, 100000, 10000000],
+                ['prod-business-growth', 'cat-business', 'Business Loan', 'Collateral-free trade financing, inventory restocking, and retail enterprise expansion.', 11.5, 200000, 5000000],
+                ['prod-home-prime', 'cat-home', 'Home Loan', 'Competitive housing purchase, flat construction, and plot loan solutions with tax benefits.', 8.4, 500000, 15000000],
+                ['prod-car-express', 'cat-car', 'Car Loan', 'Fast-track financing for new and pre-owned personal cars with dealer tie-up discounts.', 8.85, 100000, 5000000],
+                ['prod-gold-instant', 'cat-gold', 'Gold Loan', 'Instant 15-minute cash or NEFT against gold jewelry with bank locker grade security.', 8.5, 25000, 3000000],
+                ['prod-education-global', 'cat-education', 'Education Loan', '100% course fee and living costs coverage for university studies in India and 30+ countries.', 9.25, 200000, 10000000],
+                ['prod-mortgage-prime', 'cat-mortgage', 'Mortgage Loan', 'Structured high-ticket real estate mortgage lines against residential or commercial assets.', 9.0, 1000000, 50000000],
+                ['prod-lap-prime', 'cat-lap', 'Loan Against Property (LAP)', 'Unlock locked equity from your residential or commercial real estate at lower rates.', 9.15, 500000, 30000000],
+                ['prod-prof-ca', 'cat-professional', 'Professional Loan', 'Unsecured customized credit lines for practicing Chartered Accountants, CS, and Architects.', 10.75, 200000, 4000000],
+                ['prod-doctor-med', 'cat-doctor', 'Doctor Loan', 'Pre-approved high-ticket funding for Doctors, Dentists, and Surgeons for clinic expansion.', 9.99, 200000, 7500000],
+                ['prod-equip-mfg', 'cat-equipment', 'Equipment Loan', 'Finance industrial machinery, diagnostic systems, and manufacturing plant tools.', 10.95, 500000, 30000000],
+                ['prod-cv-fleet', 'cat-commercial-vehicle', 'Commercial Vehicle Loan', 'Affordable financing for heavy trucks, buses, tippers, tankers, and light commercial vehicles.', 10.5, 300000, 15000000],
+                ['prod-wc-revolving', 'cat-working-capital', 'Working Capital Loan', 'Revolving Cash Credit (CC) and Overdraft (OD) to maintain business liquidity and inventory.', 11.25, 500000, 50000000],
+                ['prod-sep-prime', 'cat-sep', 'Self-Employed Professional Loan', 'Quick unsecured funding for independent consultants, engineers, tech leads, and designers.', 11.75, 100000, 3000000],
+                ['prod-ce-heavy', 'cat-construction-equipment', 'Construction Equipment Loan', 'Asset loans for excavators, road rollers, cranes, backhoe loaders, and heavy earthmovers.', 10.75, 1000000, 50000000],
+                ['prod-school-funding', 'cat-school-funding', 'School Funding Loan', 'Institutional financing for K-12 schools, smart classrooms, science labs, and school bus fleets.', 9.75, 500000, 100000000],
+                ['prod-insurance-shield', 'cat-insurance', 'Insurance', 'Term Life, Cashless Health, Motor Zero-Dep, and Loan & Property Protection plans.', 0.0, 100000, 50000000],
+                ['prod-other-bt', 'cat-other', 'Other Financial Products', 'Debt consolidation, balance transfers with top-up, microfinance, and bespoke credit products.', 9.75, 100000, 10000000]
+            ];
+            $upProd = $pdo->prepare("UPDATE `products` SET `name`=?, `tagline`=?, `interestRate`=?, `minAmount`=?, `maxAmount`=? WHERE `id`=?");
+            $upCat = $pdo->prepare("UPDATE `categories` SET `name`=?, `description`=? WHERE `id`=?");
+            foreach ($canonicalLoans as $cl) {
+                $upProd->execute([$cl[2], $cl[3], $cl[4], $cl[5], $cl[6], $cl[0]]);
+                $upCat->execute([$cl[2], $cl[3], $cl[1]]);
+            }
+            $pdo->prepare("INSERT INTO `website_contents` (`key`,`section`,`title`,`content`,`lastUpdatedBy`) VALUES ('sync_18_names_v2','system','18 Loans Exact Names Sync','{\"count\":18}','System')")->execute();
+        }
     } catch (Exception $e) {}
 
     // Auto-seed `loans` table if empty so phpMyAdmin & Admin always show all VGS loans
