@@ -233,10 +233,24 @@ app.get('/api/products', async (req, res) => {
 
 app.post('/api/products', async (req, res) => {
   try {
-    const { name, categoryId, interestRate, minAmount, maxAmount, minTenure, maxTenure, tagline } = req.body;
-    if (!name || !interestRate || !minAmount || !maxAmount) {
+    const {
+      name, categoryId, interestRate, minAmount, maxAmount,
+      minTenure, maxTenure, tagline, processingFee, documentsRequired, features
+    } = req.body;
+    if (!name || interestRate === undefined || !minAmount || !maxAmount) {
       return res.status(400).json({ success: false, message: 'Please provide all mandatory product fields.' });
     }
+
+    const parsedDocs = Array.isArray(documentsRequired)
+      ? documentsRequired
+      : (typeof documentsRequired === 'string' && documentsRequired.trim()
+        ? documentsRequired.split(',').map((s) => s.trim()).filter(Boolean)
+        : ['Aadhaar & PAN Card', 'Income Proof', 'Bank Statement (6 months)']);
+    const parsedFeatures = Array.isArray(features)
+      ? features
+      : (typeof features === 'string' && features.trim()
+        ? features.split(',').map((s) => s.trim()).filter(Boolean)
+        : ['Quick Verification', 'Instant Approval']);
 
     const newProd = await Product.create({
       id: `prod-custom-${Date.now()}`,
@@ -248,10 +262,10 @@ app.post('/api/products', async (req, res) => {
       maxAmount: parseFloat(maxAmount),
       minTenure: parseInt(minTenure, 10) || 12,
       maxTenure: parseInt(maxTenure, 10) || 60,
-      processingFee: '1.5% + GST',
+      processingFee: processingFee || '1.5% + GST',
       eligibility: { minAge: 21, maxAge: 60, minIncome: 25000, minCibilScore: 680 },
-      documentsRequired: ['Aadhaar & PAN Card', 'Income Proof', 'Bank Statement (6 months)'],
-      features: ['Quick Verification', 'Instant Approval']
+      documentsRequired: parsedDocs,
+      features: parsedFeatures
     });
 
     res.status(201).json({ success: true, message: 'New loan product created and saved successfully!', data: newProd });
@@ -264,7 +278,17 @@ app.put('/api/products/:id', async (req, res) => {
   try {
     const prod = await Product.findByPk(req.params.id);
     if (!prod) return res.status(404).json({ success: false, message: 'Product not found.' });
-    const { name, categoryId, interestRate, minAmount, maxAmount, minTenure, maxTenure, tagline } = req.body;
+    const {
+      name, categoryId, interestRate, minAmount, maxAmount,
+      minTenure, maxTenure, tagline, processingFee, documentsRequired, features
+    } = req.body;
+    const parsedDocs = documentsRequired !== undefined
+      ? (Array.isArray(documentsRequired) ? documentsRequired : String(documentsRequired).split(',').map((s) => s.trim()).filter(Boolean))
+      : prod.documentsRequired;
+    const parsedFeatures = features !== undefined
+      ? (Array.isArray(features) ? features : String(features).split(',').map((s) => s.trim()).filter(Boolean))
+      : prod.features;
+
     await prod.update({
       name: name ?? prod.name,
       categoryId: categoryId ?? prod.categoryId,
@@ -273,7 +297,10 @@ app.put('/api/products/:id', async (req, res) => {
       minAmount: minAmount !== undefined ? parseFloat(minAmount) : prod.minAmount,
       maxAmount: maxAmount !== undefined ? parseFloat(maxAmount) : prod.maxAmount,
       minTenure: minTenure !== undefined ? parseInt(minTenure, 10) : prod.minTenure,
-      maxTenure: maxTenure !== undefined ? parseInt(maxTenure, 10) : prod.maxTenure
+      maxTenure: maxTenure !== undefined ? parseInt(maxTenure, 10) : prod.maxTenure,
+      processingFee: processingFee ?? prod.processingFee,
+      documentsRequired: parsedDocs,
+      features: parsedFeatures
     });
     res.json({ success: true, message: 'Loan product updated successfully.', data: prod });
   } catch (error) {

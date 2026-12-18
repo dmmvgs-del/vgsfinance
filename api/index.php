@@ -69,6 +69,8 @@ function ensureSchema(PDO $pdo) {
     try {
         $pdo->exec("INSERT INTO `categories` (`id`, `name`, `icon`, `description`) VALUES ('cat-school-funding', 'School & Education Funding Loan', '🏫', 'Dedicated infrastructure, campus expansion, smart-classroom, and institutional funding for schools & colleges.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`)");
         $pdo->exec("INSERT INTO `categories` (`id`, `name`, `icon`, `description`) VALUES ('cat-insurance', 'Insurance & Wealth Protection', '🛡️', 'Comprehensive Term Life, Health Insurance, Motor Cover, and Loan Shield protection plans.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`)");
+        $pdo->exec("INSERT INTO `products` (`id`, `categoryId`, `name`, `tagline`, `interestRate`, `minAmount`, `maxAmount`, `minTenure`, `maxTenure`, `processingFee`, `eligibility`, `documentsRequired`, `features`) VALUES ('prod-school-funding', 'cat-school-funding', 'VGS School & Campus Funding Loan', 'Infrastructure, smart classrooms, buses, and expansion loans for schools & trusts', 9.75, 500000, 50000000, 24, 180, '1.0% + GST', '{\"minAge\":25,\"maxAge\":65,\"minIncome\":100000,\"employmentType\":\"Educational Trust / Society / School Management\",\"minCibilScore\":700}', '[\"Trust Deed / Society Registration\",\"School Affiliation / Recognition Certificate\",\"3 Years Audited Financials\",\"12 Months Bank Statement\"]', '[\"Funding up to ₹5 Crores\",\"Moratorium up to 12 months\",\"Low institutional rates\"]') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`)");
+        $pdo->exec("INSERT INTO `products` (`id`, `categoryId`, `name`, `tagline`, `interestRate`, `minAmount`, `maxAmount`, `minTenure`, `maxTenure`, `processingFee`, `eligibility`, `documentsRequired`, `features`) VALUES ('prod-insurance-shield', 'cat-insurance', 'VGS Insurance & Wealth Protection', 'Term Life, Comprehensive Health, Motor & Loan Shield Protection Plans', 0.0, 100000, 100000000, 12, 360, 'Zero Fee', '{\"minAge\":18,\"maxAge\":65,\"minIncome\":15000,\"employmentType\":\"Salaried / Self-Employed / Families\",\"minCibilScore\":0}', '[\"Aadhaar Card & PAN Card\",\"Age Proof\",\"Nominee Details\"]', '[\"Instant Digital Policy\",\"Cashless Hospitalization\",\"Loan Liability Protection\"]') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`)");
     } catch (Exception $e) {}
 
     // Auto-seed `loans` table if empty so phpMyAdmin & Admin always show all VGS loans
@@ -293,24 +295,36 @@ if ($parts[0] === 'products') {
     if ($method === 'POST') {
         $b = getBody();
         $newId = 'prod-custom-' . time();
+        $docs = isset($b['documentsRequired'])
+            ? (is_array($b['documentsRequired']) ? $b['documentsRequired'] : array_values(array_filter(array_map('trim', explode(',', (string)$b['documentsRequired'])))))
+            : ['Aadhaar & PAN Card', 'Income Proof', 'Bank Statement (6 months)'];
+        $feats = isset($b['features'])
+            ? (is_array($b['features']) ? $b['features'] : array_values(array_filter(array_map('trim', explode(',', (string)$b['features'])))))
+            : ['Quick Verification', 'Instant Approval'];
         $pdo->prepare("INSERT INTO `products` (`id`,`categoryId`,`name`,`tagline`,`interestRate`,`minAmount`,`maxAmount`,`minTenure`,`maxTenure`,`processingFee`,`eligibility`,`documentsRequired`,`features`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
             ->execute([
                 $newId, $b['categoryId'] ?? 'cat-personal', $b['name'], $b['tagline'] ?? 'Tailored financing solution',
                 (float)$b['interestRate'], (float)$b['minAmount'], (float)$b['maxAmount'],
-                (int)($b['minTenure'] ?? 12), (int)($b['maxTenure'] ?? 60), '1.5% + GST',
+                (int)($b['minTenure'] ?? 12), (int)($b['maxTenure'] ?? 60), $b['processingFee'] ?? '1.5% + GST',
                 json_encode(['minAge' => 21, 'maxAge' => 60, 'minIncome' => 25000]),
-                json_encode(['Aadhaar & PAN Card', 'Income Proof', 'Bank Statement (6 months)']),
-                json_encode(['Quick Verification', 'Instant Approval'])
+                json_encode($docs),
+                json_encode($feats)
             ]);
         jsonOut(['success' => true, 'message' => 'Product created.', 'data' => ['id' => $newId]], 201);
     }
     if ($method === 'PUT' && $id) {
         $b = getBody();
-        $pdo->prepare("UPDATE `products` SET `name`=?, `categoryId`=?, `tagline`=?, `interestRate`=?, `minAmount`=?, `maxAmount`=?, `minTenure`=?, `maxTenure`=? WHERE `id`=?")
+        $docs = isset($b['documentsRequired'])
+            ? json_encode(is_array($b['documentsRequired']) ? $b['documentsRequired'] : array_values(array_filter(array_map('trim', explode(',', (string)$b['documentsRequired'])))))
+            : null;
+        $feats = isset($b['features'])
+            ? json_encode(is_array($b['features']) ? $b['features'] : array_values(array_filter(array_map('trim', explode(',', (string)$b['features'])))))
+            : null;
+        $pdo->prepare("UPDATE `products` SET `name`=?, `categoryId`=?, `tagline`=?, `interestRate`=?, `minAmount`=?, `maxAmount`=?, `minTenure`=?, `maxTenure`=?, `processingFee`=COALESCE(?, `processingFee`), `documentsRequired`=COALESCE(?, `documentsRequired`), `features`=COALESCE(?, `features`) WHERE `id`=?")
             ->execute([
                 $b['name'], $b['categoryId'], $b['tagline'] ?? '',
                 (float)$b['interestRate'], (float)$b['minAmount'], (float)$b['maxAmount'],
-                (int)$b['minTenure'], (int)$b['maxTenure'], $id
+                (int)$b['minTenure'], (int)$b['maxTenure'], $b['processingFee'] ?? null, $docs, $feats, $id
             ]);
         jsonOut(['success' => true, 'message' => 'Product updated.']);
     }

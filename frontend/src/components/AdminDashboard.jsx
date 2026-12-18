@@ -133,7 +133,10 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     maxAmount: 1500000,
     minTenure: 12,
     maxTenure: 60,
-    tagline: ''
+    tagline: '',
+    processingFee: '1.5% + GST',
+    documentsRequired: 'Aadhaar Card & PAN Card, Income Proof, 6 Months Bank Statement',
+    features: 'Quick Verification, Instant Approval'
   });
 
   const [showAddCategory, setShowAddCategory] = useState(false);
@@ -2155,10 +2158,10 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     <tr>
                       <th className="px-4 py-3">Main Loan Product</th>
                       <th className="px-4 py-3">Category</th>
-                      <th className="px-4 py-3">Sub-Loans / Specialized Variants</th>
-                      <th className="px-4 py-3">Interest Rate</th>
-                      <th className="px-4 py-3">Sanction Limit</th>
-                      <th className="px-4 py-3">Tenure</th>
+                      <th className="px-4 py-3">Sub-Loans / Variants</th>
+                      <th className="px-4 py-3">Rate & Fee</th>
+                      <th className="px-4 py-3">Limits & Tenure</th>
+                      <th className="px-4 py-3">Required Documents & Features</th>
                       <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
@@ -2190,15 +2193,28 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                             </div>
                           </td>
                           <td className="px-4 py-3.5 whitespace-nowrap">
-                            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-black">
+                            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-black inline-block">
                               {p.interestRate}% p.a.
                             </span>
+                            <div className="text-[10px] text-slate-500 mt-1 font-semibold">
+                              Fee: {p.processingFee || '1.5% + GST'}
+                            </div>
                           </td>
-                          <td className="px-4 py-3.5 whitespace-nowrap font-bold text-slate-900">
-                            {formatCurrency(p.minAmount)} - {formatCurrency(p.maxAmount)}
+                          <td className="px-4 py-3.5 whitespace-nowrap">
+                            <div className="font-bold text-slate-900">{formatCurrency(p.minAmount)} - {formatCurrency(p.maxAmount)}</div>
+                            <div className="text-[11px] font-bold text-[#0A5C80] mt-0.5">{p.minTenure} - {p.maxTenure} Months</div>
                           </td>
-                          <td className="px-4 py-3.5 whitespace-nowrap font-bold text-[#0A5C80]">
-                            {p.minTenure} - {p.maxTenure} Months
+                          <td className="px-4 py-3.5 min-w-[220px] max-w-[280px]">
+                            <div className="text-[10px] text-slate-600 space-y-0.5">
+                              <div>
+                                <span className="font-bold text-[#041E2B]">Docs: </span>
+                                {Array.isArray(p.documentsRequired) ? p.documentsRequired.join(', ') : (p.documentsRequired || 'Aadhaar, PAN, Bank Statement')}
+                              </div>
+                              <div>
+                                <span className="font-bold text-[#466E18]">Features: </span>
+                                {Array.isArray(p.features) ? p.features.join(', ') : (p.features || 'Fast Approval')}
+                              </div>
+                            </div>
                           </td>
                           <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                             <button
@@ -2207,12 +2223,15 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                                 setNewProductForm({
                                   name: p.name || '',
                                   categoryId: p.categoryId || 'cat-personal',
-                                  interestRate: p.interestRate || 11.5,
+                                  interestRate: p.interestRate ?? 11.5,
                                   minAmount: p.minAmount || 50000,
                                   maxAmount: p.maxAmount || 1500000,
                                   minTenure: p.minTenure || 12,
                                   maxTenure: p.maxTenure || 60,
-                                  tagline: p.tagline || ''
+                                  tagline: p.tagline || '',
+                                  processingFee: p.processingFee || '1.5% + GST',
+                                  documentsRequired: Array.isArray(p.documentsRequired) ? p.documentsRequired.join(', ') : (p.documentsRequired || ''),
+                                  features: Array.isArray(p.features) ? p.features.join(', ') : (p.features || '')
                                 });
                                 setShowAddProduct(true);
                               }}
@@ -4114,9 +4133,23 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   <input type="number" value={newProductForm.maxTenure} onChange={(e) => setNewProductForm({ ...newProductForm, maxTenure: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
                 </div>
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Tagline</label>
+                  <input type="text" value={newProductForm.tagline} onChange={(e) => setNewProductForm({ ...newProductForm, tagline: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Processing Fee</label>
+                  <input type="text" value={newProductForm.processingFee || ''} onChange={(e) => setNewProductForm({ ...newProductForm, processingFee: e.target.value })} placeholder="e.g. 1.5% + GST" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+              </div>
               <div>
-                <label className="font-bold text-slate-700 block mb-1">Tagline</label>
-                <input type="text" value={newProductForm.tagline} onChange={(e) => setNewProductForm({ ...newProductForm, tagline: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                <label className="font-bold text-slate-700 block mb-1">Documents Required (comma separated)</label>
+                <input type="text" value={newProductForm.documentsRequired || ''} onChange={(e) => setNewProductForm({ ...newProductForm, documentsRequired: e.target.value })} placeholder="Aadhaar Card, PAN Card, 6 Months Bank Statement" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Key Features (comma separated)</label>
+                <input type="text" value={newProductForm.features || ''} onChange={(e) => setNewProductForm({ ...newProductForm, features: e.target.value })} placeholder="Instant Approval, Zero Hidden Fees" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
               </div>
               <div className="flex gap-2 pt-2">
                 <button type="button" onClick={() => setShowAddProduct(false)} className="w-1/3 py-2.5 rounded-xl bg-slate-100 font-bold text-slate-700 cursor-pointer">Cancel</button>

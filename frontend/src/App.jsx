@@ -260,7 +260,14 @@ function App() {
   const renderActiveView = () => {
     // If Admin view is active
     if (currentView === 'admin') {
-      return <AdminDashboard onSwitchToWebsite={() => handleSwitchView('website')} />;
+      return (
+        <AdminDashboard
+          onSwitchToWebsite={() => {
+            fetchLandingData();
+            handleSwitchView('website');
+          }}
+        />
+      );
     }
 
     // If Dedicated About Us Page view is active
