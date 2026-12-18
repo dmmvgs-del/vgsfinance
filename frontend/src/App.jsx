@@ -522,6 +522,7 @@ function App() {
           <ServicesPage
             categories={landingData.categories || []}
             products={landingData.products || []}
+            onSwitchView={handleSwitchView}
             onSwitchToHome={() => handleSwitchView('website')}
             onSwitchToAdmin={() => handleSwitchView('admin')}
             onSelectProduct={handleSelectProduct}

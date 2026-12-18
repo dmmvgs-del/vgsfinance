@@ -7,6 +7,7 @@ import logoImg from '../assets/Logo.jpeg';
 export default function ServicesPage({
   categories = [],
   products = [],
+  onSwitchView,
   onSwitchToHome,
   onSwitchToAdmin,
   onSelectProduct,
@@ -45,11 +46,16 @@ export default function ServicesPage({
   };
 
   const handleSwitchView = (view) => {
-    if (view === 'website') onSwitchToHome();
-    else if (view === 'admin') onSwitchToAdmin();
-    else if (view === 'services') {
+    if (view === 'services') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
+    if (onSwitchView) {
+      onSwitchView(view);
+      return;
+    }
+    if (view === 'website' && onSwitchToHome) onSwitchToHome();
+    else if (view === 'admin' && onSwitchToAdmin) onSwitchToAdmin();
   };
 
   return (
