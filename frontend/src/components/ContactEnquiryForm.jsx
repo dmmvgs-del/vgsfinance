@@ -72,6 +72,8 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
           fileData: reader.result
         }
       ]);
+      setErrors((prev) => ({ ...prev, documents: '' }));
+      setErrorMessage(null);
     };
     reader.readAsDataURL(file);
     e.target.value = '';
@@ -173,24 +175,27 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
       customerName: true,
       phone: true,
       email: true,
-      requestedAmount: true
+      requestedAmount: true,
+      documents: true
     });
 
     const phoneErr = validatePhone(formData.phone);
     const nameErr = validateName(formData.customerName);
     const emailErr = validateEmail(formData.email);
     const amountErr = validateAmount(formData.requestedAmount);
+    const docErr = attachedDocs.length === 0 ? 'Please upload at least one KYC / loan document before submitting.' : '';
 
     const newErrors = {
       phone: phoneErr,
       customerName: nameErr,
       email: emailErr,
-      requestedAmount: amountErr
+      requestedAmount: amountErr,
+      documents: docErr
     };
     setErrors(newErrors);
 
-    if (phoneErr || nameErr || emailErr || amountErr) {
-      setErrorMessage(`⚠️ Validation Error: ${nameErr || phoneErr || emailErr || amountErr}`);
+    if (phoneErr || nameErr || emailErr || amountErr || docErr) {
+      setErrorMessage(`⚠️ Validation Error: ${nameErr || phoneErr || emailErr || amountErr || docErr}`);
       return;
     }
 
@@ -201,17 +206,17 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
       const isPersonal = (formData.productName || '').toLowerCase().includes('personal');
       const personalMeta = isPersonal
         ? [
-            formData.currentAddress && `Current Address: ${formData.currentAddress}`,
-            formData.officeAddress && `Office Address: ${formData.officeAddress}`,
-            formData.workExperience && `Experience: ${formData.workExperience}`,
-            formData.existingEmi && `Already Paying EMI: ${formData.existingEmi}`,
-            (formData.ref1Name || formData.ref1Phone) &&
-              `Ref 1: ${formData.ref1Name || '-'} | ${formData.ref1Phone || '-'} | ${formData.ref1Location || '-'}`,
-            (formData.ref2Name || formData.ref2Phone) &&
-              `Ref 2: ${formData.ref2Name || '-'} | ${formData.ref2Phone || '-'} | ${formData.ref2Location || '-'}`
-          ]
-            .filter(Boolean)
-            .join(' • ')
+          formData.currentAddress && `Current Address: ${formData.currentAddress}`,
+          formData.officeAddress && `Office Address: ${formData.officeAddress}`,
+          formData.workExperience && `Experience: ${formData.workExperience}`,
+          formData.existingEmi && `Already Paying EMI: ${formData.existingEmi}`,
+          (formData.ref1Name || formData.ref1Phone) &&
+          `Ref 1: ${formData.ref1Name || '-'} | ${formData.ref1Phone || '-'} | ${formData.ref1Location || '-'}`,
+          (formData.ref2Name || formData.ref2Phone) &&
+          `Ref 2: ${formData.ref2Name || '-'} | ${formData.ref2Phone || '-'} | ${formData.ref2Location || '-'}`
+        ]
+          .filter(Boolean)
+          .join(' • ')
         : '';
 
       const payload = {
@@ -508,13 +513,12 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                           setTouched(prev => ({ ...prev, customerName: true }));
                           setErrors(prev => ({ ...prev, customerName: validateName(formData.customerName) }));
                         }}
-                        className={`w-full rounded-xl px-4 py-2.5 text-slate-900 text-sm font-medium focus:outline-none focus:bg-white transition-all ${
-                          touched.customerName && errors.customerName
+                        className={`w-full rounded-xl px-4 py-2.5 text-slate-900 text-sm font-medium focus:outline-none focus:bg-white transition-all ${touched.customerName && errors.customerName
                             ? 'border-2 border-rose-400 bg-rose-50/40 focus:border-rose-500'
                             : formData.customerName.trim().length >= 3 && !errors.customerName
-                            ? 'border border-emerald-500 bg-emerald-50/20'
-                            : 'border border-slate-200 bg-slate-50/70 focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10'
-                        }`}
+                              ? 'border border-emerald-500 bg-emerald-50/20'
+                              : 'border border-slate-200 bg-slate-50/70 focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10'
+                          }`}
                       />
                       {touched.customerName && errors.customerName && (
                         <p className="mt-1 text-[11px] font-medium text-rose-600">
@@ -530,11 +534,10 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                           <span>Mobile Number *</span>
                         </label>
                         {formData.phone ? (
-                          <span className={`text-[11px] font-bold ${
-                            formData.phone.length === 10 && /^[6-9]\d{9}$/.test(formData.phone)
+                          <span className={`text-[11px] font-bold ${formData.phone.length === 10 && /^[6-9]\d{9}$/.test(formData.phone)
                               ? 'text-emerald-600'
                               : 'text-amber-600'
-                          }`}>
+                            }`}>
                             {formData.phone.length === 10 && /^[6-9]\d{9}$/.test(formData.phone)
                               ? '✔ Valid 10-digit'
                               : `${formData.phone.length}/10 digits`}
@@ -560,13 +563,12 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                             setTouched(prev => ({ ...prev, phone: true }));
                             setErrors(prev => ({ ...prev, phone: validatePhone(formData.phone) }));
                           }}
-                          className={`w-full rounded-r-xl px-4 py-2.5 text-slate-900 text-sm font-semibold tracking-wider focus:outline-none focus:bg-white transition-all ${
-                            touched.phone && errors.phone
+                          className={`w-full rounded-r-xl px-4 py-2.5 text-slate-900 text-sm font-semibold tracking-wider focus:outline-none focus:bg-white transition-all ${touched.phone && errors.phone
                               ? 'border-2 border-rose-400 bg-rose-50/40 focus:border-rose-500'
                               : formData.phone.length === 10 && /^[6-9]\d{9}$/.test(formData.phone)
-                              ? 'border border-emerald-500 bg-emerald-50/20 text-emerald-900 font-bold'
-                              : 'border border-slate-200 bg-slate-50/70 focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10'
-                          }`}
+                                ? 'border border-emerald-500 bg-emerald-50/20 text-emerald-900 font-bold'
+                                : 'border border-slate-200 bg-slate-50/70 focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10'
+                            }`}
                         />
                         {formData.phone.length === 10 && /^[6-9]\d{9}$/.test(formData.phone) && (
                           <span className="absolute right-3 top-2.5 text-emerald-600 font-bold text-base pointer-events-none">
@@ -608,13 +610,12 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                           setTouched(prev => ({ ...prev, email: true }));
                           setErrors(prev => ({ ...prev, email: validateEmail(formData.email) }));
                         }}
-                        className={`w-full rounded-xl px-4 py-2.5 text-slate-900 text-sm focus:outline-none focus:bg-white transition-all ${
-                          touched.email && errors.email
+                        className={`w-full rounded-xl px-4 py-2.5 text-slate-900 text-sm focus:outline-none focus:bg-white transition-all ${touched.email && errors.email
                             ? 'border-2 border-rose-400 bg-rose-50/40 focus:border-rose-500'
                             : formData.email && !validateEmail(formData.email)
-                            ? 'border border-emerald-500 bg-emerald-50/20 text-emerald-900 font-semibold'
-                            : 'border border-slate-200 bg-slate-50/70 focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10'
-                        }`}
+                              ? 'border border-emerald-500 bg-emerald-50/20 text-emerald-900 font-semibold'
+                              : 'border border-slate-200 bg-slate-50/70 focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10'
+                          }`}
                       />
                       {touched.email && errors.email ? (
                         <p className="mt-1 text-[11px] font-medium text-rose-600">{errors.email}</p>
@@ -667,11 +668,10 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                             setTouched(prev => ({ ...prev, requestedAmount: true }));
                             setErrors(prev => ({ ...prev, requestedAmount: validateAmount(formData.requestedAmount) }));
                           }}
-                          className={`w-full rounded-xl pl-8 pr-4 py-2.5 text-slate-900 text-sm focus:outline-none focus:bg-white font-bold transition-all ${
-                            touched.requestedAmount && errors.requestedAmount
+                          className={`w-full rounded-xl pl-8 pr-4 py-2.5 text-slate-900 text-sm focus:outline-none focus:bg-white font-bold transition-all ${touched.requestedAmount && errors.requestedAmount
                               ? 'border-2 border-rose-400 bg-rose-50/40 focus:border-rose-500'
                               : 'border border-slate-200 bg-slate-50/70 focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10'
-                          }`}
+                            }`}
                         />
                       </div>
                       {touched.requestedAmount && errors.requestedAmount ? (
@@ -902,8 +902,8 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                         <option value="Office / Address Proof">Office / Address Proof</option>
                         <option value="Other Loan Document">Other Loan Document</option>
                       </select>
-                      <label className="w-full px-3.5 py-2 rounded-xl bg-white hover:bg-[#E8F5D4]/40 border border-dashed border-[#0A5C80]/50 text-[#0A5C80] text-xs font-bold text-center cursor-pointer transition-colors">
-                        + Choose File to Attach
+                      <label className={`w-full px-3.5 py-2 rounded-xl bg-white hover:bg-[#E8F5D4]/40 border border-dashed text-xs font-bold text-center cursor-pointer transition-colors ${touched.documents && errors.documents ? 'border-rose-500 text-rose-600 bg-rose-50/40' : 'border-[#0A5C80]/50 text-[#0A5C80]'}`}>
+                        + Choose File to Attach *
                         <input
                           type="file"
                           accept=".pdf,image/*"
@@ -912,6 +912,11 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                         />
                       </label>
                     </div>
+                    {touched.documents && errors.documents && (
+                      <p className="text-[11px] font-bold text-rose-600">
+                        ⚠️ {errors.documents}
+                      </p>
+                    )}
                     {attachedDocs.length > 0 && (
                       <div className="space-y-1.5">
                         {attachedDocs.map((d) => (
