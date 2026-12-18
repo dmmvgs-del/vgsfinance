@@ -19,6 +19,7 @@ import BrandPreloader from './components/BrandPreloader';
 import LoanProducts from './components/LoanProducts';
 import CustomerPortal from './components/CustomerPortal';
 import EmployeeDashboard from './components/EmployeeDashboard';
+import GallerySection from './components/GallerySection';
 import { API_BASE_URL } from './config/api';
 import logoImg from './assets/Logo.jpeg';
 
@@ -445,6 +446,7 @@ function App() {
           </div>
 
           <main className="flex-1 bg-white">
+            <GallerySection onApplyClick={() => handleSwitchView('contact')} />
             <LoanProducts
               products={landingData.products || []}
               categories={landingData.categories || []}
