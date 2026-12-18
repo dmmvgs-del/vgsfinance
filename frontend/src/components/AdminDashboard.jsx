@@ -1145,12 +1145,6 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           >
             🌐 View Website
           </button>
-          <button
-            onClick={handleLogout}
-            className="px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer flex items-center gap-1"
-          >
-            🔒 Sign Out
-          </button>
         </div>
       </div>
 
@@ -1306,16 +1300,25 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
             </nav>
           </div>
 
-          {/* Sidebar Footer Quick Summary */}
-          <div className="hidden lg:block p-3.5 rounded-2xl bg-white/10 border border-white/15 space-y-1.5 backdrop-blur-sm">
-            <div className="text-[10px] font-black uppercase tracking-wider text-[#9BE048]">
-              {isSuperAdmin ? 'VGS Admin Desk' : 'Employee Workspace'}
+          {/* Sidebar Footer Quick Summary & Sign Out */}
+          <div className="space-y-3">
+            <div className="hidden lg:block p-3.5 rounded-2xl bg-white/10 border border-white/15 space-y-1.5 backdrop-blur-sm">
+              <div className="text-[10px] font-black uppercase tracking-wider text-[#9BE048]">
+                {isSuperAdmin ? 'VGS Admin Desk' : 'Employee Workspace'}
+              </div>
+              <p className="text-[11px] text-white/80 leading-relaxed">
+                {isSuperAdmin
+                  ? 'Select any module from the sidebar to view and manage live records on the right.'
+                  : 'Handle customer loan requests, follow-ups, bank routing, and allowed KYC documents.'}
+              </p>
             </div>
-            <p className="text-[11px] text-white/80 leading-relaxed">
-              {isSuperAdmin
-                ? 'Select any module from the sidebar to view and manage live records on the right.'
-                : 'Handle customer loan requests, follow-ups, bank routing, and allowed KYC documents.'}
-            </p>
+            <button
+              onClick={handleLogout}
+              className="w-full px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-500/90 hover:bg-rose-600 text-white border border-rose-300/40 shadow-md cursor-pointer flex items-center justify-center gap-2 transition-colors"
+            >
+              <span>🔒</span>
+              <span>Sign Out</span>
+            </button>
           </div>
         </aside>
 
