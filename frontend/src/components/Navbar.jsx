@@ -133,8 +133,14 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
 
               <a
                 href="#about"
-                onClick={() => {
-                  if (currentView !== 'website') setCurrentView('website');
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (currentView !== 'website') {
+                    setCurrentView('website');
+                    setTimeout(() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }), 100);
+                  } else {
+                    document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+                  }
                 }}
                 className="hover:text-[#6EA928] transition-colors py-2"
               >
@@ -317,9 +323,15 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
             </a>
             <a
               href="#about"
-              onClick={() => {
+              onClick={(e) => {
+                e.preventDefault();
                 setMobileMenuOpen(false);
-                if (currentView !== 'website') setCurrentView('website');
+                if (currentView !== 'website') {
+                  setCurrentView('website');
+                  setTimeout(() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }), 100);
+                } else {
+                  document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
+                }
               }}
               className="block py-2 text-sm text-slate-300 font-medium"
             >
