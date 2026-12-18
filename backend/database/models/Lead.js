@@ -94,6 +94,31 @@ const Lead = sequelize.define('Lead', {
   disbursedDate: {
     type: DataTypes.STRING,
     allowNull: true
+  },
+  // Employee Verification & Recommendation Workflow
+  verificationStatus: {
+    type: DataTypes.STRING,
+    defaultValue: 'PENDING_VERIFICATION' // PENDING_VERIFICATION | DOCUMENTS_VERIFIED | ELIGIBLE | SENT_TO_ADMIN | ADMIN_APPROVED | ADMIN_REJECTED
+  },
+  employeeRecommendation: {
+    type: DataTypes.STRING,
+    defaultValue: 'NONE' // NONE | RECOMMEND_APPROVAL | RECOMMEND_REJECTION
+  },
+  employeeRemarks: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  eligibilityStatus: {
+    type: DataTypes.STRING,
+    defaultValue: 'PENDING' // PENDING | ELIGIBLE | BORDERLINE | NOT_ELIGIBLE
+  },
+  verifiedBy: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
+  verifiedAt: {
+    type: DataTypes.STRING,
+    allowNull: true
   }
 }, {
   tableName: 'loan_leads',

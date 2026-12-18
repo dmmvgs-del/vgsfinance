@@ -49,6 +49,18 @@ const CustomerDocument = sequelize.define('CustomerDocument', {
   reviewedByAdmin: {
     type: DataTypes.STRING,
     allowNull: true
+  },
+  verificationStatus: {
+    type: DataTypes.STRING,
+    defaultValue: 'PENDING' // PENDING | VERIFIED | REJECTED
+  },
+  verificationRemarks: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
+  verifiedBy: {
+    type: DataTypes.STRING,
+    allowNull: true
   }
 }, {
   tableName: 'customer_documents',

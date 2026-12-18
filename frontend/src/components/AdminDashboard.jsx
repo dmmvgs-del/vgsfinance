@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../config/api';
 import logoImg from '../assets/Logo.jpeg';
+import EmployeeDashboard from './EmployeeDashboard';
 
 export default function AdminDashboard({ onSwitchToWebsite }) {
   // Admin Authentication State
@@ -965,6 +966,22 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     return { mainLoan, subLoan, detailItems, rawNotes };
   };
 
+  const handleAdminFinalDecision = async (lead, decision) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/leads/${lead.id}/admin-final-decision`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision })
+      });
+      const data = await res.json();
+      if (data.success) {
+        fetchDashboardData();
+      }
+    } catch (err) {
+      console.error('Final decision error:', err);
+    }
+  };
+
   // If unauthenticated, render the Admin / Employee Login screen
   if (!isAuthenticated) {
     const handleSwitchLoginMode = (mode) => {
@@ -1128,6 +1145,16 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (!isSuperAdmin) {
+    return (
+      <EmployeeDashboard
+        currentUser={currentAdmin}
+        onSignOut={handleLogout}
+        onSwitchToWebsite={onSwitchToWebsite}
+      />
     );
   }
 
@@ -1965,7 +1992,33 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                                   Route to Bank ➔
                                 </button>
                               )}
-                              {['PROCESSING', 'DOCUMENT_COLLECTION'].includes(lead.status) && (
+                              {lead.verificationStatus === 'SENT_TO_ADMIN' && (
+                                <div className="mt-2 p-2 rounded-xl bg-purple-50 border border-purple-200 space-y-1.5">
+                                  <div className="text-[10px] font-black text-purple-800">
+                                    👔 Employee Review: {lead.employeeRecommendation === 'RECOMMEND_APPROVAL' ? '👍 Recommend Approval' : lead.employeeRecommendation === 'RECOMMEND_REJECTION' ? '👎 Recommend Rejection' : 'Submitted'}
+                                  </div>
+                                  {lead.employeeRemarks && (
+                                    <div className="text-[10px] text-slate-600 italic">"{lead.employeeRemarks}"</div>
+                                  )}
+                                  <div className="flex gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleAdminFinalDecision(lead, 'APPROVE')}
+                                      className="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer"
+                                    >
+                                      ✔ Final Approve
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleAdminFinalDecision(lead, 'REJECT')}
+                                      className="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold cursor-pointer"
+                                    >
+                                      ✕ Reject
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
+                              {['PROCESSING', 'DOCUMENT_COLLECTION'].includes(lead.status) && lead.verificationStatus !== 'SENT_TO_ADMIN' && (
                                 <button
                                   onClick={() => handleUpdateStatus(lead.id, 'COMPLETED_CLOSED')}
                                   className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 border border-emerald-500/30 font-bold text-[11px] cursor-pointer"

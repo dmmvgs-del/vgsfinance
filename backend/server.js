@@ -841,7 +841,7 @@ app.put('/api/leads/:id', async (req, res) => {
     if (!lead) return res.status(404).json({ success: false, message: 'Lead not found.' });
     const {
       customerName, phone, email, city, productName,
-      requestedAmount, employmentType, monthlyIncome, tenureMonths, status, notes
+      requestedAmount, employmentType, monthlyIncome, tenureMonths, status, notes, assignedTo
     } = req.body;
     await lead.update({
       customerName: customerName ?? lead.customerName,
@@ -854,9 +854,108 @@ app.put('/api/leads/:id', async (req, res) => {
       monthlyIncome: monthlyIncome !== undefined ? parseFloat(monthlyIncome) : lead.monthlyIncome,
       tenureMonths: tenureMonths !== undefined ? parseInt(tenureMonths, 10) : lead.tenureMonths,
       status: status ?? lead.status,
-      notes: notes !== undefined ? notes : lead.notes
+      notes: notes !== undefined ? notes : lead.notes,
+      assignedTo: assignedTo !== undefined ? assignedTo : lead.assignedTo
     });
     res.json({ success: true, message: 'Lead updated successfully.', data: lead });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// Employee Verification, Eligibility, Remarks & Send to Admin for Final Approval
+app.put('/api/leads/:id/employee-review', async (req, res) => {
+  try {
+    const lead = await Lead.findByPk(req.params.id);
+    if (!lead) return res.status(404).json({ success: false, message: 'Lead not found.' });
+
+    const {
+      assignedTo,
+      verificationStatus,
+      employeeRecommendation,
+      employeeRemarks,
+      eligibilityStatus,
+      verifiedBy,
+      status
+    } = req.body;
+
+    await lead.update({
+      assignedTo: assignedTo !== undefined ? assignedTo : lead.assignedTo,
+      verificationStatus: verificationStatus || lead.verificationStatus,
+      employeeRecommendation: employeeRecommendation || lead.employeeRecommendation,
+      employeeRemarks: employeeRemarks !== undefined ? employeeRemarks : lead.employeeRemarks,
+      eligibilityStatus: eligibilityStatus || lead.eligibilityStatus,
+      verifiedBy: verifiedBy || lead.verifiedBy,
+      verifiedAt: new Date().toISOString().split('T')[0],
+      status: status || (verificationStatus === 'SENT_TO_ADMIN' ? 'PROCESSING' : lead.status)
+    });
+
+    res.json({
+      success: true,
+      message: verificationStatus === 'SENT_TO_ADMIN'
+        ? 'Application verification completed and sent to Admin for Final Approval.'
+        : 'Employee verification review saved.',
+      data: lead
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// Admin Final Decision (Approve & Disburse -> Auto-create Loan for EMI Tracking, or Reject)
+app.put('/api/leads/:id/admin-final-decision', async (req, res) => {
+  try {
+    const lead = await Lead.findByPk(req.params.id);
+    if (!lead) return res.status(404).json({ success: false, message: 'Lead not found.' });
+
+    const { decision, adminRemarks, interestRate } = req.body; // decision: 'APPROVE' | 'REJECT'
+    if (decision === 'APPROVE') {
+      const amt = parseFloat(lead.sanctionedAmount || lead.requestedAmount || 0);
+      const rate = parseFloat(interestRate || lead.sanctionedRate || 10.5);
+      const tenure = parseInt(lead.tenureMonths || 36, 10);
+      const r = rate / 12 / 100;
+      const emi = r > 0 && tenure > 0
+        ? Math.round((amt * r * Math.pow(1 + r, tenure)) / (Math.pow(1 + r, tenure) - 1))
+        : (tenure > 0 ? Math.round(amt / tenure) : 0);
+
+      await lead.update({
+        verificationStatus: 'ADMIN_APPROVED',
+        status: 'COMPLETED_CLOSED',
+        sanctionedAmount: amt,
+        sanctionedRate: rate,
+        bankRemarks: adminRemarks || lead.bankRemarks,
+        disbursedDate: new Date().toISOString().split('T')[0]
+      });
+
+      const existingLoan = await Loan.findOne({
+        where: { phone: lead.phone, loanType: lead.productName, amount: amt }
+      });
+      if (!existingLoan) {
+        await Loan.create({
+          id: `LN-${Date.now().toString().slice(-6)}`,
+          borrowerName: lead.customerName,
+          phone: lead.phone,
+          loanType: lead.productName,
+          amount: amt,
+          tenureMonths: tenure,
+          interestRate: rate,
+          monthlyEmi: emi,
+          status: 'ACTIVE',
+          appliedDate: new Date().toISOString().split('T')[0],
+          purpose: `Approved from ${lead.id}`,
+          emisPaid: 0
+        });
+      }
+
+      return res.json({ success: true, message: 'Application Final Approved & Loan Account Created.', data: lead });
+    } else {
+      await lead.update({
+        verificationStatus: 'ADMIN_REJECTED',
+        status: 'REJECTED',
+        bankRemarks: adminRemarks || lead.bankRemarks
+      });
+      return res.json({ success: true, message: 'Application Rejected by Admin.', data: lead });
+    }
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -1614,6 +1713,25 @@ app.patch('/api/documents/:id/visibility', async (req, res) => {
         : 'Document is now HIDDEN from employees.',
       data: doc
     });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// Employee Document Verification (VERIFIED | REJECTED | PENDING)
+app.put('/api/documents/:id/verify', async (req, res) => {
+  try {
+    const { verificationStatus, verificationRemarks, verifiedBy } = req.body;
+    const doc = await CustomerDocument.findByPk(req.params.id);
+    if (!doc) return res.status(404).json({ success: false, message: 'Document not found.' });
+
+    await doc.update({
+      verificationStatus: verificationStatus || 'VERIFIED',
+      verificationRemarks: verificationRemarks !== undefined ? verificationRemarks : doc.verificationRemarks,
+      verifiedBy: verifiedBy || doc.verifiedBy || 'Loan Officer'
+    });
+
+    res.json({ success: true, message: `Document marked as ${doc.verificationStatus}.`, data: doc });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

@@ -49,12 +49,24 @@ function ensureSchema(PDO $pdo) {
         `updatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
-    // Ensure leads.notes column exists
+    // Ensure leads.notes and employee verification columns exist
     try {
         $cols = $pdo->query("SHOW COLUMNS FROM `leads`")->fetchAll(PDO::FETCH_COLUMN);
-        if (!in_array('notes', $cols)) {
-            $pdo->exec("ALTER TABLE `leads` ADD COLUMN `notes` TEXT DEFAULT NULL");
-        }
+        if (!in_array('notes', $cols)) $pdo->exec("ALTER TABLE `leads` ADD COLUMN `notes` TEXT DEFAULT NULL");
+        if (!in_array('verificationStatus', $cols)) $pdo->exec("ALTER TABLE `leads` ADD COLUMN `verificationStatus` VARCHAR(60) DEFAULT 'PENDING_VERIFICATION'");
+        if (!in_array('employeeRecommendation', $cols)) $pdo->exec("ALTER TABLE `leads` ADD COLUMN `employeeRecommendation` VARCHAR(60) DEFAULT 'NONE'");
+        if (!in_array('employeeRemarks', $cols)) $pdo->exec("ALTER TABLE `leads` ADD COLUMN `employeeRemarks` TEXT DEFAULT NULL");
+        if (!in_array('eligibilityStatus', $cols)) $pdo->exec("ALTER TABLE `leads` ADD COLUMN `eligibilityStatus` VARCHAR(40) DEFAULT 'PENDING'");
+        if (!in_array('verifiedBy', $cols)) $pdo->exec("ALTER TABLE `leads` ADD COLUMN `verifiedBy` VARCHAR(255) DEFAULT NULL");
+        if (!in_array('verifiedAt', $cols)) $pdo->exec("ALTER TABLE `leads` ADD COLUMN `verifiedAt` VARCHAR(40) DEFAULT NULL");
+    } catch (Exception $e) {}
+
+    // Ensure customer_documents verification columns exist
+    try {
+        $dcols = $pdo->query("SHOW COLUMNS FROM `customer_documents`")->fetchAll(PDO::FETCH_COLUMN);
+        if (!in_array('verificationStatus', $dcols)) $pdo->exec("ALTER TABLE `customer_documents` ADD COLUMN `verificationStatus` VARCHAR(40) DEFAULT 'PENDING'");
+        if (!in_array('verificationRemarks', $dcols)) $pdo->exec("ALTER TABLE `customer_documents` ADD COLUMN `verificationRemarks` TEXT DEFAULT NULL");
+        if (!in_array('verifiedBy', $dcols)) $pdo->exec("ALTER TABLE `customer_documents` ADD COLUMN `verifiedBy` VARCHAR(255) DEFAULT NULL");
     } catch (Exception $e) {}
 
     // Ensure admin_users.permissions column exists
@@ -574,6 +586,48 @@ if ($parts[0] === 'leads') {
         jsonOut(['success' => true, 'message' => 'Bank routing updated.']);
     }
 
+    if ($sub1 && $sub2 === 'employee-review' && $method === 'PUT') {
+        $b = getBody();
+        $vStatus = $b['verificationStatus'] ?? 'PENDING_VERIFICATION';
+        $leadStatus = $b['status'] ?? ($vStatus === 'SENT_TO_ADMIN' ? 'PROCESSING' : null);
+        if ($leadStatus) {
+            $pdo->prepare("UPDATE `leads` SET `assignedTo`=COALESCE(?, `assignedTo`), `verificationStatus`=?, `employeeRecommendation`=?, `employeeRemarks`=?, `eligibilityStatus`=?, `verifiedBy`=?, `verifiedAt`=?, `status`=? WHERE `id`=?")
+                ->execute([$b['assignedTo'] ?? null, $vStatus, $b['employeeRecommendation'] ?? 'NONE', $b['employeeRemarks'] ?? null, $b['eligibilityStatus'] ?? 'PENDING', $b['verifiedBy'] ?? null, date('Y-m-d'), $leadStatus, $sub1]);
+        } else {
+            $pdo->prepare("UPDATE `leads` SET `assignedTo`=COALESCE(?, `assignedTo`), `verificationStatus`=?, `employeeRecommendation`=?, `employeeRemarks`=?, `eligibilityStatus`=?, `verifiedBy`=?, `verifiedAt`=? WHERE `id`=?")
+                ->execute([$b['assignedTo'] ?? null, $vStatus, $b['employeeRecommendation'] ?? 'NONE', $b['employeeRemarks'] ?? null, $b['eligibilityStatus'] ?? 'PENDING', $b['verifiedBy'] ?? null, date('Y-m-d'), $sub1]);
+        }
+        jsonOut(['success' => true, 'message' => $vStatus === 'SENT_TO_ADMIN' ? 'Sent to Admin for Final Approval.' : 'Employee review saved.']);
+    }
+
+    if ($sub1 && $sub2 === 'admin-final-decision' && $method === 'PUT') {
+        $b = getBody();
+        $decision = $b['decision'] ?? 'REJECT';
+        $st = $pdo->prepare("SELECT * FROM `leads` WHERE `id`=? LIMIT 1");
+        $st->execute([$sub1]);
+        $lead = $st->fetch();
+        if (!$lead) jsonOut(['success' => false, 'message' => 'Lead not found.'], 404);
+        if ($decision === 'APPROVE') {
+            $amt = (float)($lead['sanctionedAmount'] ?: $lead['requestedAmount']);
+            $rate = (float)($b['interestRate'] ?? ($lead['sanctionedRate'] ?: 10.5));
+            $tenure = (int)($lead['tenureMonths'] ?: 36);
+            $pdo->prepare("UPDATE `leads` SET `verificationStatus`='ADMIN_APPROVED', `status`='COMPLETED_CLOSED', `sanctionedAmount`=?, `sanctionedRate`=?, `bankRemarks`=?, `disbursedDate`=? WHERE `id`=?")
+                ->execute([$amt, $rate, $b['adminRemarks'] ?? $lead['bankRemarks'], date('Y-m-d'), $sub1]);
+            $chk = $pdo->prepare("SELECT `id` FROM `loans` WHERE `leadId`=? LIMIT 1");
+            $chk->execute([$sub1]);
+            if (!$chk->fetch()) {
+                $lnId = 'LN-' . substr((string)time(), -6);
+                $pdo->prepare("INSERT INTO `loans` (`id`,`leadId`,`customerId`,`loanType`,`amount`,`interestRate`,`tenureMonths`,`status`,`disbursalDate`,`emisPaid`) VALUES (?,?,?,?,?,?,?,?,?,0)")
+                    ->execute([$lnId, $sub1, $lead['customerId'] ?? null, $lead['productName'], $amt, $rate, $tenure, 'ACTIVE', date('Y-m-d')]);
+            }
+            jsonOut(['success' => true, 'message' => 'Application Final Approved & Loan Account Created.']);
+        } else {
+            $pdo->prepare("UPDATE `leads` SET `verificationStatus`='ADMIN_REJECTED', `status`='REJECTED', `bankRemarks`=? WHERE `id`=?")
+                ->execute([$b['adminRemarks'] ?? $lead['bankRemarks'], $sub1]);
+            jsonOut(['success' => true, 'message' => 'Application Rejected by Admin.']);
+        }
+    }
+
     if ($sub1 && !$sub2 && $method === 'PUT') {
         $b = getBody();
         $pdo->prepare("UPDATE `leads` SET `customerName`=?, `phone`=?, `email`=?, `city`=?, `productName`=?, `requestedAmount`=?, `employmentType`=?, `monthlyIncome`=?, `tenureMonths`=?, `status`=?, `notes`=? WHERE `id`=?")
@@ -703,6 +757,13 @@ if ($parts[0] === 'documents') {
         $pdo->prepare("UPDATE `customer_documents` SET `employeeVisible`=?, `reviewedByAdmin`=? WHERE `id`=?")
             ->execute([$vis, $b['reviewedByAdmin'] ?? 'Super Admin', $id]);
         jsonOut(['success' => true, 'message' => 'Document visibility updated.']);
+    }
+
+    if ($id && $sub === 'verify' && $method === 'PUT') {
+        $b = getBody();
+        $pdo->prepare("UPDATE `customer_documents` SET `verificationStatus`=?, `verificationRemarks`=?, `verifiedBy`=? WHERE `id`=?")
+            ->execute([$b['verificationStatus'] ?? 'VERIFIED', $b['verificationRemarks'] ?? null, $b['verifiedBy'] ?? 'Loan Officer', $id]);
+        jsonOut(['success' => true, 'message' => 'Document verification status updated.']);
     }
 
     if ($id && !$sub && $method === 'DELETE') {
