@@ -233,11 +233,25 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
   };
 
   const handleToggleEmployeeDocPermission = async (staffUser) => {
-    const existingPerms = Array.isArray(staffUser.permissions) ? staffUser.permissions : ['LEADS_VIEW', 'LEADS_UPDATE'];
+    let existingPerms = ['LEADS_VIEW', 'LEADS_UPDATE'];
+    if (Array.isArray(staffUser.permissions)) {
+      existingPerms = staffUser.permissions;
+    } else if (typeof staffUser.permissions === 'string') {
+      try {
+        const parsed = JSON.parse(staffUser.permissions);
+        if (Array.isArray(parsed)) existingPerms = parsed;
+      } catch {}
+    }
     const hasDocAccess = existingPerms.includes('VIEW_DOCUMENTS') || existingPerms.includes('ALL');
     const updatedPerms = hasDocAccess
       ? existingPerms.filter((p) => p !== 'VIEW_DOCUMENTS' && p !== 'ALL')
       : [...existingPerms, 'VIEW_DOCUMENTS'];
+
+    // Optimistic UI update
+    setAdminUsers((prev) =>
+      prev.map((item) => (item.id === staffUser.id ? { ...item, permissions: updatedPerms } : item))
+    );
+
     try {
       const res = await fetch(`${API_BASE_URL}/api/admin/users/${staffUser.id}/status`, {
         method: 'PATCH',
@@ -249,6 +263,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
       }
     } catch (err) {
       console.error('Employee permission update error:', err);
+      fetchAdminData();
     }
   };
 
@@ -2923,9 +2938,20 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                               </span>
                             </td>
                             <td className="px-4 py-3">
-                              <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${canViewDocs ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}`}>
-                                {canViewDocs ? '👁️ Allowed to View' : '🔒 Blocked by Admin'}
-                              </span>
+                              {isTopAdmin ? (
+                                <span className="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200">
+                                  👁️ Full Access (Admin)
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleEmployeeDocPermission(u)}
+                                  title="Click to toggle Customer Documents viewing access for this employee"
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition-all ${canViewDocs ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'}`}
+                                >
+                                  {canViewDocs ? '👁️ Allowed to View' : '🔒 Blocked by Admin'}
+                                </button>
+                              )}
                             </td>
                             <td className="px-4 py-3 text-right">
                               {isTopAdmin ? (
