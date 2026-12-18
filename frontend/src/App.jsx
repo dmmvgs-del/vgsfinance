@@ -17,6 +17,7 @@ import ServicesPage from './components/ServicesPage';
 import WhatsAppStickyButton from './components/WhatsAppStickyButton';
 import BrandPreloader from './components/BrandPreloader';
 import LoanProducts from './components/LoanProducts';
+import CustomerPortal from './components/CustomerPortal';
 import { API_BASE_URL } from './config/api';
 import logoImg from './assets/Logo.jpeg';
 
@@ -117,6 +118,7 @@ function App() {
     const search = window.location.search.toLowerCase();
 
     if (path === '/admin' || hash === '#admin' || search.includes('view=admin')) return 'admin';
+    if (path === '/customer' || hash === '#customer' || search.includes('view=customer')) return 'customer';
     if (path === '/services' || hash === '#services' || search.includes('view=services')) return 'services';
     if (path === '/about' || hash === '#about' || search.includes('view=about')) return 'about';
     if (path === '/contact' || hash === '#contact' || hash === '#contact-enquiry') return 'contact';
@@ -162,6 +164,7 @@ function App() {
     setCurrentView(view);
     const pathMap = {
       admin: '/admin',
+      customer: '/customer',
       services: '/services',
       about: '/about',
       contact: '/contact',
@@ -273,6 +276,17 @@ function App() {
             fetchLandingData();
             handleSwitchView('website');
           }}
+        />
+      );
+    }
+
+    if (currentView === 'customer') {
+      return (
+        <CustomerPortal
+          products={landingData.products || []}
+          categories={landingData.categories || []}
+          onBackToWebsite={() => handleSwitchView('website')}
+          onLeadSubmitted={fetchLandingData}
         />
       );
     }

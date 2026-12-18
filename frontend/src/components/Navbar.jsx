@@ -287,6 +287,15 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
                   <div className="absolute right-0 top-full mt-1 w-52 bg-[#041E2B] border border-[#0A5C80]/40 rounded-2xl p-2 shadow-2xl space-y-1 z-50 animate-scale-up">
                     <button
                       onClick={() => {
+                        setLoginDropdownOpen(false);
+                        setCurrentView('customer');
+                      }}
+                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-white hover:bg-[#0A5C80]/30 transition-colors flex items-center gap-2 cursor-pointer"
+                    >
+                      <span>👤</span> Customer Login / Portal
+                    </button>
+                    <button
+                      onClick={() => {
                         sessionStorage.setItem('vgs_login_mode', 'admin');
                         setLoginDropdownOpen(false);
                         setCurrentView('admin');
@@ -397,6 +406,16 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
               className={`block w-full text-left py-2 text-sm font-medium ${currentView === 'calculator' ? 'text-[#6EA928] font-bold' : 'text-slate-300'}`}
             >
               EMI Calculator
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setCurrentView('customer');
+              }}
+              className={`block w-full text-left py-2 text-sm font-bold ${currentView === 'customer' ? 'text-[#6EA928]' : 'text-white'}`}
+            >
+              👤 Customer Login / Portal
             </button>
 
             {/* Mobile Tracker Button */}

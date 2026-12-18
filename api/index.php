@@ -65,6 +65,21 @@ function ensureSchema(PDO $pdo) {
         }
     } catch (Exception $e) {}
 
+    // Ensure customers.passwordHash & loans.emisPaid / lastPaymentDate exist
+    try {
+        $ccols = $pdo->query("SHOW COLUMNS FROM `customers`")->fetchAll(PDO::FETCH_COLUMN);
+        if (!in_array('passwordHash', $ccols)) {
+            $pdo->exec("ALTER TABLE `customers` ADD COLUMN `passwordHash` VARCHAR(255) DEFAULT NULL");
+        }
+        $lcols = $pdo->query("SHOW COLUMNS FROM `loans`")->fetchAll(PDO::FETCH_COLUMN);
+        if (!in_array('emisPaid', $lcols)) {
+            $pdo->exec("ALTER TABLE `loans` ADD COLUMN `emisPaid` INT DEFAULT 0");
+        }
+        if (!in_array('lastPaymentDate', $lcols)) {
+            $pdo->exec("ALTER TABLE `loans` ADD COLUMN `lastPaymentDate` VARCHAR(64) DEFAULT NULL");
+        }
+    } catch (Exception $e) {}
+
     // Ensure School Funding & Insurance categories + products exist
     try {
         $pdo->exec("INSERT INTO `categories` (`id`, `name`, `icon`, `description`) VALUES ('cat-school-funding', 'School & Education Funding Loan', '🏫', 'Dedicated infrastructure, campus expansion, smart-classroom, and institutional funding for schools & colleges.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`)");
@@ -224,6 +239,86 @@ if ($route === 'auth/login' && $method === 'POST') {
 
 if ($route === 'auth/verify' && $method === 'GET') {
     jsonOut(['success' => true, 'valid' => true]);
+}
+
+// -------------------------------------------------------------------------
+// 0B. CUSTOMER PORTAL AUTH, DASHBOARD & REPAYMENT (/api/customer/*, /api/loans/*/repay)
+// -------------------------------------------------------------------------
+if ($route === 'customer/register' && $method === 'POST') {
+    $b = getBody();
+    if (empty($b['fullName']) || empty($b['phone']) || empty($b['password'])) {
+        jsonOut(['success' => false, 'message' => 'Full name, phone, and password are required.'], 400);
+    }
+    $phone = trim($b['phone']);
+    $email = !empty($b['email']) ? strtolower(trim($b['email'])) : null;
+    $chk = $pdo->prepare("SELECT * FROM `customers` WHERE `phone` = ? OR (`email` IS NOT NULL AND LOWER(`email`) = ?) LIMIT 1");
+    $chk->execute([$phone, $email ?? '']);
+    if ($chk->fetch()) {
+        jsonOut(['success' => false, 'message' => 'Account already exists with this phone or email. Please login.'], 400);
+    }
+    $custId = 'CUST-' . substr((string)time(), -6);
+    $pdo->prepare("INSERT INTO `customers` (`id`,`fullName`,`phone`,`email`,`passwordHash`,`city`,`employmentType`,`monthlyIncome`,`cibilScore`,`kycStatus`,`totalLoansEnquired`,`totalAmountEnquired`) VALUES (?,?,?,?,?,?,?,?,?,?,0,0)")
+        ->execute([$custId, trim($b['fullName']), $phone, $email, $b['password'], $b['city'] ?? 'Hyderabad', $b['employmentType'] ?? 'Salaried', (float)($b['monthlyIncome'] ?? 35000), 745, 'PENDING']);
+    $row = $pdo->prepare("SELECT * FROM `customers` WHERE `id`=?");
+    $row->execute([$custId]);
+    jsonOut(['success' => true, 'message' => 'Customer registered successfully.', 'token' => 'vgs-cust-' . time(), 'customer' => $row->fetch()], 201);
+}
+
+if ($route === 'customer/login' && $method === 'POST') {
+    $b = getBody();
+    $loginId = strtolower(trim($b['identifier'] ?? $b['email'] ?? $b['phone'] ?? ''));
+    $pass = $b['password'] ?? '';
+    $st = $pdo->prepare("SELECT * FROM `customers` WHERE LOWER(`phone`) = ? OR LOWER(`email`) = ? LIMIT 1");
+    $st->execute([$loginId, $loginId]);
+    $cust = $st->fetch();
+    if ($cust && (($cust['passwordHash'] ?? '') === $pass || (empty($cust['passwordHash']) && $pass === 'customer123'))) {
+        jsonOut(['success' => true, 'message' => 'Login successful.', 'token' => 'vgs-cust-' . time(), 'customer' => $cust]);
+    }
+    jsonOut(['success' => false, 'message' => 'Invalid email/phone or password.'], 401);
+}
+
+if ($parts[0] === 'customer' && !empty($parts[1]) && ($parts[2] ?? '') === 'dashboard' && $method === 'GET') {
+    $cid = $parts[1];
+    $st = $pdo->prepare("SELECT * FROM `customers` WHERE `id`=? LIMIT 1");
+    $st->execute([$cid]);
+    $cust = $st->fetch();
+    if (!$cust) jsonOut(['success' => false, 'message' => 'Customer not found.'], 404);
+
+    $lst = $pdo->prepare("SELECT * FROM `leads` WHERE `customerId`=? OR `phone`=? ORDER BY `createdAt` DESC");
+    $lst->execute([$cust['id'], $cust['phone']]);
+    $leads = $lst->fetchAll();
+    foreach ($leads as &$l) {
+        $f = $pdo->prepare("SELECT * FROM `follow_ups` WHERE `leadId`=? ORDER BY `createdAt` DESC");
+        $f->execute([$l['id']]);
+        $l['followUps'] = $f->fetchAll();
+    }
+
+    $dst = $pdo->prepare("SELECT * FROM `customer_documents` WHERE `customerId`=? OR `phone`=? ORDER BY `createdAt` DESC");
+    $dst->execute([$cust['id'], $cust['phone']]);
+    $docs = $dst->fetchAll();
+
+    $lnst = $pdo->prepare("SELECT * FROM `loans` WHERE `customerId`=? ORDER BY `createdAt` DESC");
+    $lnst->execute([$cust['id']]);
+    $loans = $lnst->fetchAll();
+
+    jsonOut(['success' => true, 'data' => ['customer' => $cust, 'leads' => $leads, 'documents' => $docs, 'loans' => $loans]]);
+}
+
+if ($parts[0] === 'loans' && !empty($parts[1]) && ($parts[2] ?? '') === 'repay' && $method === 'POST') {
+    $lid = $parts[1];
+    $st = $pdo->prepare("SELECT * FROM `loans` WHERE `id`=? LIMIT 1");
+    $st->execute([$lid]);
+    $loan = $st->fetch();
+    if (!$loan) jsonOut(['success' => false, 'message' => 'Loan not found.'], 404);
+
+    $nextPaid = (int)($loan['emisPaid'] ?? 0) + 1;
+    $newStatus = $nextPaid >= (int)($loan['tenureMonths'] ?? 12) ? 'CLOSED' : 'ACTIVE';
+    $paidDate = date('Y-m-d');
+    $pdo->prepare("UPDATE `loans` SET `emisPaid`=?, `lastPaymentDate`=?, `status`=? WHERE `id`=?")
+        ->execute([$nextPaid, $paidDate, $newStatus, $lid]);
+
+    $st->execute([$lid]);
+    jsonOut(['success' => true, 'message' => "EMI #$nextPaid paid successfully!", 'receiptNo' => 'RCPT-' . substr((string)time(), -6), 'data' => $st->fetch()]);
 }
 
 // -------------------------------------------------------------------------

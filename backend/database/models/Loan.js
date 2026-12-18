@@ -45,6 +45,14 @@ const Loan = sequelize.define('Loan', {
   purpose: {
     type: DataTypes.STRING,
     defaultValue: 'General Purpose'
+  },
+  emisPaid: {
+    type: DataTypes.INTEGER,
+    defaultValue: 0
+  },
+  lastPaymentDate: {
+    type: DataTypes.STRING,
+    allowNull: true
   }
 }, {
   tableName: 'disbursed_loans',

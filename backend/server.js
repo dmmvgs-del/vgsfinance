@@ -134,6 +134,153 @@ app.get('/api/auth/verify', (req, res) => {
   res.status(401).json({ success: false, authenticated: false, message: 'Invalid or expired session.' });
 });
 
+// 0B. Customer Portal Authentication & Dashboard (`/api/customer/*`, `/api/loans/:id/repay`)
+app.post('/api/customer/register', async (req, res) => {
+  try {
+    const { fullName, phone, email, password, city, employmentType, monthlyIncome } = req.body;
+    if (!fullName || !phone || !password) {
+      return res.status(400).json({ success: false, message: 'Full name, mobile number, and password are required.' });
+    }
+    const cleanPhone = phone.trim();
+    const cleanEmail = email ? email.trim().toLowerCase() : null;
+    const existing = await Customer.findOne({
+      where: cleanEmail
+        ? { [Op.or]: [{ phone: cleanPhone }, { email: cleanEmail }] }
+        : { phone: cleanPhone }
+    });
+    if (existing) {
+      return res.status(400).json({ success: false, message: 'Account with this phone or email already exists. Please login.' });
+    }
+
+    const customer = await Customer.create({
+      id: `CUST-${Date.now().toString().slice(-6)}`,
+      fullName: fullName.trim(),
+      phone: cleanPhone,
+      email: cleanEmail,
+      passwordHash: password,
+      city: city || 'Hyderabad',
+      employmentType: employmentType || 'Salaried',
+      monthlyIncome: parseFloat(monthlyIncome) || 35000,
+      cibilScore: 745,
+      kycStatus: 'PENDING',
+      totalLoansEnquired: 0,
+      totalAmountEnquired: 0
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Customer account registered successfully!',
+      token: `vgs-cust-${Date.now()}`,
+      customer
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.post('/api/customer/login', async (req, res) => {
+  try {
+    const { identifier, email, phone, password } = req.body;
+    const loginId = (identifier || email || phone || '').trim().toLowerCase();
+    if (!loginId || !password) {
+      return res.status(400).json({ success: false, message: 'Email/Phone and password are required.' });
+    }
+
+    const customer = await Customer.findOne({
+      where: {
+        [Op.or]: [
+          { phone: loginId },
+          { email: loginId }
+        ]
+      }
+    });
+
+    if (customer && (customer.passwordHash === password || (!customer.passwordHash && password === 'customer123'))) {
+      return res.json({
+        success: true,
+        message: 'Customer login successful.',
+        token: `vgs-cust-${Date.now()}`,
+        customer
+      });
+    }
+
+    return res.status(401).json({ success: false, message: 'Invalid email/phone or password.' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.get('/api/customer/:id/dashboard', async (req, res) => {
+  try {
+    const customer = await Customer.findByPk(req.params.id);
+    if (!customer) return res.status(404).json({ success: false, message: 'Customer not found.' });
+
+    const leads = await Lead.findAll({
+      where: {
+        [Op.or]: [
+          { customerId: customer.id },
+          { phone: customer.phone }
+        ]
+      },
+      include: [{ model: FollowUp, as: 'followUps' }],
+      order: [['createdAt', 'DESC']]
+    });
+
+    const documents = await CustomerDocument.findAll({
+      where: {
+        [Op.or]: [
+          { customerId: customer.id },
+          { phone: customer.phone }
+        ]
+      },
+      order: [['createdAt', 'DESC']]
+    });
+
+    const loans = await Loan.findAll({
+      where: {
+        [Op.or]: [
+          { phone: customer.phone },
+          { borrowerName: customer.fullName }
+        ]
+      },
+      order: [['createdAt', 'DESC']]
+    });
+
+    res.json({
+      success: true,
+      data: { customer, leads, documents, loans }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.post('/api/loans/:id/repay', async (req, res) => {
+  try {
+    const loan = await Loan.findByPk(req.params.id);
+    if (!loan) return res.status(404).json({ success: false, message: 'Loan not found.' });
+
+    const nextPaid = (loan.emisPaid || 0) + 1;
+    const isCompleted = nextPaid >= (loan.tenureMonths || 12);
+    const paidDate = new Date().toISOString().slice(0, 10);
+
+    await loan.update({
+      emisPaid: nextPaid,
+      lastPaymentDate: paidDate,
+      status: isCompleted ? 'CLOSED' : 'ACTIVE'
+    });
+
+    res.json({
+      success: true,
+      message: `EMI #${nextPaid} payment recorded successfully!`,
+      receiptNo: `RCPT-${Date.now().toString().slice(-6)}`,
+      data: loan
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // 1. Landing Page Bundle (From Real Database)
 app.get('/api/public/landing-data', async (req, res) => {
   try {

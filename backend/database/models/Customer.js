@@ -19,6 +19,10 @@ const Customer = sequelize.define('Customer', {
     type: DataTypes.STRING,
     allowNull: true
   },
+  passwordHash: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
   city: {
     type: DataTypes.STRING,
     defaultValue: 'Hyderabad'
