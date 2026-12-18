@@ -1540,45 +1540,6 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
             return (
               <div className="space-y-6">
-                {/* Executive Welcome & Quick Action Bar */}
-                <div className="rounded-3xl bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#1D6F42] text-white p-6 shadow-xl flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-                  <div className="space-y-1">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] font-black uppercase tracking-wider text-[#9BE048]">
-                      <span>{isSuperAdmin ? '👋 Welcome Admin' : `👔 Welcome, ${currentAdmin?.name || currentAdmin?.fullName || 'Employee'}`}</span>
-                      <span>•</span>
-                      <span>{isSuperAdmin ? 'Everything at a Glance' : `${currentAdmin?.role || 'LOAN_OFFICER'} Workspace`}</span>
-                    </div>
-                    <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-                      {isSuperAdmin ? 'VGS Finance — Admin Summary Dashboard' : 'VGS Finance — Employee Work Dashboard'}
-                    </h2>
-                    <p className="text-xs text-white/85 max-w-2xl">
-                      {isSuperAdmin
-                        ? 'See all customer loan requests, who applied, which Main Loan & Sub-Loan they selected, and which Bank is handling each file.'
-                        : 'Handle assigned loan enquiries, call customers, log follow-ups, route files to partner banks, and view Admin-approved customer documents.'}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      onClick={() => setActiveAdminTab('leads')}
-                      className="px-3.5 py-2 rounded-xl bg-[#6EA928] hover:bg-[#5f9321] text-white text-xs font-bold cursor-pointer shadow-md"
-                    >
-                      📋 Open All Requests ({leads.length})
-                    </button>
-                    <button
-                      onClick={() => setActiveAdminTab('products')}
-                      className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold cursor-pointer"
-                    >
-                      ⚙️ Loans & Sub-Loans
-                    </button>
-                    <button
-                      onClick={() => setActiveAdminTab('partners')}
-                      className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold cursor-pointer"
-                    >
-                      🏦 Partner Banks ({partners.length})
-                    </button>
-                  </div>
-                </div>
-
                 {/* Admin Flow Strip */}
                 <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3 overflow-x-auto shadow-sm">
                   <div className="flex items-center gap-1.5 min-w-max text-[11px] font-bold">
