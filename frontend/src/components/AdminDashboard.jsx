@@ -22,7 +22,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     const mode = sessionStorage.getItem('vgs_login_mode');
     return mode === 'employee'
       ? { email: 'rajesh.sharma@vgsfinance.com', password: 'officer123' }
-      : { email: 'admin@vgsfinance.in', password: 'admin123' };
+      : { email: 'admin@vgsfinance.in', password: '' };
   });
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
@@ -924,7 +924,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
       if (mode === 'employee') {
         setAuthForm({ email: 'rajesh.sharma@vgsfinance.com', password: 'officer123' });
       } else {
-        setAuthForm({ email: 'admin@vgsfinance.in', password: 'admin123' });
+        setAuthForm({ email: 'admin@vgsfinance.in', password: '' });
       }
     };
 
@@ -1066,7 +1066,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
           <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
             <span className="text-slate-500 text-[11px]">
-              {loginMode === 'employee' ? 'Pass: officer123 / manager123' : 'Login: admin@vgsfinance.in / admin123'}
+              {loginMode === 'employee' ? 'Pass: officer123 / manager123' : 'Secured Admin Access • admin@vgsfinance.in'}
             </span>
             <button
               type="button"

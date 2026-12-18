@@ -532,9 +532,9 @@ async function initDB() {
         {
           id: 'ADM-001',
           username: 'admin',
-          passwordHash: 'admin123',
+          passwordHash: 'VgsFin@2026#Admin',
           fullName: 'System Super Administrator',
-          email: 'admin@vgsfinance.com',
+          email: 'admin@vgsfinance.in',
           phone: '+91 98480 12345',
           role: 'SUPER_ADMIN',
           permissions: ['ALL', 'LEAD_MANAGEMENT', 'LOAN_ROUTING', 'CATALOG_MANAGEMENT', 'REPORTS_ACCESS', 'USER_MANAGEMENT', 'SETTINGS_CONFIG'],
@@ -567,6 +567,14 @@ async function initDB() {
         }
       ];
       await AdminUser.bulkCreate(defaultAdminUsers);
+    } else {
+      const superAdmin = await AdminUser.findByPk('ADM-001');
+      if (superAdmin && (superAdmin.passwordHash === 'admin123' || superAdmin.email === 'admin@vgsfinance.com')) {
+        await superAdmin.update({
+          email: 'admin@vgsfinance.in',
+          passwordHash: 'VgsFin@2026#Admin'
+        });
+      }
     }
 
     const webContentCount = await WebsiteContent.count();

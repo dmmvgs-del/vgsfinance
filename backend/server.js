@@ -73,7 +73,7 @@ app.post('/api/auth/login', async (req, res) => {
 
     const fallbackUser = process.env.ADMIN_USER || 'admin';
     const fallbackEmail = process.env.ADMIN_EMAIL || 'admin@vgsfinance.in';
-    const fallbackPass = process.env.ADMIN_PASS || 'admin123';
+    const fallbackPass = process.env.ADMIN_PASS || 'VgsFin@2026#Admin';
 
     if (adminRecord && adminRecord.passwordHash === password) {
       await adminRecord.update({ lastLoginAt: new Date() });
