@@ -92,6 +92,14 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
     return '';
   };
 
+  const validateEmail = (email) => {
+    if (!email || !email.trim()) return 'Email address is required';
+    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email.trim())) {
+      return 'Please enter a valid email address (e.g. name@example.com)';
+    }
+    return '';
+  };
+
   const validateAmount = (amt) => {
     const n = Number(amt);
     if (!amt || isNaN(n) || n <= 0) return 'Loan amount is required';
@@ -116,6 +124,15 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
     if (errorMessage) setErrorMessage(null);
     if (touched.customerName || clean.length > 0) {
       setErrors(prev => ({ ...prev, customerName: validateName(clean) }));
+    }
+  };
+
+  const handleEmailChange = (e) => {
+    const clean = e.target.value.replace(/\s+/g, '');
+    setFormData(prev => ({ ...prev, email: clean }));
+    if (errorMessage) setErrorMessage(null);
+    if (touched.email || clean.length > 0) {
+      setErrors(prev => ({ ...prev, email: validateEmail(clean) }));
     }
   };
 
@@ -155,22 +172,25 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
     setTouched({
       customerName: true,
       phone: true,
+      email: true,
       requestedAmount: true
     });
 
     const phoneErr = validatePhone(formData.phone);
     const nameErr = validateName(formData.customerName);
+    const emailErr = validateEmail(formData.email);
     const amountErr = validateAmount(formData.requestedAmount);
 
     const newErrors = {
       phone: phoneErr,
       customerName: nameErr,
+      email: emailErr,
       requestedAmount: amountErr
     };
     setErrors(newErrors);
 
-    if (phoneErr || nameErr || amountErr) {
-      setErrorMessage(`⚠️ Validation Error: ${phoneErr || nameErr || amountErr}`);
+    if (phoneErr || nameErr || emailErr || amountErr) {
+      setErrorMessage(`⚠️ Validation Error: ${nameErr || phoneErr || emailErr || amountErr}`);
       return;
     }
 
@@ -569,17 +589,38 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                   {/* Row 3: Email & Location */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
-                        <Mail className="w-3.5 h-3.5 text-[#0A5C80]" />
-                        <span>Email Address</span>
-                      </label>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-700">
+                          <Mail className="w-3.5 h-3.5 text-[#0A5C80]" />
+                          <span>Email Address *</span>
+                        </label>
+                        {formData.email && !validateEmail(formData.email) && (
+                          <span className="text-[10px] font-bold text-emerald-600">✔ Valid Email</span>
+                        )}
+                      </div>
                       <input
                         type="email"
+                        required
                         placeholder="name@example.com"
                         value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full bg-slate-50/70 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-900 text-sm focus:outline-none focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10 focus:bg-white transition-all"
+                        onChange={handleEmailChange}
+                        onBlur={() => {
+                          setTouched(prev => ({ ...prev, email: true }));
+                          setErrors(prev => ({ ...prev, email: validateEmail(formData.email) }));
+                        }}
+                        className={`w-full rounded-xl px-4 py-2.5 text-slate-900 text-sm focus:outline-none focus:bg-white transition-all ${
+                          touched.email && errors.email
+                            ? 'border-2 border-rose-400 bg-rose-50/40 focus:border-rose-500'
+                            : formData.email && !validateEmail(formData.email)
+                            ? 'border border-emerald-500 bg-emerald-50/20 text-emerald-900 font-semibold'
+                            : 'border border-slate-200 bg-slate-50/70 focus:border-[#0A5C80] focus:ring-2 focus:ring-[#0A5C80]/10'
+                        }`}
                       />
+                      {touched.email && errors.email ? (
+                        <p className="mt-1 text-[11px] font-medium text-rose-600">{errors.email}</p>
+                      ) : (
+                        <p className="mt-1 text-[10px] text-slate-400">Valid email required (e.g. name@example.com)</p>
+                      )}
                     </div>
 
                     <div>
