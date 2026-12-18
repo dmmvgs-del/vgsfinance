@@ -880,12 +880,37 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     'Insurance & Wealth Protection': ['Term Life & Family Protection Plan', 'Comprehensive Health & Critical Illness Cover', 'Motor & Commercial Vehicle Insurance', 'Loan Shield & Credit Protection']
   };
 
+  const CATEGORY_SUB_LOAN_MAP = {
+    'cat-personal': ['Instant Cash Personal Loan', 'Wedding & Family Celebration Loan', 'Holiday & Vacation Travel Loan', 'Debt Consolidation & Credit Card Balance Loan'],
+    'cat-home': ['New Home Purchase Loan', 'Home Construction Loan', 'Home Extension & Renovation Loan', 'Home Loan Balance Transfer & Top-up'],
+    'cat-business': ['Unsecured Business Expansion Loan', 'Working Capital & Overdraft Facility', 'MSME CGTMSE Collateral-Free Loan', 'Machinery & Equipment Finance'],
+    'cat-car': ['New Car Loan (Up to 100% On-Road)', 'Pre-Owned / Used Car Loan', 'Car Top-up & Refinance', 'Electric Vehicle (EV) Loan'],
+    'cat-vehicle': ['Two-Wheeler & Superbike Loan', 'New Car Auto Finance', 'Pre-Owned Vehicle Refinance'],
+    'cat-gold': ['Instant Doorstep Gold Loan', 'Overdraft Against Gold', 'Bullet Repayment Gold Scheme', 'Agriculture Gold Loan'],
+    'cat-lap': ['Residential Property LAP', 'Commercial Property LAP', 'Lease Rental Discounting (LRD)', 'Industrial Property Mortgage'],
+    'cat-mortgage': ['Residential Real Estate Mortgage', 'Commercial Asset Mortgage', 'Plot + Construction Mortgage'],
+    'cat-doctor': ['Emergency Medical Treatment Loan', 'Health Insurance & Hospitalization Loan', 'Doctor & Clinic Practice Loan', 'Medical Equipment & Diagnostic Loan'],
+    'cat-education': ['Domestic Higher Studies Loan', 'Overseas University Study Abroad Loan', 'Skill & Executive MBA Loan'],
+    'cat-school-funding': ['School Infrastructure & Expansion Loan', 'Smart Classroom & Lab Upgrade Loan', 'School Transport / Bus Fleet Finance', 'Coaching & EdTech Institute Finance'],
+    'cat-insurance': ['Term Life & Family Protection Plan', 'Comprehensive Health & Critical Illness Cover', 'Motor & Commercial Vehicle Insurance', 'Loan Shield & Credit Protection'],
+    'cat-professional': ['CA / CS / CMA Practice Loan', 'Architect & Engineering Firm Credit', 'Advocate & Legal Chamber Finance'],
+    'cat-equipment': ['CNC & Manufacturing Machinery Loan', 'Diagnostic & Pathology Equipment Loan', 'Printing & Packaging Machinery Finance'],
+    'cat-commercial-vehicle': ['Heavy Truck & Tipper Finance', 'LCV & Cargo Van Loan', 'Passenger Bus & Fleet Expansion Loan'],
+    'cat-working-capital': ['Cash Credit (CC) Limit', 'Bank Overdraft (OD) Facility', 'Invoice & Bill Discounting'],
+    'cat-sep': ['Consultant Unsecured Term Loan', 'Freelancer & Agency Working Capital', 'Designer & Tech Studio Equipment Loan'],
+    'cat-construction-equipment': ['Excavator & Backhoe Loader Loan', 'Crane & Earthmoving Machinery Finance', 'Road Roller & Concrete Mixer Loan'],
+    'cat-other': ['Smart Balance Transfer', 'Top-Up Consolidation Loan', 'Microfinance Group Credit']
+  };
+
   const getSubLoansForProduct = (product) => {
     if (Array.isArray(product?.subOptions) && product.subOptions.length > 0) {
       return product.subOptions.map((s) => s.title || s.name || s).filter(Boolean);
     }
     if (Array.isArray(product?.options) && product.options.length > 0) {
       return product.options.map((s) => s.title || s.name || s).filter(Boolean);
+    }
+    if (product?.categoryId && CATEGORY_SUB_LOAN_MAP[product.categoryId]) {
+      return CATEGORY_SUB_LOAN_MAP[product.categoryId];
     }
     const matchedKey = Object.keys(SUB_LOAN_MAP).find(
       (k) => product?.name?.toLowerCase().includes(k.toLowerCase()) || k.toLowerCase().includes((product?.name || '').toLowerCase())
@@ -1219,13 +1244,34 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
               <button
                 onClick={() => setActiveAdminTab('products')}
-                className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left ${activeAdminTab === 'products'
+                className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between gap-2 cursor-pointer text-left ${activeAdminTab === 'products'
                   ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
                   : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
                   }`}
               >
-                <span>⚙️</span>
-                <span className="truncate">Loans & Sub-Loans</span>
+                <span className="flex items-center gap-2 truncate">
+                  <span>⚙️</span>
+                  <span className="truncate">Main Loans</span>
+                </span>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'products' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
+                  {products.length}
+                </span>
+              </button>
+
+              <button
+                onClick={() => setActiveAdminTab('subloans')}
+                className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between gap-2 cursor-pointer text-left ${activeAdminTab === 'subloans'
+                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
+                  }`}
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <span>🧩</span>
+                  <span className="truncate">Sub-Loans Table</span>
+                </span>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'subloans' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
+                  {products.reduce((sum, p) => sum + getSubLoansForProduct(p).length, 0)}
+                </span>
               </button>
 
               <button
@@ -2429,79 +2475,6 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               </div>
             </div>
 
-            {/* Table 1B: Dedicated Sub-Loans & Specialized Variants Table */}
-            {(() => {
-              const allSubLoanRows = [];
-              products.forEach((p) => {
-                const cat = categories.find((c) => c.id === p.categoryId);
-                const subs = getSubLoansForProduct(p);
-                subs.forEach((subName, idx) => {
-                  allSubLoanRows.push({
-                    code: `SUB-${String(allSubLoanRows.length + 1).padStart(2, '0')}`,
-                    subName,
-                    parentProduct: p,
-                    categoryName: cat?.name || p.categoryName || 'Retail & Finance',
-                    key: `${p.id}-sub-${idx}`
-                  });
-                });
-              });
-              return (
-                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
-                  <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-                    <div>
-                      <h3 className="text-sm font-black text-[#041E2B]">🧩 Sub-Loans & Specialized Variants Table</h3>
-                      <p className="text-[11px] text-slate-500">Dedicated table of every sub-loan scheme mapped to its Main Loan & Category</p>
-                    </div>
-                    <span className="text-[11px] font-bold text-[#466E18] bg-[#6EA928]/15 px-2.5 py-0.5 rounded-full">
-                      {allSubLoanRows.length} Sub-Loans
-                    </span>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs text-slate-700">
-                      <thead className="bg-gradient-to-r from-[#0A5C80] to-[#1D6F42] uppercase text-[11px] text-white font-bold tracking-wide">
-                        <tr>
-                          <th className="px-4 py-3">Sub-Loan ID</th>
-                          <th className="px-4 py-3">Sub-Loan / Variant Name</th>
-                          <th className="px-4 py-3">Parent Main Loan</th>
-                          <th className="px-4 py-3">Category</th>
-                          <th className="px-4 py-3">Rate & Tenure</th>
-                          <th className="px-4 py-3 text-right">Parent Details</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200/80">
-                        {allSubLoanRows.map((row) => (
-                          <tr key={row.key} className="hover:bg-slate-50 transition-colors">
-                            <td className="px-4 py-3 font-mono font-bold text-[#0A5C80] whitespace-nowrap">{row.code}</td>
-                            <td className="px-4 py-3">
-                              <span className="px-2.5 py-1 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 font-bold text-[11px]">
-                                {row.subName}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3 font-bold text-[#041E2B]">{row.parentProduct.name}</td>
-                            <td className="px-4 py-3 text-slate-600 font-semibold">{row.categoryName}</td>
-                            <td className="px-4 py-3 whitespace-nowrap font-semibold text-slate-700">
-                              {row.parentProduct.interestRate}% p.a. • {row.parentProduct.minTenure}-{row.parentProduct.maxTenure}M
-                            </td>
-                            <td className="px-4 py-3 text-right whitespace-nowrap">
-                              <button
-                                onClick={() => {
-                                  setViewingProduct(row.parentProduct);
-                                  setProductViewMode('view');
-                                }}
-                                className="px-2.5 py-1 rounded-lg bg-[#0A5C80]/10 hover:bg-[#0A5C80]/20 text-[#0A5C80] font-bold text-[11px] cursor-pointer"
-                              >
-                                👁️ View Loan
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              );
-            })()}
-
             {/* Table 2: Loan Categories Summary Table */}
             {categories.length > 0 && (
               <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
@@ -2621,6 +2594,83 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
             )}
           </div>
         )}
+
+        {/* TAB 3B: Dedicated Sub-Loans Table Page */}
+        {activeAdminTab === 'subloans' && (() => {
+          const allSubLoanRows = [];
+          products.forEach((p) => {
+            const cat = categories.find((c) => c.id === p.categoryId);
+            const subs = getSubLoansForProduct(p);
+            subs.forEach((subName, idx) => {
+              allSubLoanRows.push({
+                code: `SUB-${String(allSubLoanRows.length + 1).padStart(2, '0')}`,
+                subName,
+                parentProduct: p,
+                categoryName: cat?.name || p.categoryName || 'Retail & Finance',
+                key: `${p.id}-sub-${idx}`
+              });
+            });
+          });
+          return (
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                  <h2 className="text-lg font-black text-[#041E2B]">🧩 Sub-Loans & Specialized Variants</h2>
+                  <p className="text-xs text-slate-500">Complete separate table of every sub-loan scheme mapped to its Parent Main Loan & Category</p>
+                </div>
+                <span className="px-3.5 py-1.5 rounded-xl bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-xs font-black">
+                  Total Sub-Loans: {allSubLoanRows.length}
+                </span>
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-lg shadow-slate-200/50">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs text-slate-700">
+                    <thead className="bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#1D6F42] uppercase text-[11px] text-white font-bold tracking-wide">
+                      <tr>
+                        <th className="px-4 py-3.5">Sub-Loan ID</th>
+                        <th className="px-4 py-3.5">Sub-Loan / Variant Name</th>
+                        <th className="px-4 py-3.5">Parent Main Loan</th>
+                        <th className="px-4 py-3.5">Category</th>
+                        <th className="px-4 py-3.5">Rate & Tenure</th>
+                        <th className="px-4 py-3.5 text-right">Parent Details</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200/80">
+                      {allSubLoanRows.map((row) => (
+                        <tr key={row.key} className="hover:bg-slate-50 transition-colors">
+                          <td className="px-4 py-3.5 font-mono font-bold text-[#0A5C80] whitespace-nowrap">{row.code}</td>
+                          <td className="px-4 py-3.5">
+                            <span className="px-2.5 py-1 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 font-bold text-[11px]">
+                              {row.subName}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3.5 font-bold text-[#041E2B]">{row.parentProduct.name}</td>
+                          <td className="px-4 py-3.5 text-slate-600 font-semibold">{row.categoryName}</td>
+                          <td className="px-4 py-3.5 whitespace-nowrap font-semibold text-slate-700">
+                            {row.parentProduct.interestRate}% p.a. • {row.parentProduct.minTenure}-{row.parentProduct.maxTenure}M
+                          </td>
+                          <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                            <button
+                              onClick={() => {
+                                setViewingProduct(row.parentProduct);
+                                setProductViewMode('view');
+                                setActiveAdminTab('products');
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-[#0A5C80]/10 hover:bg-[#0A5C80]/20 text-[#0A5C80] font-bold text-[11px] cursor-pointer"
+                            >
+                              👁️ View Main Loan
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* TAB 4: Partners */}
         {activeAdminTab === 'partners' && (
