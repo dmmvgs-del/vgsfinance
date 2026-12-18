@@ -122,8 +122,10 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     updateStatus: 'PROCESSING'
   });
 
-  // Modals for Products, Categories, Partners
+  // Modals / Inline Page Views for Products, Categories, Partners
   const [showAddProduct, setShowAddProduct] = useState(false);
+  const [productViewMode, setProductViewMode] = useState('list'); // 'list' | 'create' | 'edit' | 'view'
+  const [viewingProduct, setViewingProduct] = useState(null);
   const [editingProductId, setEditingProductId] = useState(null);
   const [newProductForm, setNewProductForm] = useState({
     name: '',
@@ -414,6 +416,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
       });
       if (res.ok) {
         setShowAddProduct(false);
+        setProductViewMode('list');
+        setViewingProduct(null);
         setEditingProductId(null);
         fetchAdminData();
       }
@@ -2108,9 +2112,209 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           </div>
         )}
 
-        {/* TAB 3: Products */}
+        {/* TAB 3: Products (Inline Create / Edit / View Page + List of Loans) */}
         {activeAdminTab === 'products' && (
           <div className="space-y-6">
+            {productViewMode !== 'list' ? (
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-lg space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProductViewMode('list');
+                        setViewingProduct(null);
+                        setEditingProductId(null);
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer transition-colors"
+                    >
+                      ← Back to Loans List
+                    </button>
+                    <div>
+                      <h2 className="text-lg font-black text-[#041E2B]">
+                        {productViewMode === 'view'
+                          ? `👁️ ${viewingProduct?.name || 'Loan Product Details'}`
+                          : productViewMode === 'edit'
+                            ? '✏️ Edit Loan Product'
+                            : '⚙️ Create New Loan Product'}
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        {productViewMode === 'view'
+                          ? 'Complete loan specifications synced with database & user portal'
+                          : 'Changes save directly to database and update on user website'}
+                      </p>
+                    </div>
+                  </div>
+                  {productViewMode === 'view' && viewingProduct && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const p = viewingProduct;
+                        setEditingProductId(p.id);
+                        setNewProductForm({
+                          name: p.name || '',
+                          categoryId: p.categoryId || 'cat-personal',
+                          interestRate: p.interestRate ?? 11.5,
+                          minAmount: p.minAmount || 50000,
+                          maxAmount: p.maxAmount || 1500000,
+                          minTenure: p.minTenure || 12,
+                          maxTenure: p.maxTenure || 60,
+                          tagline: p.tagline || '',
+                          processingFee: p.processingFee || '1.5% + GST',
+                          documentsRequired: Array.isArray(p.documentsRequired) ? p.documentsRequired.join(', ') : (p.documentsRequired || ''),
+                          features: Array.isArray(p.features) ? p.features.join(', ') : (p.features || '')
+                        });
+                        setProductViewMode('edit');
+                      }}
+                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white text-xs font-bold cursor-pointer shadow-md"
+                    >
+                      ✏️ Edit This Loan
+                    </button>
+                  )}
+                </div>
+
+                {productViewMode === 'view' && viewingProduct ? (
+                  <div className="space-y-5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div className="text-[10px] font-bold uppercase text-slate-400">Category</div>
+                        <div className="font-black text-[#0A5C80] text-sm mt-1">
+                          {categories.find((c) => c.id === viewingProduct.categoryId)?.name || viewingProduct.categoryName || 'Retail & Finance'}
+                        </div>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div className="text-[10px] font-bold uppercase text-slate-400">Interest Rate & Fee</div>
+                        <div className="font-black text-[#466E18] text-sm mt-1">
+                          {viewingProduct.interestRate}% p.a. • {viewingProduct.processingFee || '1.5% + GST'}
+                        </div>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div className="text-[10px] font-bold uppercase text-slate-400">Sanction Limit</div>
+                        <div className="font-black text-[#041E2B] text-sm mt-1">
+                          {formatCurrency(viewingProduct.minAmount)} - {formatCurrency(viewingProduct.maxAmount)}
+                        </div>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div className="text-[10px] font-bold uppercase text-slate-400">Tenure</div>
+                        <div className="font-black text-[#0A5C80] text-sm mt-1">
+                          {viewingProduct.minTenure} - {viewingProduct.maxTenure} Months
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                      <div className="text-[10px] font-bold uppercase text-slate-400">Tagline / Summary</div>
+                      <div className="text-xs sm:text-sm text-slate-700 font-medium">{viewingProduct.tagline || 'Tailored financing solution'}</div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div className="text-xs font-black text-[#041E2B]">📄 Required Documents</div>
+                        <ul className="list-disc pl-5 text-xs text-slate-700 space-y-1">
+                          {(Array.isArray(viewingProduct.documentsRequired)
+                            ? viewingProduct.documentsRequired
+                            : String(viewingProduct.documentsRequired || 'Aadhaar, PAN, Bank Statement').split(',')
+                          ).map((doc, i) => (
+                            <li key={i}>{String(doc).trim()}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div className="text-xs font-black text-[#466E18]">✨ Key Features & Sub-Loans</div>
+                        <ul className="list-disc pl-5 text-xs text-slate-700 space-y-1">
+                          {(Array.isArray(viewingProduct.features)
+                            ? viewingProduct.features
+                            : String(viewingProduct.features || 'Fast Approval').split(',')
+                          ).map((ft, i) => (
+                            <li key={i}>{String(ft).trim()}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Product Name *</label>
+                        <input type="text" required value={newProductForm.name} onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                      </div>
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Category</label>
+                        <select value={newProductForm.categoryId} onChange={(e) => setNewProductForm({ ...newProductForm, categoryId: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5">
+                          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Interest Rate (% p.a.) *</label>
+                        <input type="number" step="0.05" required value={newProductForm.interestRate} onChange={(e) => setNewProductForm({ ...newProductForm, interestRate: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                      </div>
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Processing Fee</label>
+                        <input type="text" value={newProductForm.processingFee || ''} onChange={(e) => setNewProductForm({ ...newProductForm, processingFee: e.target.value })} placeholder="e.g. 1.5% + GST" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                      </div>
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Min Amount (₹) *</label>
+                        <input type="number" required value={newProductForm.minAmount} onChange={(e) => setNewProductForm({ ...newProductForm, minAmount: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                      </div>
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Max Amount (₹) *</label>
+                        <input type="number" required value={newProductForm.maxAmount} onChange={(e) => setNewProductForm({ ...newProductForm, maxAmount: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Min Tenure (Months)</label>
+                        <input type="number" value={newProductForm.minTenure} onChange={(e) => setNewProductForm({ ...newProductForm, minTenure: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                      </div>
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Max Tenure (Months)</label>
+                        <input type="number" value={newProductForm.maxTenure} onChange={(e) => setNewProductForm({ ...newProductForm, maxTenure: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                      </div>
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Tagline</label>
+                        <input type="text" value={newProductForm.tagline} onChange={(e) => setNewProductForm({ ...newProductForm, tagline: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Documents Required (comma separated)</label>
+                        <textarea rows={2} value={newProductForm.documentsRequired || ''} onChange={(e) => setNewProductForm({ ...newProductForm, documentsRequired: e.target.value })} placeholder="Aadhaar Card, PAN Card, 6 Months Bank Statement" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                      </div>
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Key Features (comma separated)</label>
+                        <textarea rows={2} value={newProductForm.features || ''} onChange={(e) => setNewProductForm({ ...newProductForm, features: e.target.value })} placeholder="Instant Approval, Zero Hidden Fees" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5" />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProductViewMode('list');
+                          setEditingProductId(null);
+                        }}
+                        className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 cursor-pointer"
+                      >
+                        Cancel & Back to List
+                      </button>
+                      <button
+                        type="submit"
+                        className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white font-bold cursor-pointer shadow-md"
+                      >
+                        {editingProductId ? '✔ Update Product & Return to List' : '✔ Create Product & Return to List'}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+            ) : (
+            <>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
               <div>
                 <h2 className="text-lg font-black text-[#041E2B]">Main Loan & Sub-Loan Portfolio Tables</h2>
@@ -2133,9 +2337,12 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     setNewProductForm({
                       name: '', categoryId: categories[0]?.id || 'cat-personal',
                       interestRate: 11.5, minAmount: 50000, maxAmount: 1500000,
-                      minTenure: 12, maxTenure: 60, tagline: ''
+                      minTenure: 12, maxTenure: 60, tagline: '',
+                      processingFee: '1.5% + GST',
+                      documentsRequired: 'Aadhaar Card & PAN Card, Income Proof, 6 Months Bank Statement',
+                      features: 'Quick Verification, Instant Approval'
                     });
-                    setShowAddProduct(true);
+                    setProductViewMode('create');
                   }}
                   className="px-4 py-2 bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-95 rounded-xl text-xs font-bold text-white cursor-pointer shadow-md"
                 >
@@ -2219,6 +2426,16 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                           <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                             <button
                               onClick={() => {
+                                setViewingProduct(p);
+                                setProductViewMode('view');
+                              }}
+                              className="px-2 py-1 rounded-lg bg-[#0A5C80]/10 hover:bg-[#0A5C80]/20 text-[#0A5C80] border border-[#0A5C80]/30 font-bold text-xs cursor-pointer"
+                              title="View Full Loan Details"
+                            >
+                              👁️
+                            </button>
+                            <button
+                              onClick={() => {
                                 setEditingProductId(p.id);
                                 setNewProductForm({
                                   name: p.name || '',
@@ -2233,7 +2450,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                                   documentsRequired: Array.isArray(p.documentsRequired) ? p.documentsRequired.join(', ') : (p.documentsRequired || ''),
                                   features: Array.isArray(p.features) ? p.features.join(', ') : (p.features || '')
                                 });
-                                setShowAddProduct(true);
+                                setProductViewMode('edit');
                               }}
                               className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs cursor-pointer"
                               title="Edit Product"
@@ -2371,6 +2588,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 </table>
               </div>
             </div>
+            </>
+            )}
           </div>
         )}
 
@@ -4082,82 +4301,6 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 />
               )}
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Product Create / Edit Modal */}
-      {showAddProduct && (
-        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white border border-slate-200 max-w-lg w-full rounded-3xl p-6 shadow-2xl space-y-4">
-            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
-              <h3 className="font-black text-[#041E2B] text-base">
-                {editingProductId ? '✏️ Edit Loan Product' : '⚙️ Add New Loan Product'}
-              </h3>
-              <button onClick={() => setShowAddProduct(false)} className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs cursor-pointer">✕</button>
-            </div>
-            <form onSubmit={handleSaveProduct} className="space-y-3 text-xs">
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Product Name *</label>
-                <input type="text" required value={newProductForm.name} onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Category</label>
-                  <select value={newProductForm.categoryId} onChange={(e) => setNewProductForm({ ...newProductForm, categoryId: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
-                    {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Interest Rate (% p.a.) *</label>
-                  <input type="number" step="0.05" required value={newProductForm.interestRate} onChange={(e) => setNewProductForm({ ...newProductForm, interestRate: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Min Amount (₹) *</label>
-                  <input type="number" required value={newProductForm.minAmount} onChange={(e) => setNewProductForm({ ...newProductForm, minAmount: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-                </div>
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Max Amount (₹) *</label>
-                  <input type="number" required value={newProductForm.maxAmount} onChange={(e) => setNewProductForm({ ...newProductForm, maxAmount: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Min Tenure (Months)</label>
-                  <input type="number" value={newProductForm.minTenure} onChange={(e) => setNewProductForm({ ...newProductForm, minTenure: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-                </div>
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Max Tenure (Months)</label>
-                  <input type="number" value={newProductForm.maxTenure} onChange={(e) => setNewProductForm({ ...newProductForm, maxTenure: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Tagline</label>
-                  <input type="text" value={newProductForm.tagline} onChange={(e) => setNewProductForm({ ...newProductForm, tagline: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-                </div>
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Processing Fee</label>
-                  <input type="text" value={newProductForm.processingFee || ''} onChange={(e) => setNewProductForm({ ...newProductForm, processingFee: e.target.value })} placeholder="e.g. 1.5% + GST" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-                </div>
-              </div>
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Documents Required (comma separated)</label>
-                <input type="text" value={newProductForm.documentsRequired || ''} onChange={(e) => setNewProductForm({ ...newProductForm, documentsRequired: e.target.value })} placeholder="Aadhaar Card, PAN Card, 6 Months Bank Statement" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-              </div>
-              <div>
-                <label className="font-bold text-slate-700 block mb-1">Key Features (comma separated)</label>
-                <input type="text" value={newProductForm.features || ''} onChange={(e) => setNewProductForm({ ...newProductForm, features: e.target.value })} placeholder="Instant Approval, Zero Hidden Fees" className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-              </div>
-              <div className="flex gap-2 pt-2">
-                <button type="button" onClick={() => setShowAddProduct(false)} className="w-1/3 py-2.5 rounded-xl bg-slate-100 font-bold text-slate-700 cursor-pointer">Cancel</button>
-                <button type="submit" className="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white font-bold cursor-pointer">
-                  {editingProductId ? 'Update Product' : 'Create Product'}
-                </button>
-              </div>
-            </form>
           </div>
         </div>
       )}
