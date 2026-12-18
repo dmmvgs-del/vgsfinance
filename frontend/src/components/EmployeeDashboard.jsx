@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { API_BASE_URL } from '../config/api';
 import logoImg from '../assets/Logo.jpeg';
 
-const API_BASE = '/api';
+const API_BASE = `${API_BASE_URL}/api`;
 
 const formatINR = (num) => {
   const n = Number(num) || 0;
@@ -18,10 +19,30 @@ const calcEMI = (principal, annualRate, months) => {
 };
 
 const EmployeeDashboard = ({
-  currentUser,
+  currentUser: propCurrentUser,
   onSignOut,
   onSwitchToWebsite
 }) => {
+  const [empAuthenticated, setEmpAuthenticated] = useState(() => {
+    if (propCurrentUser) return true;
+    return localStorage.getItem('vgs_employee_auth') === 'true';
+  });
+  const [empUser, setEmpUser] = useState(() => {
+    if (propCurrentUser) return propCurrentUser;
+    try {
+      const saved = localStorage.getItem('vgs_employee_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [empAuthForm, setEmpAuthForm] = useState({ email: '', password: '' });
+  const [showEmpPass, setShowEmpPass] = useState(false);
+  const [empAuthError, setEmpAuthError] = useState('');
+  const [empAuthLoading, setEmpAuthLoading] = useState(false);
+
+  const currentUser = propCurrentUser || empUser;
+
   const [activeTab, setActiveTab] = useState('assigned');
   const [leads, setLeads] = useState([]);
   const [documents, setDocuments] = useState([]);
@@ -84,8 +105,155 @@ const EmployeeDashboard = ({
   };
 
   useEffect(() => {
-    fetchAllData();
-  }, []);
+    if (empAuthenticated) {
+      fetchAllData();
+    }
+  }, [empAuthenticated]);
+
+  const handleEmpLogin = async (e) => {
+    e.preventDefault();
+    setEmpAuthError('');
+    setEmpAuthLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: empAuthForm.email.trim(),
+          username: empAuthForm.email.trim(),
+          password: empAuthForm.password
+        })
+      });
+      const data = await res.json();
+      if (data.success && data.admin) {
+        if (data.admin.role === 'SUPER_ADMIN') {
+          setEmpAuthError('Please use /admin for Super Admin login. Enter Employee email & password here.');
+          setEmpAuthLoading(false);
+          return;
+        }
+        localStorage.setItem('vgs_employee_auth', 'true');
+        localStorage.setItem('vgs_employee_user', JSON.stringify(data.admin));
+        setEmpUser(data.admin);
+        setEmpAuthenticated(true);
+      } else {
+        setEmpAuthError(data.message || 'Invalid employee email or password.');
+      }
+    } catch {
+      setEmpAuthError('Unable to connect to authentication service.');
+    } finally {
+      setEmpAuthLoading(false);
+    }
+  };
+
+  const handleEmpLogout = () => {
+    localStorage.removeItem('vgs_employee_auth');
+    localStorage.removeItem('vgs_employee_user');
+    setEmpAuthenticated(false);
+    setEmpUser(null);
+    if (onSignOut) onSignOut();
+  };
+
+  if (!empAuthenticated) {
+    return (
+      <div className="min-h-screen bg-slate-50/70 text-slate-900 flex items-center justify-center p-4">
+        <div className="bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full space-y-5 shadow-2xl shadow-[#0A5C80]/10">
+          <div className="text-center space-y-2.5">
+            <img src={logoImg} alt="VGS Finance Logo" className="w-16 h-16 object-contain mx-auto" />
+            <h2 className="text-2xl font-black text-[#041E2B] tracking-tight">
+              VGS <span className="text-[#0A5C80]">Employee</span> <span className="text-[#6EA928]">Portal</span>
+            </h2>
+            <p className="text-xs text-slate-500">
+              Loan Officers & Credit Managers • Sign in with your Employee Email & Password
+            </p>
+          </div>
+
+          {empAuthError && (
+            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 text-xs text-center font-semibold">
+              ⚠️ {empAuthError}
+            </div>
+          )}
+
+          <form onSubmit={handleEmpLogin} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                Employee Email Address
+              </label>
+              <input
+                type="email"
+                required
+                placeholder="rajesh.sharma@vgsfinance.com"
+                value={empAuthForm.email}
+                onChange={(e) => setEmpAuthForm({ ...empAuthForm, email: e.target.value })}
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0A5C80]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showEmpPass ? 'text' : 'password'}
+                  required
+                  placeholder="Enter employee password"
+                  value={empAuthForm.password}
+                  onChange={(e) => setEmpAuthForm({ ...empAuthForm, password: e.target.value })}
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-4 pr-11 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0A5C80]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowEmpPass((p) => !p)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#0A5C80] p-1 cursor-pointer"
+                >
+                  {showEmpPass ? '🙈' : '👁️'}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={empAuthLoading}
+              className="w-full py-3 bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#6EA928] hover:opacity-95 text-white font-bold text-xs rounded-xl shadow-lg cursor-pointer"
+            >
+              {empAuthLoading ? 'Verifying Employee Credentials...' : '👔 Sign In to Employee Workspace'}
+            </button>
+          </form>
+
+          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1.5">
+            <div className="font-bold text-[#0A5C80]">Demo Employee Accounts (Click to fill):</div>
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setEmpAuthForm({ email: 'rajesh.sharma@vgsfinance.com', password: 'officer123' })}
+                className="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#0A5C80] font-semibold cursor-pointer"
+              >
+                Loan Officer (rajesh.sharma@vgsfinance.com)
+              </button>
+              <button
+                type="button"
+                onClick={() => setEmpAuthForm({ email: 'kavitha.reddy@vgsfinance.com', password: 'manager123' })}
+                className="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#0A5C80] font-semibold cursor-pointer"
+              >
+                Credit Manager (kavitha.reddy@vgsfinance.com)
+              </button>
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
+            <span className="text-slate-500 text-[11px]">Pass: officer123 / manager123</span>
+            <button
+              type="button"
+              onClick={onSwitchToWebsite}
+              className="text-emerald-700 hover:underline font-bold cursor-pointer"
+            >
+              Return to Website ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Filtered Lists
   const assignedLeads = useMemo(() => {
@@ -473,7 +641,7 @@ const EmployeeDashboard = ({
           </button>
           <button
             type="button"
-            onClick={onSignOut}
+            onClick={handleEmpLogout}
             className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer"
           >
             🚪 Sign Out

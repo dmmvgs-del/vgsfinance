@@ -18,6 +18,7 @@ import WhatsAppStickyButton from './components/WhatsAppStickyButton';
 import BrandPreloader from './components/BrandPreloader';
 import LoanProducts from './components/LoanProducts';
 import CustomerPortal from './components/CustomerPortal';
+import EmployeeDashboard from './components/EmployeeDashboard';
 import { API_BASE_URL } from './config/api';
 import logoImg from './assets/Logo.jpeg';
 
@@ -271,10 +272,20 @@ function App() {
 
   const renderActiveView = () => {
     // If Admin view is active
-    if (currentView === 'admin' || currentView === 'employee') {
+    if (currentView === 'admin') {
       return (
         <AdminDashboard
-          defaultLoginMode={currentView === 'employee' ? 'employee' : 'admin'}
+          onSwitchToWebsite={() => {
+            fetchLandingData();
+            handleSwitchView('website');
+          }}
+        />
+      );
+    }
+
+    if (currentView === 'employee') {
+      return (
+        <EmployeeDashboard
           onSwitchToWebsite={() => {
             fetchLandingData();
             handleSwitchView('website');

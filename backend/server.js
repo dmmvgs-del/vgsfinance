@@ -109,6 +109,46 @@ app.post('/api/auth/login', async (req, res) => {
       });
     }
 
+    // Fallback for default seeded Employees (Loan Officer & Credit Manager)
+    const fallbackEmployees = [
+      {
+        id: 'EMP-001',
+        username: 'rajesh.sharma',
+        name: 'Rajesh Sharma',
+        email: 'rajesh.sharma@vgsfinance.com',
+        password: 'officer123',
+        role: 'LOAN_OFFICER',
+        permissions: ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'FOLLOW_UP_MANAGE', 'VIEW_DOCUMENTS']
+      },
+      {
+        id: 'EMP-002',
+        username: 'kavitha.reddy',
+        name: 'Kavitha Reddy',
+        email: 'kavitha.reddy@vgsfinance.com',
+        password: 'manager123',
+        role: 'CREDIT_MANAGER',
+        permissions: ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'FOLLOW_UP_MANAGE', 'VIEW_DOCUMENTS']
+      }
+    ];
+    const matchedEmp = fallbackEmployees.find(
+      (emp) => (loginIdentifier === emp.email || loginIdentifier === emp.username) && password === emp.password
+    );
+    if (matchedEmp) {
+      return res.json({
+        success: true,
+        message: 'Employee authentication successful.',
+        token: `vgs-emp-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+        admin: {
+          id: matchedEmp.id,
+          username: matchedEmp.username,
+          name: matchedEmp.name,
+          email: matchedEmp.email,
+          role: matchedEmp.role,
+          permissions: matchedEmp.permissions
+        }
+      });
+    }
+
     res.status(401).json({
       success: false,
       message: 'Invalid administrative credentials. Please verify your admin email and password.'
