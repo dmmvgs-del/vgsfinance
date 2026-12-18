@@ -118,6 +118,7 @@ function App() {
     const search = window.location.search.toLowerCase();
 
     if (path === '/admin' || hash === '#admin' || search.includes('view=admin')) return 'admin';
+    if (path === '/employee' || hash === '#employee' || search.includes('view=employee')) return 'employee';
     if (path === '/customer' || hash === '#customer' || search.includes('view=customer')) return 'customer';
     if (path === '/services' || hash === '#services' || search.includes('view=services')) return 'services';
     if (path === '/about' || hash === '#about' || search.includes('view=about')) return 'about';
@@ -164,6 +165,7 @@ function App() {
     setCurrentView(view);
     const pathMap = {
       admin: '/admin',
+      employee: '/employee',
       customer: '/customer',
       services: '/services',
       about: '/about',
@@ -269,9 +271,10 @@ function App() {
 
   const renderActiveView = () => {
     // If Admin view is active
-    if (currentView === 'admin') {
+    if (currentView === 'admin' || currentView === 'employee') {
       return (
         <AdminDashboard
+          defaultLoginMode={currentView === 'employee' ? 'employee' : 'admin'}
           onSwitchToWebsite={() => {
             fetchLandingData();
             handleSwitchView('website');

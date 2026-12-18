@@ -308,7 +308,7 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
                       onClick={() => {
                         sessionStorage.setItem('vgs_login_mode', 'employee');
                         setLoginDropdownOpen(false);
-                        setCurrentView('admin');
+                        setCurrentView('employee');
                       }}
                       className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-[#0A5C80]/30 transition-colors flex items-center gap-2 cursor-pointer"
                     >

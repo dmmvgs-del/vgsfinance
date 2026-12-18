@@ -3,7 +3,7 @@ import { API_BASE_URL } from '../config/api';
 import logoImg from '../assets/Logo.jpeg';
 import EmployeeDashboard from './EmployeeDashboard';
 
-export default function AdminDashboard({ onSwitchToWebsite }) {
+export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) {
   // Admin Authentication State
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return localStorage.getItem('vgs_admin_auth') === 'true';
@@ -17,10 +17,11 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     }
   });
   const [loginMode, setLoginMode] = useState(() => {
+    if (defaultLoginMode) return defaultLoginMode;
     return sessionStorage.getItem('vgs_login_mode') === 'employee' ? 'employee' : 'admin';
   });
   const [authForm, setAuthForm] = useState(() => {
-    const mode = sessionStorage.getItem('vgs_login_mode');
+    const mode = defaultLoginMode || sessionStorage.getItem('vgs_login_mode');
     return mode === 'employee'
       ? { email: 'rajesh.sharma@vgsfinance.com', password: 'officer123' }
       : { email: 'admin@vgsfinance.in', password: '' };
