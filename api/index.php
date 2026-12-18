@@ -1,0 +1,636 @@
+<?php
+// =========================================================================
+// VGS Finance & Loans - Hostinger PHP MySQL API Router (/api/*)
+// Mirrors the Node/Express API for Shared Hosting (Apache + PHP + MySQL)
+// =========================================================================
+header('Content-Type: application/json; charset=utf-8');
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit;
+}
+
+$host = '127.0.0.1';
+$dbname = 'u218019073_Vgsfinance';
+$user = 'u218019073_Vgsfinance';
+$pass = 'Vgsfinance@123';
+
+function jsonOut($data, $code = 200) {
+    http_response_code($code);
+    echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+function getBody() {
+    $raw = file_get_contents('php://input');
+    $decoded = json_decode($raw, true);
+    return is_array($decoded) ? $decoded : [];
+}
+
+function ensureSchema(PDO $pdo) {
+    // Ensure customer_documents table exists
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `customer_documents` (
+        `id` VARCHAR(255) NOT NULL PRIMARY KEY,
+        `leadId` VARCHAR(255) DEFAULT NULL,
+        `customerId` VARCHAR(255) DEFAULT NULL,
+        `customerName` VARCHAR(255) NOT NULL,
+        `phone` VARCHAR(255) NOT NULL,
+        `documentType` VARCHAR(255) NOT NULL,
+        `fileName` VARCHAR(255) NOT NULL,
+        `fileType` VARCHAR(255) DEFAULT NULL,
+        `fileSize` INT DEFAULT NULL,
+        `fileData` LONGTEXT NOT NULL,
+        `employeeVisible` TINYINT(1) DEFAULT 0,
+        `reviewedByAdmin` VARCHAR(255) DEFAULT NULL,
+        `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        `updatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    // Ensure leads.notes column exists
+    try {
+        $cols = $pdo->query("SHOW COLUMNS FROM `leads`")->fetchAll(PDO::FETCH_COLUMN);
+        if (!in_array('notes', $cols)) {
+            $pdo->exec("ALTER TABLE `leads` ADD COLUMN `notes` TEXT DEFAULT NULL");
+        }
+    } catch (Exception $e) {}
+
+    // Ensure admin_users.permissions column exists
+    try {
+        $acols = $pdo->query("SHOW COLUMNS FROM `admin_users`")->fetchAll(PDO::FETCH_COLUMN);
+        if (!in_array('permissions', $acols)) {
+            $pdo->exec("ALTER TABLE `admin_users` ADD COLUMN `permissions` TEXT DEFAULT NULL");
+        }
+    } catch (Exception $e) {}
+}
+
+try {
+    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $user, $pass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+    ]);
+    ensureSchema($pdo);
+} catch (Exception $e) {
+    jsonOut(['success' => false, 'message' => 'Database connection error: ' . $e->getMessage()], 500);
+}
+
+$method = $_SERVER['REQUEST_METHOD'];
+$route = isset($_GET['route']) ? trim($_GET['route'], '/') : '';
+if ($route === '') {
+    $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    $route = trim(preg_replace('#^/api/?#', '', $uri), '/');
+}
+$parts = $route === '' ? [] : explode('/', $route);
+
+// Helper: decode JSON fields safely
+function decodeJsonFields($row, $fields) {
+    foreach ($fields as $f) {
+        if (isset($row[$f]) && is_string($row[$f])) {
+            $d = json_decode($row[$f], true);
+            if ($d !== null) $row[$f] = $d;
+        }
+    }
+    return $row;
+}
+
+// -------------------------------------------------------------------------
+// 0. AUTHENTICATION (/api/auth/login, /api/auth/verify)
+// -------------------------------------------------------------------------
+if ($route === 'auth/login' && $method === 'POST') {
+    $body = getBody();
+    $identifier = strtolower(trim($body['username'] ?? $body['email'] ?? ''));
+    $password = $body['password'] ?? '';
+
+    try {
+        $stmt = $pdo->prepare("SELECT * FROM `admin_users` WHERE (LOWER(`username`) = ? OR LOWER(`email`) = ?) AND `isActive` = 1 LIMIT 1");
+        $stmt->execute([$identifier, $identifier]);
+        $admin = $stmt->fetch();
+
+        if ($admin) {
+            $storedPass = $admin['passwordHash'] ?? $admin['password'] ?? '';
+            // Upgrade legacy admin123 on ADM-001 if needed
+            if ($admin['id'] === 'ADM-001' && $storedPass === 'admin123' && $password === 'VgsFin@2026') {
+                $col = array_key_exists('passwordHash', $admin) ? 'passwordHash' : 'password';
+                $pdo->prepare("UPDATE `admin_users` SET `$col` = ?, `email` = 'admin@vgsfinance.in' WHERE `id` = 'ADM-001'")->execute(['VgsFin@2026']);
+                $storedPass = 'VgsFin@2026';
+            }
+            if ($storedPass === $password) {
+                $perms = $admin['permissions'] ?? null;
+                if (is_string($perms)) $perms = json_decode($perms, true);
+                if (!is_array($perms)) {
+                    $perms = $admin['role'] === 'SUPER_ADMIN'
+                        ? ['ALL', 'LEAD_MANAGEMENT', 'LOAN_ROUTING', 'CATALOG_MANAGEMENT', 'REPORTS_ACCESS']
+                        : ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'FOLLOW_UP_MANAGE'];
+                }
+                jsonOut([
+                    'success' => true,
+                    'message' => 'Admin authentication successful.',
+                    'token' => 'vgs-auth-' . time() . '-' . bin2hex(random_bytes(4)),
+                    'admin' => [
+                        'id' => $admin['id'],
+                        'username' => $admin['username'],
+                        'name' => $admin['fullName'],
+                        'email' => $admin['email'],
+                        'role' => $admin['role'],
+                        'permissions' => $perms
+                    ]
+                ]);
+            }
+        }
+    } catch (Exception $e) {}
+
+    // Fallback default Super Admin & seeded Employees
+    if (($identifier === 'admin' || $identifier === 'admin@vgsfinance.in') && $password === 'VgsFin@2026') {
+        jsonOut([
+            'success' => true,
+            'message' => 'Admin authentication successful.',
+            'token' => 'vgs-auth-' . time() . '-' . bin2hex(random_bytes(4)),
+            'admin' => [
+                'id' => 'ADM-001',
+                'username' => 'admin',
+                'name' => 'VGS Finance Administrator',
+                'email' => 'admin@vgsfinance.in',
+                'role' => 'SUPER_ADMIN',
+                'permissions' => ['ALL', 'LEAD_MANAGEMENT', 'LOAN_ROUTING', 'CATALOG_MANAGEMENT', 'REPORTS_ACCESS']
+            ]
+        ]);
+    }
+    if (($identifier === 'officer1' || $identifier === 'rajesh.sharma@vgsfinance.com') && $password === 'officer123') {
+        jsonOut([
+            'success' => true,
+            'message' => 'Employee authentication successful.',
+            'token' => 'vgs-auth-' . time() . '-' . bin2hex(random_bytes(4)),
+            'admin' => [
+                'id' => 'ADM-002',
+                'username' => 'officer1',
+                'name' => 'Rajesh Sharma (Senior Credit Officer)',
+                'email' => 'rajesh.sharma@vgsfinance.com',
+                'role' => 'LOAN_OFFICER',
+                'permissions' => ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'FOLLOW_UP_MANAGE']
+            ]
+        ]);
+    }
+    if (($identifier === 'manager1' || $identifier === 'kavitha.reddy@vgsfinance.com') && $password === 'manager123') {
+        jsonOut([
+            'success' => true,
+            'message' => 'Employee authentication successful.',
+            'token' => 'vgs-auth-' . time() . '-' . bin2hex(random_bytes(4)),
+            'admin' => [
+                'id' => 'ADM-003',
+                'username' => 'manager1',
+                'name' => 'Kavitha Reddy (Credit Approval Manager)',
+                'email' => 'kavitha.reddy@vgsfinance.com',
+                'role' => 'CREDIT_MANAGER',
+                'permissions' => ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'BANK_ASSIGN', 'REPORTS_ACCESS']
+            ]
+        ]);
+    }
+
+    jsonOut(['success' => false, 'message' => 'Invalid credentials. Please verify your email and password.'], 401);
+}
+
+if ($route === 'auth/verify' && $method === 'GET') {
+    jsonOut(['success' => true, 'valid' => true]);
+}
+
+// -------------------------------------------------------------------------
+// 1. PUBLIC LANDING DATA (/api/public/landing-data)
+// -------------------------------------------------------------------------
+if ($route === 'public/landing-data' && $method === 'GET') {
+    $categories = $pdo->query("SELECT * FROM `categories`")->fetchAll();
+    $products = array_map(fn($r) => decodeJsonFields($r, ['eligibility', 'documentsRequired', 'features']), $pdo->query("SELECT * FROM `products`")->fetchAll());
+    $partners = array_map(fn($r) => decodeJsonFields($r, ['features']), $pdo->query("SELECT * FROM `partners`")->fetchAll());
+    $testimonials = $pdo->query("SELECT * FROM `testimonials`")->fetchAll();
+    $totalLeads = (int)$pdo->query("SELECT COUNT(*) FROM `leads`")->fetchColumn();
+    $disbursed = (int)$pdo->query("SELECT COUNT(*) FROM `leads` WHERE `status` IN ('COMPLETED_CLOSED','CONVERTED_DISBURSED')")->fetchColumn();
+
+    jsonOut([
+        'success' => true,
+        'data' => [
+            'categories' => $categories,
+            'products' => $products,
+            'partners' => $partners,
+            'testimonials' => $testimonials,
+            'stats' => [
+                'totalCustomersHelped' => 12500 + $totalLeads,
+                'loansDisbursedCount' => 4800 + $disbursed,
+                'partnerCount' => count($partners),
+                'customerRating' => '4.9 / 5.0'
+            ]
+        ]
+    ]);
+}
+
+// -------------------------------------------------------------------------
+// 2. CATEGORIES CRUD (/api/categories)
+// -------------------------------------------------------------------------
+if ($parts[0] === 'categories') {
+    $id = $parts[1] ?? null;
+    if ($method === 'GET') {
+        jsonOut(['success' => true, 'data' => $pdo->query("SELECT * FROM `categories`")->fetchAll()]);
+    }
+    if ($method === 'POST') {
+        $b = getBody();
+        if (empty($b['name'])) jsonOut(['success' => false, 'message' => 'Category name is required.'], 400);
+        $newId = 'cat-' . preg_replace('/[^a-z0-9]/', '-', strtolower($b['name'])) . '-' . time();
+        $pdo->prepare("INSERT INTO `categories` (`id`,`name`,`icon`,`description`) VALUES (?,?,?,?)")
+            ->execute([$newId, $b['name'], $b['icon'] ?? '📄', $b['description'] ?? '']);
+        jsonOut(['success' => true, 'message' => 'Category created.', 'data' => ['id' => $newId, 'name' => $b['name']]], 201);
+    }
+    if ($method === 'PUT' && $id) {
+        $b = getBody();
+        $pdo->prepare("UPDATE `categories` SET `name`=?, `icon`=?, `description`=? WHERE `id`=?")
+            ->execute([$b['name'] ?? '', $b['icon'] ?? '📄', $b['description'] ?? '', $id]);
+        jsonOut(['success' => true, 'message' => 'Category updated.']);
+    }
+    if ($method === 'DELETE' && $id) {
+        $pdo->prepare("DELETE FROM `categories` WHERE `id`=?")->execute([$id]);
+        jsonOut(['success' => true, 'message' => 'Category deleted.']);
+    }
+}
+
+// -------------------------------------------------------------------------
+// 3. PRODUCTS CRUD (/api/products)
+// -------------------------------------------------------------------------
+if ($parts[0] === 'products') {
+    $id = $parts[1] ?? null;
+    if ($method === 'GET') {
+        $rows = $pdo->query("SELECT * FROM `products`")->fetchAll();
+        $rows = array_map(fn($r) => decodeJsonFields($r, ['eligibility', 'documentsRequired', 'features']), $rows);
+        jsonOut(['success' => true, 'count' => count($rows), 'data' => $rows]);
+    }
+    if ($method === 'POST') {
+        $b = getBody();
+        $newId = 'prod-custom-' . time();
+        $pdo->prepare("INSERT INTO `products` (`id`,`categoryId`,`name`,`tagline`,`interestRate`,`minAmount`,`maxAmount`,`minTenure`,`maxTenure`,`processingFee`,`eligibility`,`documentsRequired`,`features`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+            ->execute([
+                $newId, $b['categoryId'] ?? 'cat-personal', $b['name'], $b['tagline'] ?? 'Tailored financing solution',
+                (float)$b['interestRate'], (float)$b['minAmount'], (float)$b['maxAmount'],
+                (int)($b['minTenure'] ?? 12), (int)($b['maxTenure'] ?? 60), '1.5% + GST',
+                json_encode(['minAge' => 21, 'maxAge' => 60, 'minIncome' => 25000]),
+                json_encode(['Aadhaar & PAN Card', 'Income Proof', 'Bank Statement (6 months)']),
+                json_encode(['Quick Verification', 'Instant Approval'])
+            ]);
+        jsonOut(['success' => true, 'message' => 'Product created.', 'data' => ['id' => $newId]], 201);
+    }
+    if ($method === 'PUT' && $id) {
+        $b = getBody();
+        $pdo->prepare("UPDATE `products` SET `name`=?, `categoryId`=?, `tagline`=?, `interestRate`=?, `minAmount`=?, `maxAmount`=?, `minTenure`=?, `maxTenure`=? WHERE `id`=?")
+            ->execute([
+                $b['name'], $b['categoryId'], $b['tagline'] ?? '',
+                (float)$b['interestRate'], (float)$b['minAmount'], (float)$b['maxAmount'],
+                (int)$b['minTenure'], (int)$b['maxTenure'], $id
+            ]);
+        jsonOut(['success' => true, 'message' => 'Product updated.']);
+    }
+    if ($method === 'DELETE' && $id) {
+        $pdo->prepare("DELETE FROM `products` WHERE `id`=?")->execute([$id]);
+        jsonOut(['success' => true, 'message' => 'Product deleted.']);
+    }
+}
+
+// -------------------------------------------------------------------------
+// 4. PARTNERS CRUD (/api/partners)
+// -------------------------------------------------------------------------
+if ($parts[0] === 'partners') {
+    $id = $parts[1] ?? null;
+    if ($method === 'GET') {
+        $rows = array_map(fn($r) => decodeJsonFields($r, ['features']), $pdo->query("SELECT * FROM `partners`")->fetchAll());
+        jsonOut(['success' => true, 'data' => $rows]);
+    }
+    if ($method === 'POST') {
+        $b = getBody();
+        $newId = 'partner-' . strtolower($b['code'] ?? 'bank') . '-' . time();
+        $pdo->prepare("INSERT INTO `partners` (`id`,`name`,`code`,`type`,`logoText`,`maxLtv`,`approvalRate`) VALUES (?,?,?,?,?,?,?)")
+            ->execute([$newId, $b['name'], $b['code'], $b['type'] ?? 'Private Bank', $b['logoText'] ?? strtoupper($b['code']), $b['maxLtv'] ?? '85%', $b['approvalRate'] ?? '95%']);
+        jsonOut(['success' => true, 'message' => 'Partner added.', 'data' => ['id' => $newId]], 201);
+    }
+    if ($method === 'PUT' && $id) {
+        $b = getBody();
+        $pdo->prepare("UPDATE `partners` SET `name`=?, `code`=?, `type`=?, `logoText`=?, `maxLtv`=?, `approvalRate`=? WHERE `id`=?")
+            ->execute([$b['name'], $b['code'], $b['type'], $b['logoText'] ?? strtoupper($b['code']), $b['maxLtv'], $b['approvalRate'], $id]);
+        jsonOut(['success' => true, 'message' => 'Partner updated.']);
+    }
+    if ($method === 'DELETE' && $id) {
+        $pdo->prepare("DELETE FROM `partners` WHERE `id`=?")->execute([$id]);
+        jsonOut(['success' => true, 'message' => 'Partner deleted.']);
+    }
+}
+
+// -------------------------------------------------------------------------
+// 5. LEADS & WORKFLOW (/api/leads)
+// -------------------------------------------------------------------------
+if ($parts[0] === 'leads') {
+    $sub1 = $parts[1] ?? null;
+    $sub2 = $parts[2] ?? null;
+
+    if ($sub1 === 'track' && $sub2 && $method === 'GET') {
+        $q = urldecode($sub2);
+        $stmt = $pdo->prepare("SELECT * FROM `leads` WHERE `id` = ? OR `phone` LIKE ? ORDER BY `createdAt` DESC");
+        $stmt->execute([$q, "%$q%"]);
+        $leads = $stmt->fetchAll();
+        foreach ($leads as &$l) {
+            $f = $pdo->prepare("SELECT * FROM `follow_ups` WHERE `leadId` = ? ORDER BY `createdAt` DESC");
+            $f->execute([$l['id']]);
+            $l['followUps'] = $f->fetchAll();
+        }
+        jsonOut(['success' => true, 'count' => count($leads), 'data' => $leads]);
+    }
+
+    if (!$sub1 && $method === 'GET') {
+        $leads = $pdo->query("SELECT * FROM `leads` ORDER BY `createdAt` DESC")->fetchAll();
+        foreach ($leads as &$l) {
+            $f = $pdo->prepare("SELECT * FROM `follow_ups` WHERE `leadId` = ? ORDER BY `createdAt` DESC");
+            $f->execute([$l['id']]);
+            $l['followUps'] = $f->fetchAll();
+        }
+        jsonOut(['success' => true, 'count' => count($leads), 'data' => $leads]);
+    }
+
+    if (!$sub1 && $method === 'POST') {
+        $b = getBody();
+        if (empty($b['customerName']) || empty($b['phone']) || empty($b['requestedAmount'])) {
+            jsonOut(['success' => false, 'message' => 'Customer name, phone, and requested amount are required.'], 400);
+        }
+        $cleanPhone = trim($b['phone']);
+        $custStmt = $pdo->prepare("SELECT * FROM `customers` WHERE `phone` = ? LIMIT 1");
+        $custStmt->execute([$cleanPhone]);
+        $cust = $custStmt->fetch();
+        $custId = $cust ? $cust['id'] : ('CUST-' . substr((string)time(), -4) . rand(10, 99));
+        if (!$cust) {
+            $pdo->prepare("INSERT INTO `customers` (`id`,`fullName`,`phone`,`email`,`city`,`employmentType`,`monthlyIncome`,`cibilScore`,`kycStatus`,`totalLoansEnquired`,`totalAmountEnquired`) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+                ->execute([$custId, trim($b['customerName']), $cleanPhone, $b['email'] ?? null, $b['city'] ?? 'Hyderabad', $b['employmentType'] ?? 'Salaried', (float)($b['monthlyIncome'] ?? 35000), 740, 'PENDING', 1, (float)$b['requestedAmount']]);
+        } else {
+            $pdo->prepare("UPDATE `customers` SET `totalLoansEnquired`=`totalLoansEnquired`+1, `totalAmountEnquired`=`totalAmountEnquired`+? WHERE `id`=?")
+                ->execute([(float)$b['requestedAmount'], $custId]);
+        }
+
+        $leadId = 'LD-' . date('Y') . '-' . rand(100, 999) . substr((string)time(), -2);
+        $pdo->prepare("INSERT INTO `leads` (`id`,`customerId`,`customerName`,`phone`,`email`,`city`,`employmentType`,`monthlyIncome`,`productName`,`requestedAmount`,`tenureMonths`,`status`,`priority`,`leadSource`,`notes`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
+            ->execute([
+                $leadId, $custId, trim($b['customerName']), $cleanPhone, $b['email'] ?? null,
+                $b['city'] ?? 'Hyderabad', $b['employmentType'] ?? 'Salaried', (float)($b['monthlyIncome'] ?? 35000),
+                $b['productName'] ?? 'Personal Loan', (float)$b['requestedAmount'], (int)($b['tenureMonths'] ?? 36),
+                $b['status'] ?? 'NEW_ENQUIRY', 'HIGH', $b['leadSource'] ?? 'Website Portal Enquiry', $b['notes'] ?? null
+            ]);
+        $lead = $pdo->prepare("SELECT * FROM `leads` WHERE `id`=?");
+        $lead->execute([$leadId]);
+        jsonOut(['success' => true, 'message' => 'Enquiry submitted successfully.', 'data' => $lead->fetch()], 201);
+    }
+
+    if ($sub1 && $sub2 === 'status' && $method === 'PATCH') {
+        $b = getBody();
+        $pdo->prepare("UPDATE `leads` SET `status`=? WHERE `id`=?")->execute([$b['status'], $sub1]);
+        jsonOut(['success' => true, 'message' => 'Lead status updated.']);
+    }
+
+    if ($sub1 && $sub2 === 'follow-up' && $method === 'POST') {
+        $b = getBody();
+        $fId = 'f-' . time() . rand(10, 99);
+        $pdo->prepare("INSERT INTO `follow_ups` (`id`,`leadId`,`date`,`notes`,`nextDate`) VALUES (?,?,?,?,?)")
+            ->execute([$fId, $sub1, date('Y-m-d'), $b['notes'] ?? '', $b['nextDate'] ?? null]);
+        if (!empty($b['updateStatus'])) {
+            $pdo->prepare("UPDATE `leads` SET `status`=? WHERE `id`=?")->execute([$b['updateStatus'], $sub1]);
+        }
+        jsonOut(['success' => true, 'message' => 'Follow-up logged.'], 201);
+    }
+
+    if ($sub1 && $sub2 === 'assign-bank' && $method === 'PATCH') {
+        $b = getBody();
+        $pdo->prepare("UPDATE `leads` SET `partnerBankId`=?, `assignedBank`=?, `bankApplicationNo`=?, `bankProcessStage`=?, `sanctionedAmount`=?, `sanctionedRate`=?, `bankRemarks`=?, `status`=? WHERE `id`=?")
+            ->execute([
+                $b['partnerBankId'] ?? null, $b['assignedBank'] ?? 'Not Assigned Yet', $b['bankApplicationNo'] ?? null,
+                $b['bankProcessStage'] ?? 'SUBMITTED_TO_BANK', $b['sanctionedAmount'] !== '' ? (float)$b['sanctionedAmount'] : null,
+                $b['sanctionedRate'] !== '' ? (float)$b['sanctionedRate'] : null, $b['bankRemarks'] ?? null,
+                $b['updateStatus'] ?? 'PROCESSING', $sub1
+            ]);
+        jsonOut(['success' => true, 'message' => 'Bank routing updated.']);
+    }
+
+    if ($sub1 && !$sub2 && $method === 'PUT') {
+        $b = getBody();
+        $pdo->prepare("UPDATE `leads` SET `customerName`=?, `phone`=?, `email`=?, `city`=?, `productName`=?, `requestedAmount`=?, `employmentType`=?, `monthlyIncome`=?, `tenureMonths`=?, `status`=?, `notes`=? WHERE `id`=?")
+            ->execute([
+                $b['customerName'], $b['phone'], $b['email'] ?? null, $b['city'] ?? '',
+                $b['productName'], (float)$b['requestedAmount'], $b['employmentType'] ?? 'Salaried',
+                (float)($b['monthlyIncome'] ?? 0), (int)($b['tenureMonths'] ?? 36),
+                $b['status'] ?? 'NEW_ENQUIRY', $b['notes'] ?? null, $sub1
+            ]);
+        jsonOut(['success' => true, 'message' => 'Lead updated successfully.']);
+    }
+
+    if ($sub1 && !$sub2 && $method === 'DELETE') {
+        $pdo->prepare("DELETE FROM `follow_ups` WHERE `leadId`=?")->execute([$sub1]);
+        $pdo->prepare("DELETE FROM `leads` WHERE `id`=?")->execute([$sub1]);
+        jsonOut(['success' => true, 'message' => 'Lead deleted successfully.']);
+    }
+}
+
+// -------------------------------------------------------------------------
+// 6. REPORTS SUMMARY (/api/reports/summary)
+// -------------------------------------------------------------------------
+if ($route === 'reports/summary' && $method === 'GET') {
+    $leads = $pdo->query("SELECT * FROM `leads`")->fetchAll();
+    $counts = ['NEW_ENQUIRY' => 0, 'CONTACTED' => 0, 'FOLLOW_UP' => 0, 'PROCESSING' => 0, 'COMPLETED_CLOSED' => 0];
+    $reqVol = 0; $disbVol = 0;
+    foreach ($leads as $l) {
+        $reqVol += (float)$l['requestedAmount'];
+        $s = $l['status'];
+        if (in_array($s, ['NEW_ENQUIRY', 'NEW'])) $counts['NEW_ENQUIRY']++;
+        elseif ($s === 'CONTACTED') $counts['CONTACTED']++;
+        elseif ($s === 'FOLLOW_UP') $counts['FOLLOW_UP']++;
+        elseif (in_array($s, ['PROCESSING', 'DOCUMENT_COLLECTION', 'DOCUMENT_PROCESSING'])) $counts['PROCESSING']++;
+        elseif (in_array($s, ['COMPLETED_CLOSED', 'CONVERTED_DISBURSED'])) {
+            $counts['COMPLETED_CLOSED']++;
+            $disbVol += (float)$l['requestedAmount'];
+        }
+    }
+    $total = count($leads);
+    $conv = $total > 0 ? round(($counts['COMPLETED_CLOSED'] / $total) * 100, 1) . '%' : '0%';
+    jsonOut([
+        'success' => true,
+        'data' => [
+            'metrics' => [
+                'totalLeads' => $total,
+                'stageCounts' => $counts,
+                'conversionRate' => $conv,
+                'totalRequestedVolume' => $reqVol,
+                'totalDisbursedVolume' => $disbVol
+            ]
+        ]
+    ]);
+}
+
+// -------------------------------------------------------------------------
+// 7. CUSTOMERS CRUD (/api/customers)
+// -------------------------------------------------------------------------
+if ($parts[0] === 'customers') {
+    $id = $parts[1] ?? null;
+    if (!$id && $method === 'GET') {
+        jsonOut(['success' => true, 'data' => $pdo->query("SELECT * FROM `customers` ORDER BY `createdAt` DESC")->fetchAll()]);
+    }
+    if ($method === 'POST') {
+        $b = getBody();
+        $newId = 'CUST-' . substr((string)time(), -6);
+        $pdo->prepare("INSERT INTO `customers` (`id`,`fullName`,`phone`,`email`,`city`,`employmentType`,`monthlyIncome`,`cibilScore`,`kycStatus`) VALUES (?,?,?,?,?,?,?,?,?)")
+            ->execute([$newId, $b['fullName'], trim($b['phone']), $b['email'] ?? null, $b['city'] ?? 'Hyderabad', $b['employmentType'] ?? 'Salaried', (float)($b['monthlyIncome'] ?? 35000), (int)($b['cibilScore'] ?? 720), $b['kycStatus'] ?? 'PENDING']);
+        jsonOut(['success' => true, 'message' => 'Customer created.', 'data' => ['id' => $newId]], 201);
+    }
+    if ($id && $method === 'PUT') {
+        $b = getBody();
+        $pdo->prepare("UPDATE `customers` SET `fullName`=?, `phone`=?, `email`=?, `city`=?, `employmentType`=?, `monthlyIncome`=?, `cibilScore`=?, `kycStatus`=? WHERE `id`=?")
+            ->execute([$b['fullName'], $b['phone'], $b['email'] ?? null, $b['city'], $b['employmentType'] ?? 'Salaried', (float)$b['monthlyIncome'], (int)$b['cibilScore'], $b['kycStatus'], $id]);
+        jsonOut(['success' => true, 'message' => 'Customer updated.']);
+    }
+    if ($id && $method === 'DELETE') {
+        $pdo->prepare("DELETE FROM `customers` WHERE `id`=?")->execute([$id]);
+        jsonOut(['success' => true, 'message' => 'Customer deleted.']);
+    }
+}
+
+// -------------------------------------------------------------------------
+// 8. CUSTOMER DOCUMENTS & ADMIN VISIBILITY (/api/documents)
+// -------------------------------------------------------------------------
+if ($parts[0] === 'documents') {
+    $id = $parts[1] ?? null;
+    $sub = $parts[2] ?? null;
+
+    if (!$id && $method === 'GET') {
+        $role = $_GET['role'] ?? 'SUPER_ADMIN';
+        $userId = $_GET['userId'] ?? '';
+        $isSuper = ($role === 'SUPER_ADMIN' || $role === '');
+        $empAllowed = false;
+        if (!$isSuper && $userId !== '') {
+            $st = $pdo->prepare("SELECT `permissions` FROM `admin_users` WHERE `id`=? LIMIT 1");
+            $st->execute([$userId]);
+            $u = $st->fetch();
+            $perms = is_string($u['permissions'] ?? null) ? json_decode($u['permissions'], true) : [];
+            if (is_array($perms) && (in_array('ALL', $perms) || in_array('VIEW_DOCUMENTS', $perms))) {
+                $empAllowed = true;
+            }
+        }
+        $docs = $pdo->query("SELECT * FROM `customer_documents` ORDER BY `createdAt` DESC")->fetchAll();
+        foreach ($docs as &$d) {
+            $d['employeeVisible'] = (bool)$d['employeeVisible'];
+            if (!$isSuper && !($empAllowed && $d['employeeVisible'])) {
+                $d['fileData'] = null;
+                $d['isLockedForEmployee'] = true;
+            } else {
+                $d['isLockedForEmployee'] = !$d['employeeVisible'];
+            }
+        }
+        jsonOut(['success' => true, 'count' => count($docs), 'data' => $docs]);
+    }
+
+    if (!$id && $method === 'POST') {
+        $b = getBody();
+        $docId = 'DOC-' . substr((string)time(), -6) . '-' . rand(10, 99);
+        $pdo->prepare("INSERT INTO `customer_documents` (`id`,`leadId`,`customerId`,`customerName`,`phone`,`documentType`,`fileName`,`fileType`,`fileSize`,`fileData`,`employeeVisible`) VALUES (?,?,?,?,?,?,?,?,?,?,0)")
+            ->execute([$docId, $b['leadId'] ?? null, $b['customerId'] ?? null, $b['customerName'], $b['phone'], $b['documentType'], $b['fileName'], $b['fileType'] ?? 'application/octet-stream', (int)($b['fileSize'] ?? 0), $b['fileData']]);
+        jsonOut(['success' => true, 'message' => 'Document uploaded securely.', 'data' => ['id' => $docId]], 201);
+    }
+
+    if ($id && $sub === 'visibility' && $method === 'PATCH') {
+        $b = getBody();
+        $vis = !empty($b['employeeVisible']) ? 1 : 0;
+        $pdo->prepare("UPDATE `customer_documents` SET `employeeVisible`=?, `reviewedByAdmin`=? WHERE `id`=?")
+            ->execute([$vis, $b['reviewedByAdmin'] ?? 'Super Admin', $id]);
+        jsonOut(['success' => true, 'message' => 'Document visibility updated.']);
+    }
+
+    if ($id && !$sub && $method === 'DELETE') {
+        $pdo->prepare("DELETE FROM `customer_documents` WHERE `id`=?")->execute([$id]);
+        jsonOut(['success' => true, 'message' => 'Document deleted.']);
+    }
+}
+
+// -------------------------------------------------------------------------
+// 9. ADMIN USERS / STAFF CRUD (/api/admin/users)
+// -------------------------------------------------------------------------
+if ($parts[0] === 'admin' && ($parts[1] ?? '') === 'users') {
+    $id = $parts[2] ?? null;
+    $sub = $parts[3] ?? null;
+
+    if (!$id && $method === 'GET') {
+        $users = $pdo->query("SELECT `id`,`username`,`fullName`,`email`,`phone`,`role`,`permissions`,`isActive`,`createdAt` FROM `admin_users` ORDER BY `createdAt` ASC")->fetchAll();
+        foreach ($users as &$u) {
+            $u['isActive'] = (bool)$u['isActive'];
+            $p = is_string($u['permissions'] ?? null) ? json_decode($u['permissions'], true) : null;
+            $u['permissions'] = is_array($p) ? $p : ($u['role'] === 'SUPER_ADMIN' ? ['ALL'] : ['LEADS_VIEW', 'LEADS_UPDATE']);
+        }
+        jsonOut(['success' => true, 'data' => $users]);
+    }
+
+    if (!$id && $method === 'POST') {
+        $b = getBody();
+        $newId = 'ADM-' . substr((string)time(), -4);
+        $cols = $pdo->query("SHOW COLUMNS FROM `admin_users`")->fetchAll(PDO::FETCH_COLUMN);
+        $passCol = in_array('passwordHash', $cols) ? 'passwordHash' : 'password';
+        $pdo->prepare("INSERT INTO `admin_users` (`id`,`username`,`$passCol`,`fullName`,`email`,`phone`,`role`,`permissions`,`isActive`) VALUES (?,?,?,?,?,?,?,?,1)")
+            ->execute([$newId, strtolower(trim($b['username'])), $b['password'], trim($b['fullName']), strtolower(trim($b['email'])), $b['phone'] ?? null, $b['role'] ?? 'LOAN_OFFICER', json_encode($b['permissions'] ?? ['LEADS_VIEW', 'LEADS_UPDATE'])]);
+        jsonOut(['success' => true, 'message' => 'Staff registered.', 'data' => ['id' => $newId]], 201);
+    }
+
+    if ($id && $sub === 'status' && $method === 'PATCH') {
+        $b = getBody();
+        if (isset($b['isActive'])) {
+            $pdo->prepare("UPDATE `admin_users` SET `isActive`=? WHERE `id`=?")->execute([$b['isActive'] ? 1 : 0, $id]);
+        }
+        if (isset($b['permissions'])) {
+            $pdo->prepare("UPDATE `admin_users` SET `permissions`=? WHERE `id`=?")->execute([json_encode($b['permissions']), $id]);
+        }
+        if (isset($b['role'])) {
+            $pdo->prepare("UPDATE `admin_users` SET `role`=? WHERE `id`=?")->execute([$b['role'], $id]);
+        }
+        jsonOut(['success' => true, 'message' => 'Staff status updated.']);
+    }
+
+    if ($id && !$sub && $method === 'PUT') {
+        $b = getBody();
+        $pdo->prepare("UPDATE `admin_users` SET `fullName`=?, `email`=?, `phone`=?, `role`=? WHERE `id`=?")
+            ->execute([$b['fullName'], strtolower(trim($b['email'])), $b['phone'] ?? null, $b['role'], $id]);
+        if (!empty($b['password'])) {
+            $cols = $pdo->query("SHOW COLUMNS FROM `admin_users`")->fetchAll(PDO::FETCH_COLUMN);
+            $passCol = in_array('passwordHash', $cols) ? 'passwordHash' : 'password';
+            $pdo->prepare("UPDATE `admin_users` SET `$passCol`=? WHERE `id`=?")->execute([trim($b['password']), $id]);
+        }
+        jsonOut(['success' => true, 'message' => 'Staff updated.']);
+    }
+
+    if ($id && !$sub && $method === 'DELETE') {
+        if ($id === 'ADM-001') jsonOut(['success' => false, 'message' => 'Primary Super Admin cannot be deleted.'], 400);
+        $pdo->prepare("DELETE FROM `admin_users` WHERE `id`=?")->execute([$id]);
+        jsonOut(['success' => true, 'message' => 'Staff deleted.']);
+    }
+}
+
+// -------------------------------------------------------------------------
+// 10. WEBSITE CONTENT (/api/content) & HEALTH (/api/health)
+// -------------------------------------------------------------------------
+if ($parts[0] === 'content') {
+    $key = $parts[1] ?? null;
+    if ($method === 'GET' && !$key) {
+        $rows = $pdo->query("SELECT * FROM `website_contents`")->fetchAll();
+        $map = [];
+        foreach ($rows as $r) {
+            $c = json_decode($r['content'], true);
+            $r['content'] = $c !== null ? $c : $r['content'];
+            $map[$r['key']] = $r;
+        }
+        jsonOut(['success' => true, 'data' => $map]);
+    }
+    if ($method === 'PUT' && $key) {
+        $b = getBody();
+        $val = is_string($b['content']) ? $b['content'] : json_encode($b['content']);
+        $pdo->prepare("UPDATE `website_contents` SET `content`=? WHERE `key`=?")->execute([$val, $key]);
+        jsonOut(['success' => true, 'message' => 'Website content updated.']);
+    }
+}
+
+if ($route === 'health') {
+    jsonOut(['success' => true, 'status' => 'ONLINE', 'engine' => 'PHP-MySQL-Hostinger', 'timestamp' => date('c')]);
+}
+
+jsonOut(['success' => false, 'message' => "Route /api/$route not found"], 404);
