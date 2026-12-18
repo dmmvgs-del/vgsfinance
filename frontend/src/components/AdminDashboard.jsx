@@ -177,6 +177,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
 
   const [editingAdminId, setEditingAdminId] = useState(null);
   const [loansList, setLoansList] = useState([]);
+  const [subLoansList, setSubLoansList] = useState([]);
   const [rateDrafts, setRateDrafts] = useState({});
 
   const isSuperAdmin = !currentAdmin?.role || currentAdmin.role === 'SUPER_ADMIN';
@@ -187,7 +188,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
     const roleParam = activeUser?.role || 'SUPER_ADMIN';
     const userIdParam = activeUser?.id || '';
     try {
-      const [leadsRes, prodsRes, catsRes, partnersRes, reportsRes, custRes, adminsRes, contentRes, docsRes, loansRes] = await Promise.all([
+      const [leadsRes, prodsRes, catsRes, partnersRes, reportsRes, custRes, adminsRes, contentRes, docsRes, loansRes, subLoansRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/leads`),
         fetch(`${API_BASE_URL}/api/products`),
         fetch(`${API_BASE_URL}/api/categories`),
@@ -197,7 +198,8 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
         fetch(`${API_BASE_URL}/api/admin/users`),
         fetch(`${API_BASE_URL}/api/content`),
         fetch(`${API_BASE_URL}/api/documents?role=${encodeURIComponent(roleParam)}&userId=${encodeURIComponent(userIdParam)}`),
-        fetch(`${API_BASE_URL}/api/loans`)
+        fetch(`${API_BASE_URL}/api/loans`),
+        fetch(`${API_BASE_URL}/api/sub-loans`)
       ]);
 
       if (leadsRes.ok) setLeads((await leadsRes.json()).data);
@@ -210,6 +212,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
       if (contentRes.ok) setWebContent((await contentRes.json()).data);
       if (docsRes.ok) setCustomerDocs((await docsRes.json()).data || []);
       if (loansRes.ok) setLoansList((await loansRes.json()).data || []);
+      if (subLoansRes.ok) setSubLoansList((await subLoansRes.json()).data || []);
     } catch (err) {
       console.error('Admin data fetch error:', err);
     } finally {
@@ -1376,7 +1379,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
                   <span className="truncate">Sub-Loans Table</span>
                 </span>
                 <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'subloans' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
-                  {products.reduce((sum, p) => sum + getSubLoansForProduct(p).length, 0)}
+                  {subLoansList.length}
                 </span>
               </button>
 
@@ -2988,31 +2991,16 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
             </div>
           )}
 
-          {/* TAB 3B: Dedicated Sub-Loans Table Page */}
-          {activeAdminTab === 'subloans' && (() => {
-            const allSubLoanRows = [];
-            products.forEach((p) => {
-              const cat = categories.find((c) => c.id === p.categoryId);
-              const subs = getSubLoansForProduct(p);
-              subs.forEach((subName, idx) => {
-                allSubLoanRows.push({
-                  code: `SUB-${String(allSubLoanRows.length + 1).padStart(2, '0')}`,
-                  subName,
-                  parentProduct: p,
-                  categoryName: cat?.name || p.categoryName || 'Retail & Finance',
-                  key: `${p.id}-sub-${idx}`
-                });
-              });
-            });
-            return (
+          {/* TAB 3B: Dedicated Sub-Loans Table Page (Live Database `sub_loans`) */}
+          {activeAdminTab === 'subloans' && (
               <div className="space-y-6">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                   <div>
-                    <h2 className="text-lg font-black text-[#041E2B]">🧩 Sub-Loans & Specialized Variants</h2>
-                    <p className="text-xs text-slate-500">Complete separate table of every sub-loan scheme mapped to its Parent Main Loan & Category</p>
+                    <h2 className="text-lg font-black text-[#041E2B]">🧩 Related Specialized Sub-Loans (Live Database)</h2>
+                    <p className="text-xs text-slate-500">All related specialized loan options shown on loan detail pages, synced with the `sub_loans` database table</p>
                   </div>
                   <span className="px-3.5 py-1.5 rounded-xl bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-xs font-black">
-                    Total Sub-Loans: {allSubLoanRows.length}
+                    Total Sub-Loans: {subLoansList.length}
                   </span>
                 </div>
 
@@ -3022,48 +3010,76 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
                       <thead className="bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#1D6F42] uppercase text-[11px] text-white font-bold tracking-wide">
                         <tr>
                           <th className="px-4 py-3.5">Sub-Loan ID</th>
-                          <th className="px-4 py-3.5">Sub-Loan / Variant Name</th>
+                          <th className="px-4 py-3.5">Related Specialized Loan Option</th>
                           <th className="px-4 py-3.5">Parent Main Loan</th>
-                          <th className="px-4 py-3.5">Category</th>
-                          <th className="px-4 py-3.5">Rate & Tenure</th>
-                          <th className="px-4 py-3.5 text-right">Parent Details</th>
+                          <th className="px-4 py-3.5">Rate, Limit & Tenure</th>
+                          <th className="px-4 py-3.5 text-right">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-200/80">
-                        {allSubLoanRows.map((row) => (
-                          <tr key={row.key} className="hover:bg-slate-50 transition-colors">
-                            <td className="px-4 py-3.5 font-mono font-bold text-[#0A5C80] whitespace-nowrap">{row.code}</td>
-                            <td className="px-4 py-3.5">
-                              <span className="px-2.5 py-1 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 font-bold text-[11px]">
-                                {row.subName}
-                              </span>
-                            </td>
-                            <td className="px-4 py-3.5 font-bold text-[#041E2B]">{row.parentProduct.name}</td>
-                            <td className="px-4 py-3.5 text-slate-600 font-semibold">{row.categoryName}</td>
-                            <td className="px-4 py-3.5 whitespace-nowrap font-semibold text-slate-700">
-                              {row.parentProduct.interestRate}% p.a. • {row.parentProduct.minTenure}-{row.parentProduct.maxTenure}M
-                            </td>
-                            <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                              <button
-                                onClick={() => {
-                                  setViewingProduct(row.parentProduct);
-                                  setProductViewMode('view');
-                                  setActiveAdminTab('products');
-                                }}
-                                className="px-2.5 py-1 rounded-lg bg-[#0A5C80]/10 hover:bg-[#0A5C80]/20 text-[#0A5C80] font-bold text-[11px] cursor-pointer"
-                              >
-                                👁️ View Main Loan
-                              </button>
+                        {subLoansList.length === 0 ? (
+                          <tr>
+                            <td colSpan={5} className="px-4 py-10 text-center text-slate-400 font-semibold">
+                              No sub-loans found in database.
                             </td>
                           </tr>
-                        ))}
+                        ) : (
+                          subLoansList.map((sl) => {
+                            const parentProd = products.find((p) => p.id === sl.productId || p.categoryId === sl.categoryId);
+                            return (
+                              <tr key={sl.id} className="hover:bg-slate-50 transition-colors align-top">
+                                <td className="px-4 py-3.5 font-mono font-bold text-[#0A5C80] whitespace-nowrap">{sl.id}</td>
+                                <td className="px-4 py-3.5 max-w-md">
+                                  <div className="flex items-center gap-2">
+                                    <span>{sl.icon || '💳'}</span>
+                                    <span className="font-black text-[#041E2B]">{sl.title}</span>
+                                    <span className="px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 font-bold text-[9px]">
+                                      {sl.tag}
+                                    </span>
+                                  </div>
+                                  {sl.description && (
+                                    <p className="text-[11px] text-slate-500 mt-1">{sl.description}</p>
+                                  )}
+                                </td>
+                                <td className="px-4 py-3.5 font-bold text-[#0A5C80] whitespace-nowrap">{sl.parentLoanName}</td>
+                                <td className="px-4 py-3.5 whitespace-nowrap">
+                                  <div className="font-bold text-[#466E18]">{sl.rate}</div>
+                                  <div className="text-[11px] text-slate-600">{sl.sanctionLimit} • {sl.tenure}</div>
+                                </td>
+                                <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                                  {parentProd && (
+                                    <button
+                                      onClick={() => {
+                                        setViewingProduct(parentProd);
+                                        setProductViewMode('view');
+                                        setActiveAdminTab('products');
+                                      }}
+                                      className="px-2.5 py-1 rounded-lg bg-[#0A5C80]/10 hover:bg-[#0A5C80]/20 text-[#0A5C80] font-bold text-[11px] cursor-pointer"
+                                    >
+                                      👁️ Main Loan
+                                    </button>
+                                  )}
+                                  <button
+                                    onClick={async () => {
+                                      if (!window.confirm(`Delete sub-loan "${sl.title}"?`)) return;
+                                      const res = await fetch(`${API_BASE_URL}/api/sub-loans/${sl.id}`, { method: 'DELETE' });
+                                      if ((await res.json()).success) fetchAdminData();
+                                    }}
+                                    className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] cursor-pointer"
+                                  >
+                                    🗑️ Delete
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
                       </tbody>
                     </table>
                   </div>
                 </div>
               </div>
-            );
-          })()}
+          )}
 
           {/* TAB 4: Partners */}
           {activeAdminTab === 'partners' && (

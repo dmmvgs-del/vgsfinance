@@ -15,7 +15,8 @@ const {
   Loan,
   AdminUser,
   WebsiteContent,
-  CustomerDocument
+  CustomerDocument,
+  SubLoan
 } = require('./database/models');
 
 const { sendOTP, verifyOTP } = require('./services/smsOtpService');
@@ -539,6 +540,66 @@ app.post('/api/loans', async (req, res) => {
       purpose: purpose || 'General Purpose'
     });
     res.status(201).json({ success: true, message: 'Loan record created.', data: created });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// 3C. Related Specialized Sub-Loans Table CRUD (`/api/sub-loans`)
+app.get('/api/sub-loans', async (req, res) => {
+  try {
+    const where = {};
+    if (req.query.categoryId) where.categoryId = req.query.categoryId;
+    if (req.query.productId) where.productId = req.query.productId;
+    const rows = await SubLoan.findAll({ where, order: [['id', 'ASC']] });
+    res.json({ success: true, data: rows });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.post('/api/sub-loans', async (req, res) => {
+  try {
+    const { productId, categoryId, parentLoanName, title, icon, tag, description, rate, sanctionLimit, tenure, defaultAmount } = req.body;
+    if (!title || !parentLoanName) {
+      return res.status(400).json({ success: false, message: 'Sub-loan title and parent loan are required.' });
+    }
+    const created = await SubLoan.create({
+      id: `SUB-${Date.now().toString().slice(-6)}`,
+      productId: productId || 'prod-personal-express',
+      categoryId: categoryId || 'cat-personal',
+      parentLoanName,
+      title,
+      icon: icon || '💳',
+      tag: tag || 'SPECIALIZED VARIANT',
+      description: description || '',
+      rate: rate || 'From 9.50% p.a.',
+      sanctionLimit: sanctionLimit || 'Up to ₹ 50 Lakhs',
+      tenure: tenure || '12 - 60 Months',
+      defaultAmount: parseFloat(defaultAmount) || 500000
+    });
+    res.status(201).json({ success: true, message: 'Sub-loan created.', data: created });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.put('/api/sub-loans/:id', async (req, res) => {
+  try {
+    const sl = await SubLoan.findByPk(req.params.id);
+    if (!sl) return res.status(404).json({ success: false, message: 'Sub-loan not found.' });
+    await sl.update(req.body);
+    res.json({ success: true, message: 'Sub-loan updated.', data: sl });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.delete('/api/sub-loans/:id', async (req, res) => {
+  try {
+    const deleted = await SubLoan.destroy({ where: { id: req.params.id } });
+    if (!deleted) return res.status(404).json({ success: false, message: 'Sub-loan not found.' });
+    res.json({ success: true, message: 'Sub-loan deleted.' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

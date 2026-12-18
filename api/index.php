@@ -140,6 +140,72 @@ function ensureSchema(PDO $pdo) {
             }
             $pdo->prepare("INSERT INTO `website_contents` (`key`,`section`,`title`,`content`,`lastUpdatedBy`) VALUES ('sync_18_names_v2','system','18 Loans Exact Names Sync','{\"count\":18}','System')")->execute();
         }
+
+        // Ensure sub_loans table exists & seed all Related Specialized Loan Options
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `sub_loans` (
+            `id` VARCHAR(64) PRIMARY KEY,
+            `productId` VARCHAR(64) NOT NULL,
+            `categoryId` VARCHAR(64) NOT NULL,
+            `parentLoanName` VARCHAR(255) NOT NULL,
+            `title` VARCHAR(255) NOT NULL,
+            `icon` VARCHAR(32) DEFAULT '💳',
+            `tag` VARCHAR(120) DEFAULT 'SPECIALIZED VARIANT',
+            `description` TEXT,
+            `rate` VARCHAR(80) DEFAULT 'From 9.50% p.a.',
+            `sanctionLimit` VARCHAR(100) DEFAULT 'Up to ₹ 50 Lakhs',
+            `tenure` VARCHAR(100) DEFAULT '12 - 60 Months',
+            `defaultAmount` DOUBLE DEFAULT 500000,
+            `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            `updatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+        $subCount = (int)$pdo->query("SELECT COUNT(*) FROM `sub_loans`")->fetchColumn();
+        if ($subCount === 0) {
+            $seedSubs = [
+                ['SUB-HOME-01', 'prod-home-prime', 'cat-home', 'Home Loan', 'New Flat & Villa Purchase Loan', '🏡', 'READY & UNDER-CONSTRUCTION', 'Funding for ready-to-move apartments, independent houses, gated communities, and builder flats.', 'From 8.40% p.a.', 'Up to ₹ 1.5 Crores', 'Up to 30 Years', 3500000],
+                ['SUB-HOME-02', 'prod-home-prime', 'cat-home', 'Home Loan', 'Plot Purchase & Construction Loan', '🏗️', 'COMPOSITE HOUSING', 'Composite loan to buy approved residential plots and construct your custom architect-designed home.', 'From 8.65% p.a.', 'Up to ₹ 1 Crore', 'Up to 25 Years', 2500000],
+                ['SUB-HOME-03', 'prod-home-prime', 'cat-home', 'Home Loan', 'Home Renovation & Extension Loan', '🔨', 'INTERIORS & UPGRADES', 'Funds for interior design, floor extension, modular kitchens, solar roof installation, and home repairs.', 'From 8.75% p.a.', 'Up to ₹ 35 Lakhs', 'Up to 15 Years', 1000000],
+                ['SUB-HOME-04', 'prod-home-prime', 'cat-home', 'Home Loan', 'Home Loan Balance Transfer + Top-Up', '🔄', 'LOWER YOUR EXISTING EMI', 'Switch your high-interest existing home loan from other banks and unlock additional low-cost top-up cash.', 'From 8.35% p.a.', 'Up to ₹ 2 Crores', 'Up to 30 Years', 4000000],
+                ['SUB-PERS-01', 'prod-personal-express', 'cat-personal', 'Personal Loan', 'Instant Cash Personal Loan', '⚡', '2-HR DISBURSAL', 'Unsecured emergency cash for salaried employees credited directly to your bank account.', 'From 10.50% p.a.', '₹ 1L – ₹ 1 Cr', '12 - 60 Months', 500000],
+                ['SUB-PERS-02', 'prod-personal-express', 'cat-personal', 'Personal Loan', 'Wedding & Family Celebration Loan', '💍', 'ZERO COLLATERAL', 'Tailored financing for wedding venues, jewelry, catering, and family milestone celebrations.', 'From 10.75% p.a.', 'Up to ₹ 25 Lakhs', '12 - 60 Months', 800000],
+                ['SUB-PERS-03', 'prod-personal-express', 'cat-personal', 'Personal Loan', 'Holiday & Vacation Travel Loan', '✈️', 'EASY MONTHLY EMIS', 'Cover international flights, hotel bookings, and family tour packages with instant digital approval.', 'From 11.00% p.a.', 'Up to ₹ 10 Lakhs', '12 - 48 Months', 300000],
+                ['SUB-PERS-04', 'prod-personal-express', 'cat-personal', 'Personal Loan', 'Debt Consolidation & Credit Card Balance Loan', '💳', 'SAVE ON HIGH APR', 'Combine multiple credit card dues and small loans into one single affordable monthly EMI.', 'From 10.50% p.a.', 'Up to ₹ 30 Lakhs', '12 - 60 Months', 600000],
+                ['SUB-BUS-01', 'prod-business-growth', 'cat-business', 'Business Loan', 'Unsecured Business Working Capital', '💼', 'NO PROPERTY MORTGAGE', 'Fast collateral-free funding for inventory restocking, vendor payments, and retail expansion.', 'From 11.50% p.a.', 'Up to ₹ 50 Lakhs', '12 - 48 Months', 1500000],
+                ['SUB-BUS-02', 'prod-business-growth', 'cat-business', 'Business Loan', 'Revolving Cash Credit (CC) & Overdraft (OD)', '📈', 'PAY ONLY ON USED LIMIT', 'Flexible credit line where interest is charged strictly on utilized daily funds.', 'From 11.25% p.a.', 'Up to ₹ 5 Crores', '12 Months (Renewable)', 2500000],
+                ['SUB-BUS-03', 'prod-business-growth', 'cat-business', 'Business Loan', 'MSME Machinery & Enterprise Expansion Loan', '🏭', 'CGTMSE ELIGIBLE', 'Government-backed MSME growth capital for plant setup, automation, and capacity scaling.', 'From 10.95% p.a.', 'Up to ₹ 2 Crores', '12 - 84 Months', 3000000],
+                ['SUB-BUS-04', 'prod-business-growth', 'cat-business', 'Business Loan', 'GST Invoice Trade Financing', '🧾', 'BASED ON GST TURNOVER', 'Instant credit line sanctioned purely on your monthly GSTR-3B filings and banking turnover.', 'From 11.75% p.a.', 'Up to ₹ 75 Lakhs', '12 - 36 Months', 1200000],
+                ['SUB-EDU-01', 'prod-education-global', 'cat-education', 'Education Loan', 'Overseas Higher Education Loan (USA, UK, Canada, Australia)', '🌍', '100% TUITION + LIVING', 'Comprehensive international study financing covering university tuition, visa, airfare, and living expenses.', 'From 9.25% p.a.', 'Up to ₹ 1 Crore', 'Up to 15 Years', 3000000],
+                ['SUB-EDU-02', 'prod-education-global', 'cat-education', 'Education Loan', 'Domestic Premier Institute Loan (IITs, IIMs, AIIMS, BITS)', '🎓', 'ZERO COLLATERAL', 'Special scholar loan for top-ranked Indian universities with preferential interest rates.', 'From 8.75% p.a.', 'Up to ₹ 40 Lakhs', 'Up to 15 Years', 1500000],
+                ['SUB-EDU-03', 'prod-education-global', 'cat-education', 'Education Loan', 'Executive MBA & Tech Certification Loan', '💻', 'WORKING PROFESSIONALS', 'Skill-upgrade financing for executive programs, AI/ML bootcamps, and management diplomas.', 'From 9.50% p.a.', 'Up to ₹ 25 Lakhs', '12 - 84 Months', 800000],
+                ['SUB-EDU-04', 'prod-education-global', 'cat-education', 'Education Loan', 'Aviation, Pilot & Commercial Training Loan', '✈️', 'SPECIALIZED CAREERS', 'Dedicated funding for CPL flight training, maritime courses, and specialized medical fellowships.', 'From 9.75% p.a.', 'Up to ₹ 60 Lakhs', 'Up to 12 Years', 2500000],
+                ['SUB-LAP-01', 'prod-lap-prime', 'cat-lap', 'Loan Against Property (LAP)', 'Residential Property Mortgage Loan (LAP)', '🏠', 'UP TO 75% MARKET VALUE', 'Unlock high-value liquidity against your self-occupied or rented residential flat or house.', 'From 9.15% p.a.', 'Up to ₹ 3 Crores', 'Up to 15 Years', 3500000],
+                ['SUB-LAP-02', 'prod-lap-prime', 'cat-lap', 'Loan Against Property (LAP)', 'Commercial Property & Office Space Mortgage', '🏢', 'BUSINESS EXPANSION', 'Mortgage your shop, showroom, or office suite to raise low-cost capital for business growth.', 'From 9.35% p.a.', 'Up to ₹ 5 Crores', 'Up to 15 Years', 5000000],
+                ['SUB-LAP-03', 'prod-lap-prime', 'cat-lap', 'Loan Against Property (LAP)', 'Industrial Plot, Factory & Warehouse LAP', '🏭', 'INDUSTRIAL ASSETS', 'High-ticket funding secured against industrial sheds, godowns, and manufacturing premises.', 'From 9.50% p.a.', 'Up to ₹ 5 Crores', 'Up to 12 Years', 7500000],
+                ['SUB-LAP-04', 'prod-lap-prime', 'cat-lap', 'Loan Against Property (LAP)', 'Lease Rental Discounting (LRD)', '📜', 'AGAINST RENT RECEIVABLES', 'Term loan against future rental cashflows from commercial properties leased to corporates/banks.', 'From 8.95% p.a.', 'Up to ₹ 10 Crores', 'Up to 15 Years', 10000000],
+                ['SUB-CAR-01', 'prod-car-express', 'cat-car', 'Car Loan', 'New Car Purchase Loan', '🚗', 'UP TO 95% ON-ROAD', 'Drive home your new sedan, SUV, or hatchback with instant dealer-tie-up sanction.', 'From 8.85% p.a.', 'Up to ₹ 50 Lakhs', '12 - 84 Months', 1000000],
+                ['SUB-CAR-02', 'prod-car-express', 'cat-car', 'Car Loan', 'Certified Pre-Owned Used Car Loan', '🚘', 'FAST VALUATION', 'Hassle-free financing for quality verified used cars up to 80% of valuation.', 'From 10.25% p.a.', 'Up to ₹ 25 Lakhs', '12 - 60 Months', 600000],
+                ['SUB-CAR-03', 'prod-car-express', 'cat-car', 'Car Loan', 'Green Electric Vehicle (EV) Car Loan', '⚡', 'GREEN RATE DISCOUNT', 'Preferential eco-friendly interest rates for Tata EV, MG, Hyundai, and BYD electric cars.', 'From 8.50% p.a.', 'Up to ₹ 50 Lakhs', '12 - 84 Months', 1500000],
+                ['SUB-CAR-04', 'prod-car-express', 'cat-car', 'Car Loan', 'Two-Wheeler & Superbike Loan', '🏍️', 'INSTANT APPROVAL', 'Quick financing for commuter scooters, motorcycles, and premium superbikes.', 'From 9.99% p.a.', 'Up to ₹ 10 Lakhs', '12 - 48 Months', 200000],
+                ['SUB-GOLD-01', 'prod-gold-instant', 'cat-gold', 'Gold Loan', 'Instant 15-Minute Gold Loan', '🪙', 'MAX PER GRAM VALUE', 'Walk in with gold ornaments and get instant NEFT/RTGS credit within 15 minutes.', 'From 8.50% p.a.', 'Up to ₹ 30 Lakhs', '3 - 36 Months', 300000],
+                ['SUB-GOLD-02', 'prod-gold-instant', 'cat-gold', 'Gold Loan', 'Doorstep VIP Gold Evaluation Loan', '🏠', 'HOME VISIT SERVICE', 'Certified appraiser visits your home with sealed GPS-tracked vault transport.', 'From 8.75% p.a.', 'Up to ₹ 50 Lakhs', '6 - 24 Months', 500000],
+                ['SUB-GOLD-03', 'prod-gold-instant', 'cat-gold', 'Gold Loan', 'Gold Overdraft Credit Line (Pay-Per-Use)', '💳', 'ZERO IDLE INTEREST', 'Keep gold pledged and withdraw/repay anytime via UPI/NetBanking; pay only for days used.', 'From 9.00% p.a.', 'Up to ₹ 25 Lakhs', '12 Months', 400000],
+                ['SUB-GOLD-04', 'prod-gold-instant', 'cat-gold', 'Gold Loan', 'Bullet Repayment Gold Loan', '📅', 'PAY AT MATURITY', 'Pay zero monthly EMIs and settle principal + interest together at loan closure.', 'From 8.90% p.a.', 'Up to ₹ 20 Lakhs', '6 - 12 Months', 250000],
+                ['SUB-DOC-01', 'prod-doctor-med', 'cat-doctor', 'Doctor Loan', 'Doctor & Clinic Practice Loan', '🩺', 'FOR DOCTORS & DENTISTS', 'High-ticket unsecured capital for MBBS, MD, MS, BDS practitioners to establish or expand private clinics.', 'From 9.99% p.a.', 'Up to ₹ 75 Lakhs', '12 - 84 Months', 2000000],
+                ['SUB-DOC-02', 'prod-doctor-med', 'cat-doctor', 'Doctor Loan', 'Medical Equipment & Diagnostic Loan', '🔬', '85% INVOICE FUNDING', 'Equipment financing for MRI, CT Scan, X-Ray, ultrasound, dental chairs, and pathology lab setups.', 'From 10.25% p.a.', 'Up to ₹ 2 Crores', '12 - 84 Months', 2500000],
+                ['SUB-DOC-03', 'prod-doctor-med', 'cat-doctor', 'Doctor Loan', 'Emergency Medical Treatment Loan', '🚑', 'FAST 2-HR CLEARANCE', 'Immediate funds for urgent hospital admissions, surgeries, critical care, and medical procedures.', 'From 9.50% p.a.', 'Up to ₹ 15 Lakhs', '12 - 48 Months', 300000],
+                ['SUB-DOC-04', 'prod-doctor-med', 'cat-doctor', 'Doctor Loan', 'Health Insurance & Hospitalization Loan', '🛡️', 'COVERS DEDUCTIBLES', 'Financing for insurance co-pays, room rent upgrades, non-covered therapies, and post-discharge care.', 'From 9.00% p.a.', 'Up to ₹ 10 Lakhs', '12 - 36 Months', 200000],
+                ['SUB-INS-01', 'prod-insurance-shield', 'cat-insurance', 'Insurance', 'Term & Life Insurance', '🛡️', 'FAMILY PROTECTION', 'High life cover with tax benefits under 80C and flexible payout options for family security.', 'From ₹490/mo', 'Up to ₹ 5 Crores', 'Up to Age 85', 5000000],
+                ['SUB-INS-02', 'prod-insurance-shield', 'cat-insurance', 'Insurance', 'Comprehensive Health Insurance', '❤️', 'CASHLESS NETWORK', 'Individual and family floater plans covering hospitalization, day-care, and critical illnesses.', 'From ₹650/mo', 'Up to ₹ 1 Crore', 'Annual / Multi-Year', 1000000],
+                ['SUB-INS-03', 'prod-insurance-shield', 'cat-insurance', 'Insurance', 'Motor & Vehicle Insurance', '🚗', 'ZERO DEPRECIATION', 'Instant digital policy issuance for cars, bikes, and commercial vehicles with cashless garages.', 'Custom Quote', '100% IDV Cover', '1 - 3 Years', 500000],
+                ['SUB-INS-04', 'prod-insurance-shield', 'cat-insurance', 'Insurance', 'Loan & Property Protection Cover', '🏠', 'CREDIT SHIELD', 'Safeguard your home loan, business loan, or property against unforeseen risks and liabilities.', 'Single / EMI Add-on', 'Matches Loan Value', 'Matches Loan Tenure', 2000000],
+                ['SUB-SCH-01', 'prod-school-funding', 'cat-school-funding', 'School Funding Loan', 'School Campus & Infrastructure Loan', '🏫', 'BUILDING & EXPANSION', 'Long-term institutional funding for school building construction, new blocks, and campus expansion.', 'From 9.75% p.a.', 'Up to ₹ 10 Crores', 'Up to 15 Years', 5000000],
+                ['SUB-SCH-02', 'prod-school-funding', 'cat-school-funding', 'School Funding Loan', 'Smart Classrooms & Lab Equipment Loan', '💻', 'DIGITAL UPGRADATION', 'Finance digital smart boards, computer labs, science laboratories, and sports facilities.', 'From 10.25% p.a.', 'Up to ₹ 1 Crore', '12 - 60 Months', 1500000],
+                ['SUB-SCH-03', 'prod-school-funding', 'cat-school-funding', 'School Funding Loan', 'School Bus & Transport Fleet Loan', '🚌', 'UP TO 90% FUNDING', 'Dedicated fleet financing for new school buses and student transport vans with easy EMIs.', 'From 9.95% p.a.', 'Up to ₹ 2 Crores', '12 - 60 Months', 2500000],
+                ['SUB-SCH-04', 'prod-school-funding', 'cat-school-funding', 'School Funding Loan', 'Institutional Working Capital & Payroll Line', '📚', 'SEASONAL CASHFLOW', 'Flexible overdraft / working capital facility to manage term expenses and academic operations.', 'From 10.75% p.a.', 'Up to ₹ 1.5 Crores', '12 - 36 Months', 2000000]
+            ];
+            $insSub = $pdo->prepare("INSERT INTO `sub_loans` (`id`,`productId`,`categoryId`,`parentLoanName`,`title`,`icon`,`tag`,`description`,`rate`,`sanctionLimit`,`tenure`,`defaultAmount`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)");
+            foreach ($seedSubs as $ss) $insSub->execute($ss);
+        }
     } catch (Exception $e) {}
 
     // Auto-seed `loans` table if empty so phpMyAdmin & Admin always show all VGS loans
@@ -428,6 +494,34 @@ if ($parts[0] === 'categories') {
     if ($method === 'DELETE' && $id) {
         $pdo->prepare("DELETE FROM `categories` WHERE `id`=?")->execute([$id]);
         jsonOut(['success' => true, 'message' => 'Category deleted.']);
+    }
+}
+
+// -------------------------------------------------------------------------
+// 3B. SUB-LOANS CRUD (/api/sub-loans)
+// -------------------------------------------------------------------------
+if ($parts[0] === 'sub-loans') {
+    $id = $parts[1] ?? null;
+    if ($method === 'GET') {
+        $rows = $pdo->query("SELECT * FROM `sub_loans` ORDER BY `id` ASC")->fetchAll();
+        jsonOut(['success' => true, 'count' => count($rows), 'data' => $rows]);
+    }
+    if ($method === 'POST') {
+        $b = getBody();
+        $newId = 'SUB-' . substr((string)time(), -6);
+        $pdo->prepare("INSERT INTO `sub_loans` (`id`,`productId`,`categoryId`,`parentLoanName`,`title`,`icon`,`tag`,`description`,`rate`,`sanctionLimit`,`tenure`,`defaultAmount`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+            ->execute([$newId, $b['productId'] ?? 'prod-personal-express', $b['categoryId'] ?? 'cat-personal', $b['parentLoanName'] ?? 'Personal Loan', $b['title'], $b['icon'] ?? '💳', $b['tag'] ?? 'SPECIALIZED VARIANT', $b['description'] ?? '', $b['rate'] ?? 'From 9.50% p.a.', $b['sanctionLimit'] ?? 'Up to ₹ 50 Lakhs', $b['tenure'] ?? '12 - 60 Months', (float)($b['defaultAmount'] ?? 500000)]);
+        jsonOut(['success' => true, 'message' => 'Sub-loan created.', 'data' => ['id' => $newId]], 201);
+    }
+    if ($method === 'PUT' && $id) {
+        $b = getBody();
+        $pdo->prepare("UPDATE `sub_loans` SET `title`=?, `parentLoanName`=?, `tag`=?, `description`=?, `rate`=?, `sanctionLimit`=?, `tenure`=? WHERE `id`=?")
+            ->execute([$b['title'], $b['parentLoanName'], $b['tag'] ?? 'SPECIALIZED VARIANT', $b['description'] ?? '', $b['rate'] ?? 'From 9.50% p.a.', $b['sanctionLimit'] ?? 'Up to ₹ 50 Lakhs', $b['tenure'] ?? '12 - 60 Months', $id]);
+        jsonOut(['success' => true, 'message' => 'Sub-loan updated.']);
+    }
+    if ($method === 'DELETE' && $id) {
+        $pdo->prepare("DELETE FROM `sub_loans` WHERE `id`=?")->execute([$id]);
+        jsonOut(['success' => true, 'message' => 'Sub-loan deleted.']);
     }
 }
 
