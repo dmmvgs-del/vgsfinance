@@ -176,6 +176,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
   const [editingAdminId, setEditingAdminId] = useState(null);
   const [loansList, setLoansList] = useState([]);
+  const [rateDrafts, setRateDrafts] = useState({});
 
   const isSuperAdmin = !currentAdmin?.role || currentAdmin.role === 'SUPER_ADMIN';
 
@@ -975,11 +976,88 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
       });
       const data = await res.json();
       if (data.success) {
-        fetchDashboardData();
+        fetchAdminData();
       }
     } catch (err) {
       console.error('Final decision error:', err);
     }
+  };
+
+  const handleAssignLeadEmployee = async (leadId, assignedTo) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/leads/${leadId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ assignedTo })
+      });
+      if ((await res.json()).success) fetchAdminData();
+    } catch (err) {
+      console.error('Assign employee error:', err);
+    }
+  };
+
+  const handleRecordEmiPayment = async (loanId) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/loans/${loanId}/repay`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      if ((await res.json()).success) fetchAdminData();
+    } catch (err) {
+      console.error('Record EMI error:', err);
+    }
+  };
+
+  const handleUpdateLoanStatus = async (loanId, status) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/loans/${loanId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      if ((await res.json()).success) fetchAdminData();
+    } catch (err) {
+      console.error('Update loan status error:', err);
+    }
+  };
+
+  const handleQuickRateUpdate = async (product, newRate) => {
+    const parsed = parseFloat(newRate);
+    if (Number.isNaN(parsed) || parsed < 0) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/products/${product.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ interestRate: parsed })
+      });
+      if ((await res.json()).success) fetchAdminData();
+    } catch (err) {
+      console.error('Quick rate update error:', err);
+    }
+  };
+
+  const handleDownloadCsvReport = () => {
+    const headers = ['Lead ID', 'Customer', 'Phone', 'Loan Type', 'Requested Amount', 'Status', 'Assigned Employee', 'Verification Stage', 'Employee Recommendation'];
+    const rows = leads.map((l) => [
+      l.id,
+      `"${(l.customerName || '').replace(/"/g, '""')}"`,
+      l.phone || '',
+      `"${(l.productName || '').replace(/"/g, '""')}"`,
+      l.requestedAmount || 0,
+      l.status || '',
+      `"${(l.assignedTo || 'Unassigned').replace(/"/g, '""')}"`,
+      l.verificationStatus || 'PENDING_VERIFICATION',
+      l.employeeRecommendation || 'NONE'
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `vgs-finance-report-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   // If unauthenticated, render the Admin / Employee Login screen
@@ -1302,6 +1380,33 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
               </button>
 
               <button
+                onClick={() => setActiveAdminTab('repayments')}
+                className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between gap-2 cursor-pointer text-left ${activeAdminTab === 'repayments'
+                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
+                  }`}
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <span>💳</span>
+                  <span className="truncate">Disbursement & EMI</span>
+                </span>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] shrink-0 font-black ${activeAdminTab === 'repayments' ? 'bg-white text-[#041E2B]' : 'bg-white/15 text-white'}`}>
+                  {loansList.length}
+                </span>
+              </button>
+
+              <button
+                onClick={() => setActiveAdminTab('rates')}
+                className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left ${activeAdminTab === 'rates'
+                  ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
+                  : 'text-white/85 hover:bg-white/10 hover:text-white border border-transparent'
+                  }`}
+              >
+                <span>📈</span>
+                <span className="truncate">Interest Rate Mgmt</span>
+              </button>
+
+              <button
                 onClick={() => setActiveAdminTab('partners')}
                 className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer text-left ${activeAdminTab === 'partners'
                   ? 'bg-[#6EA928] text-white border border-[#8CD33A]/50 shadow-md shadow-black/20'
@@ -1474,44 +1579,156 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   </div>
                 </div>
 
-                {/* 6 Comprehensive KPI Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Enquiries</div>
-                    <div className="text-2xl font-black text-[#041E2B] mt-1">{leads.length}</div>
-                    <div className="text-[11px] font-bold text-[#0A5C80] mt-1">{newLeadsCount} New Waiting</div>
-                  </div>
-
-                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Requested Volume</div>
-                    <div className="text-xl font-black text-[#0A5C80] mt-1">{formatCurrency(totalRequestedAmt)}</div>
-                    <div className="text-[11px] text-slate-500 mt-1">Across all requests</div>
-                  </div>
-
-                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Disbursed / Closed</div>
-                    <div className="text-xl font-black text-[#466E18] mt-1">{formatCurrency(totalDisbursedAmt)}</div>
-                    <div className="text-[11px] font-bold text-[#6EA928] mt-1">{completedLeads.length} Loans Disbursed</div>
-                  </div>
-
-                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Active Processing</div>
-                    <div className="text-2xl font-black text-amber-600 mt-1">{activeProcessCount}</div>
-                    <div className="text-[11px] text-slate-500 mt-1">Follow-up & Bank Stage</div>
-                  </div>
-
-                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Loans & Sub-Loans</div>
-                    <div className="text-2xl font-black text-[#041E2B] mt-1">{products.length} <span className="text-sm font-bold text-[#6EA928]">/ {totalSubLoansCount}</span></div>
-                    <div className="text-[11px] text-slate-500 mt-1">{categories.length} Categories</div>
-                  </div>
-
-                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
-                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Banks, KYC & Staff</div>
-                    <div className="text-2xl font-black text-[#0A5C80] mt-1">{partners.length} <span className="text-xs font-bold text-slate-500">Banks</span></div>
-                    <div className="text-[11px] text-slate-600 mt-1">{customers.length} KYC • {adminUsers.length} Staff</div>
+                {/* Admin Flow Strip */}
+                <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3 overflow-x-auto shadow-sm">
+                  <div className="flex items-center gap-1.5 min-w-max text-[11px] font-bold">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#0A5C80] mr-1">Admin Flow:</span>
+                    {[
+                      { label: '1. Admin Login ✓', tab: 'dashboard', active: true },
+                      { label: '2. Dashboard', tab: 'dashboard', active: true },
+                      { label: '3. Manage Employees', tab: 'admins', active: adminUsers.length > 0 },
+                      { label: '4. Assign Applications', tab: 'leads', active: leads.some((l) => l.assignedTo && l.assignedTo !== 'Unassigned') },
+                      { label: '5. Review Employee Verification', tab: 'leads', active: leads.some((l) => l.verificationStatus === 'SENT_TO_ADMIN') },
+                      { label: '6. Final Decision (Approve / Reject)', tab: 'leads', active: leads.some((l) => ['ADMIN_APPROVED', 'ADMIN_REJECTED'].includes(l.verificationStatus)) },
+                      { label: '7. Manage Disbursement', tab: 'repayments', active: loansList.length > 0 },
+                      { label: '8. Track Repayments', tab: 'repayments', active: loansList.some((ln) => (ln.emisPaid || 0) > 0) },
+                      { label: '9. Generate Reports', tab: 'overview', active: false }
+                    ].map((step, i, arr) => (
+                      <div key={step.label} className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setActiveAdminTab(step.tab)}
+                          className={`px-2.5 py-1 rounded-full border cursor-pointer transition-colors ${step.active
+                            ? 'bg-[#6EA928]/15 text-[#466E18] border-[#6EA928]/40'
+                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                            }`}
+                        >
+                          {step.label}
+                        </button>
+                        {i < arr.length - 1 && <span className="text-slate-300">→</span>}
+                      </div>
+                    ))}
                   </div>
                 </div>
+
+                {/* 8 Comprehensive Admin KPI Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Customers</div>
+                    <div className="text-2xl font-black text-[#041E2B] mt-1">{customers.length}</div>
+                    <div className="text-[11px] font-bold text-[#0A5C80] mt-1">Registered & KYC Profiles</div>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Loan Applications</div>
+                    <div className="text-2xl font-black text-[#041E2B] mt-1">{leads.length}</div>
+                    <div className="text-[11px] font-bold text-[#0A5C80] mt-1">{formatCurrency(totalRequestedAmt)} Requested</div>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Pending Applications</div>
+                    <div className="text-2xl font-black text-amber-600 mt-1">
+                      {leads.filter((l) => !['COMPLETED_CLOSED', 'CONVERTED_DISBURSED', 'REJECTED'].includes(l.status)).length}
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-1">
+                      {leads.filter((l) => l.verificationStatus === 'SENT_TO_ADMIN').length} Awaiting Admin Decision
+                    </div>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Approved Loans</div>
+                    <div className="text-2xl font-black text-emerald-700 mt-1">{Math.max(completedLeads.length, loansList.length)}</div>
+                    <div className="text-[11px] font-bold text-[#6EA928] mt-1">{loansList.length} Active Loan Accounts</div>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Rejected Loans</div>
+                    <div className="text-2xl font-black text-rose-600 mt-1">
+                      {leads.filter((l) => l.status === 'REJECTED' || l.verificationStatus === 'ADMIN_REJECTED').length}
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-1">Declined Applications</div>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Disbursed Amount</div>
+                    <div className="text-xl font-black text-[#466E18] mt-1">
+                      {formatCurrency(loansList.reduce((s, ln) => s + (Number(ln.amount) || 0), 0) || totalDisbursedAmt)}
+                    </div>
+                    <div className="text-[11px] font-bold text-[#6EA928] mt-1">Sanctioned & Disbursed</div>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">EMI Collections</div>
+                    <div className="text-xl font-black text-[#0A5C80] mt-1">
+                      {formatCurrency(loansList.reduce((s, ln) => s + ((Number(ln.emisPaid) || 0) * (Number(ln.monthlyEmi) || Math.round((Number(ln.amount) || 0) / (Number(ln.tenureMonths) || 36)))), 0))}
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-1">
+                      {loansList.reduce((s, ln) => s + (Number(ln.emisPaid) || 0), 0)} EMIs Collected
+                    </div>
+                  </div>
+
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">Overdue Payments</div>
+                    <div className="text-2xl font-black text-rose-600 mt-1">
+                      {loansList.filter((ln) => ln.status === 'OVERDUE' || (ln.status === 'ACTIVE' && !(ln.emisPaid > 0))).length}
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-1">Accounts Needing Follow-up</div>
+                  </div>
+                </div>
+
+                {/* Employee Verified Applications Awaiting Admin Final Decision */}
+                {leads.some((l) => l.verificationStatus === 'SENT_TO_ADMIN') && (
+                  <div className="bg-purple-50 border border-purple-200 rounded-2xl p-5 space-y-3">
+                    <div className="flex justify-between items-center">
+                      <h3 className="text-sm font-black text-purple-900">
+                        👔 Employee Verified Applications — Awaiting Admin Final Decision ({leads.filter((l) => l.verificationStatus === 'SENT_TO_ADMIN').length})
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => setActiveAdminTab('leads')}
+                        className="text-xs font-bold text-[#0A5C80] hover:underline cursor-pointer"
+                      >
+                        Open All Requests ➔
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {leads.filter((l) => l.verificationStatus === 'SENT_TO_ADMIN').map((lead) => (
+                        <div key={lead.id} className="bg-white border border-purple-200 rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                          <div className="space-y-1">
+                            <div className="font-black text-xs text-[#041E2B]">
+                              {lead.id} • {lead.customerName} ({formatCurrency(lead.requestedAmount)})
+                            </div>
+                            <div className="text-[11px] text-slate-600">
+                              Verified by <span className="font-bold">{lead.verifiedBy || lead.assignedTo || 'Officer'}</span> •{' '}
+                              <span className={lead.employeeRecommendation === 'RECOMMEND_APPROVAL' ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold'}>
+                                {lead.employeeRecommendation === 'RECOMMEND_APPROVAL' ? '👍 Recommend Approval' : '👎 Recommend Rejection'}
+                              </span>
+                            </div>
+                            {lead.employeeRemarks && (
+                              <div className="text-[11px] text-slate-500 italic">"{lead.employeeRemarks}"</div>
+                            )}
+                          </div>
+                          <div className="flex gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleAdminFinalDecision(lead, 'APPROVE')}
+                              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                            >
+                              ✔ Approve
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleAdminFinalDecision(lead, 'REJECT')}
+                              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"
+                            >
+                              ✕ Reject
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Pipeline Stage Progress Strip */}
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
@@ -1922,8 +2139,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                               </div>
                             </td>
 
-                            {/* Current Status Dropdown */}
-                            <td className="px-4 py-3.5">
+                            {/* Current Status Dropdown + Assign Employee */}
+                            <td className="px-4 py-3.5 space-y-1.5">
                               <select
                                 value={lead.status}
                                 onChange={(e) => handleUpdateStatus(lead.id, e.target.value)}
@@ -1936,6 +2153,21 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                                 <option value="COMPLETED_CLOSED">5. Completed / Closed</option>
                                 <option value="REJECTED">Closed - Rejected</option>
                               </select>
+                              <div>
+                                <select
+                                  value={lead.assignedTo || 'Unassigned'}
+                                  onChange={(e) => handleAssignLeadEmployee(lead.id, e.target.value)}
+                                  title="Assign application to Employee"
+                                  className="w-full border border-slate-200 rounded-lg px-2 py-1 text-[10px] font-bold text-[#0A5C80] bg-slate-50 cursor-pointer"
+                                >
+                                  <option value="Unassigned">👤 Assign Employee...</option>
+                                  {adminUsers.filter((u) => u.role !== 'SUPER_ADMIN').map((emp) => (
+                                    <option key={emp.id} value={emp.fullName}>{emp.fullName}</option>
+                                  ))}
+                                  <option value="Rajesh Sharma">Rajesh Sharma</option>
+                                  <option value="Kavitha Reddy">Kavitha Reddy</option>
+                                </select>
+                              </div>
                             </td>
 
                             {/* Phase 6 – Financial Institution & Bank Loan Process */}
@@ -2114,6 +2346,19 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
           {/* TAB 2: Stage Reports & Funnel Analysis */}
           {activeAdminTab === 'overview' && (
             <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white border border-slate-200 p-5 rounded-2xl">
+                <div>
+                  <h2 className="text-base font-black text-[#041E2B]">📊 Reports & Analytics</h2>
+                  <p className="text-xs text-slate-500">Live loan pipeline conversion, disbursed volume, and downloadable CSV report.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDownloadCsvReport}
+                  className="px-4 py-2 rounded-xl bg-[#0A5C80] hover:bg-[#041E2B] text-white text-xs font-bold cursor-pointer shadow-sm"
+                >
+                  📥 Download CSV Report
+                </button>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white border border-slate-200 p-5 rounded-2xl">
                   <div className="text-xs uppercase text-slate-500 font-bold">Total Enquiries</div>
@@ -2167,6 +2412,149 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                     );
                   })}
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB: Disbursement & EMI Repayments */}
+          {activeAdminTab === 'repayments' && (
+            <div className="space-y-6">
+              <div className="bg-white border border-slate-200 p-6 rounded-3xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h2 className="text-lg font-black text-[#041E2B]">💳 Manage Disbursements, EMI Collections & Overdue Payments</h2>
+                  <p className="text-xs text-slate-500">Track active disbursed loans, record monthly EMI payments, and flag overdue accounts.</p>
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs font-bold">
+                  <span className="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    Active Loans: {loansList.length}
+                  </span>
+                  <span className="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200">
+                    Overdue: {loansList.filter((ln) => ln.status === 'OVERDUE').length}
+                  </span>
+                </div>
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs text-slate-700">
+                    <thead className="bg-slate-100 uppercase text-[10px] text-slate-600 font-bold border-b border-slate-200">
+                      <tr>
+                        <th className="px-4 py-3">Loan ID</th>
+                        <th className="px-4 py-3">Borrower</th>
+                        <th className="px-4 py-3">Loan & Disbursed Amt</th>
+                        <th className="px-4 py-3">Monthly EMI</th>
+                        <th className="px-4 py-3">EMIs Paid</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200/70">
+                      {loansList.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="px-4 py-10 text-center text-slate-400 font-semibold">
+                            No disbursed loans yet. Approve a loan application to create a loan account.
+                          </td>
+                        </tr>
+                      ) : (
+                        loansList.map((ln) => {
+                          const paid = Number(ln.emisPaid) || 0;
+                          const total = Number(ln.tenureMonths) || 36;
+                          return (
+                            <tr key={ln.id} className="hover:bg-slate-50">
+                              <td className="px-4 py-3 font-black text-[#0A5C80]">{ln.id}</td>
+                              <td className="px-4 py-3">
+                                <div className="font-bold text-slate-900">{ln.borrowerName || 'Customer'}</div>
+                                <div className="text-[10px] text-slate-500">{ln.phone || ''}</div>
+                              </td>
+                              <td className="px-4 py-3">
+                                <div className="font-bold">{ln.loanType}</div>
+                                <div className="text-xs font-black text-[#041E2B]">{formatCurrency(ln.amount)} @ {ln.interestRate}%</div>
+                              </td>
+                              <td className="px-4 py-3 font-black text-[#466E18]">{formatCurrency(ln.monthlyEmi || 0)}/mo</td>
+                              <td className="px-4 py-3">
+                                <div className="font-bold">{paid} / {total}</div>
+                                <div className="text-[10px] text-slate-400">{ln.lastPaymentDate || 'No payment yet'}</div>
+                              </td>
+                              <td className="px-4 py-3">
+                                <select
+                                  value={ln.status || 'ACTIVE'}
+                                  onChange={(e) => handleUpdateLoanStatus(ln.id, e.target.value)}
+                                  className={`px-2 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${ln.status === 'OVERDUE'
+                                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                    : ln.status === 'CLOSED'
+                                      ? 'bg-slate-100 text-slate-600 border-slate-300'
+                                      : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    }`}
+                                >
+                                  <option value="ACTIVE">ACTIVE</option>
+                                  <option value="OVERDUE">OVERDUE</option>
+                                  <option value="CLOSED">CLOSED</option>
+                                </select>
+                              </td>
+                              <td className="px-4 py-3 text-right whitespace-nowrap">
+                                <button
+                                  type="button"
+                                  disabled={ln.status === 'CLOSED'}
+                                  onClick={() => handleRecordEmiPayment(ln.id)}
+                                  className="px-3 py-1.5 rounded-lg bg-[#6EA928] hover:bg-[#5c8f20] disabled:opacity-40 text-white text-[11px] font-bold cursor-pointer"
+                                >
+                                  + Record EMI Payment
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB: Interest Rate Management */}
+          {activeAdminTab === 'rates' && (
+            <div className="space-y-6">
+              <div className="bg-white border border-slate-200 p-6 rounded-3xl">
+                <h2 className="text-lg font-black text-[#041E2B]">📈 Interest Rate Management</h2>
+                <p className="text-xs text-slate-500 mt-0.5">Adjust base interest rates (% p.a.) across all loan products in real time.</p>
+              </div>
+              <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                <table className="w-full text-left text-xs text-slate-700">
+                  <thead className="bg-slate-100 uppercase text-[10px] text-slate-600 font-bold border-b border-slate-200">
+                    <tr>
+                      <th className="px-4 py-3">Loan Product</th>
+                      <th className="px-4 py-3">Amount Range</th>
+                      <th className="px-4 py-3">Current Rate (% p.a.)</th>
+                      <th className="px-4 py-3">Update Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70">
+                    {products.map((prod) => (
+                      <tr key={prod.id} className="hover:bg-slate-50">
+                        <td className="px-4 py-3 font-bold text-[#041E2B]">{prod.name}</td>
+                        <td className="px-4 py-3 text-slate-500">{formatCurrency(prod.minAmount)} – {formatCurrency(prod.maxAmount)}</td>
+                        <td className="px-4 py-3 font-black text-[#0A5C80]">{prod.interestRate}% p.a.</td>
+                        <td className="px-4 py-3 flex items-center gap-2">
+                          <input
+                            type="number"
+                            step="0.05"
+                            value={rateDrafts[prod.id] ?? prod.interestRate}
+                            onChange={(e) => setRateDrafts({ ...rateDrafts, [prod.id]: e.target.value })}
+                            className="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleQuickRateUpdate(prod, rateDrafts[prod.id] ?? prod.interestRate)}
+                            className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#041E2B] text-white text-xs font-bold cursor-pointer"
+                          >
+                            Update Rate
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
           )}
