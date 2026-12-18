@@ -16,6 +16,7 @@ import LoanDetailsPage from './components/LoanDetailsPage';
 import ServicesPage from './components/ServicesPage';
 import WhatsAppStickyButton from './components/WhatsAppStickyButton';
 import BrandPreloader from './components/BrandPreloader';
+import LoanProducts from './components/LoanProducts';
 import { API_BASE_URL } from './config/api';
 import logoImg from './assets/Logo.jpeg';
 
@@ -118,6 +119,9 @@ function App() {
     if (path === '/admin' || hash === '#admin' || search.includes('view=admin')) return 'admin';
     if (path === '/services' || hash === '#services' || search.includes('view=services')) return 'services';
     if (path === '/about' || hash === '#about' || search.includes('view=about')) return 'about';
+    if (path === '/contact' || hash === '#contact' || hash === '#contact-enquiry') return 'contact';
+    if (path === '/gallery' || path === '/products' || hash === '#gallery' || hash === '#featured-products') return 'gallery';
+    if (path === '/emi-calculator' || path === '/calculator' || hash === '#emi-calc') return 'calculator';
     if (path === '/loan-details' || path === '/details' || hash === '#loan-details' || hash === '#details' || search.includes('view=details')) {
       return 'loan-details';
     }
@@ -160,6 +164,9 @@ function App() {
       admin: '/admin',
       services: '/services',
       about: '/about',
+      contact: '/contact',
+      gallery: '/gallery',
+      calculator: '/emi-calculator',
       'loan-details': '/loan-details',
       website: '/'
     };
@@ -199,22 +206,22 @@ function App() {
   };
 
   const handleApplyClick = () => {
-    scrollToSection('contact-enquiry');
+    handleSwitchView('contact');
   };
 
   const handleSelectProduct = (prod) => {
     setSelectedProduct(prod);
-    scrollToSection('contact-enquiry');
+    handleSwitchView('contact');
   };
 
   const handleApplyWithCalculation = (calc) => {
     setPrefillData(calc);
-    scrollToSection('contact-enquiry');
+    handleSwitchView('contact');
   };
 
   const handleApplyWithEligibleAmount = (elig) => {
     setPrefillData(elig);
-    scrollToSection('contact-enquiry');
+    handleSwitchView('contact');
   };
 
   const handleCategorySelect = (catId) => {
@@ -254,7 +261,7 @@ function App() {
       productName: catName,
       source: 'discovery_engine'
     });
-    scrollToSection('quick-enquiry');
+    handleSwitchView('contact');
   };
 
   const renderActiveView = () => {
@@ -315,13 +322,166 @@ function App() {
             <AboutCompany />
           </main>
 
-          <Footer
-            onGoToServices={() => handleSwitchView('services')}
-            onApplyClick={() => {
-              handleSwitchView('website');
-              setTimeout(() => scrollToSection('contact-enquiry'), 100);
+          <Footer onSwitchView={handleSwitchView} />
+          <WhatsAppStickyButton />
+        </div>
+      );
+    }
+
+    // If Dedicated Contact Us Page view is active (/contact)
+    if (currentView === 'contact') {
+      return (
+        <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-[#6EA928] selection:text-white">
+          <Navbar
+            currentView={currentView}
+            setCurrentView={handleSwitchView}
+            onApplyClick={() => handleSwitchView('contact')}
+            onViewDetails={(prod) => {
+              setDetailedProduct(prod);
+              handleSwitchView('loan-details');
             }}
           />
+
+          <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3">
+            <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchView('website')}
+                  className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white font-bold cursor-pointer transition-colors"
+                >
+                  ← Back to Home
+                </button>
+                <span className="text-slate-400">/</span>
+                <span className="font-bold text-[#041E2B]">Contact Us & Loan Enquiry</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSwitchView('services')}
+                className="text-xs font-bold text-[#0A5C80] hover:text-[#6EA928] cursor-pointer"
+              >
+                Explore All Loan Services ➔
+              </button>
+            </div>
+          </div>
+
+          <main className="flex-1 bg-white">
+            <ContactEnquiryForm
+              selectedProduct={selectedProduct}
+              prefillData={prefillData}
+              onLeadSubmitted={fetchLandingData}
+            />
+          </main>
+
+          <Footer onSwitchView={handleSwitchView} />
+          <WhatsAppStickyButton />
+        </div>
+      );
+    }
+
+    // If Dedicated Gallery / Products Page view is active (/gallery)
+    if (currentView === 'gallery') {
+      return (
+        <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-[#6EA928] selection:text-white">
+          <Navbar
+            currentView={currentView}
+            setCurrentView={handleSwitchView}
+            onApplyClick={() => handleSwitchView('contact')}
+            onViewDetails={(prod) => {
+              setDetailedProduct(prod);
+              handleSwitchView('loan-details');
+            }}
+          />
+
+          <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3">
+            <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchView('website')}
+                  className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white font-bold cursor-pointer transition-colors"
+                >
+                  ← Back to Home
+                </button>
+                <span className="text-slate-400">/</span>
+                <span className="font-bold text-[#041E2B]">Gallery & Loan Products</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSwitchView('contact')}
+                className="text-xs font-bold text-[#0A5C80] hover:text-[#6EA928] cursor-pointer"
+              >
+                Apply Now ➔
+              </button>
+            </div>
+          </div>
+
+          <main className="flex-1 bg-white">
+            <LoanProducts
+              products={landingData.products || []}
+              categories={landingData.categories || []}
+              onSelectProduct={handleSelectProduct}
+              initialCategoryId={selectedCategoryFilter}
+              searchFilter={searchFilterData}
+              onViewDetails={(prod) => {
+                setDetailedProduct(prod);
+                handleSwitchView('loan-details');
+              }}
+            />
+          </main>
+
+          <Footer onSwitchView={handleSwitchView} />
+          <WhatsAppStickyButton />
+        </div>
+      );
+    }
+
+    // If Dedicated EMI Calculator Page view is active (/emi-calculator)
+    if (currentView === 'calculator') {
+      return (
+        <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-[#6EA928] selection:text-white">
+          <Navbar
+            currentView={currentView}
+            setCurrentView={handleSwitchView}
+            onApplyClick={() => handleSwitchView('contact')}
+            onViewDetails={(prod) => {
+              setDetailedProduct(prod);
+              handleSwitchView('loan-details');
+            }}
+          />
+
+          <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3">
+            <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchView('website')}
+                  className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white font-bold cursor-pointer transition-colors"
+                >
+                  ← Back to Home
+                </button>
+                <span className="text-slate-400">/</span>
+                <span className="font-bold text-[#041E2B]">Financial & EMI Calculator Suite</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSwitchView('contact')}
+                className="text-xs font-bold text-[#0A5C80] hover:text-[#6EA928] cursor-pointer"
+              >
+                Apply With Calculation ➔
+              </button>
+            </div>
+          </div>
+
+          <main className="flex-1 bg-white">
+            <FinancialCalculatorSuite
+              onApplyWithCalculation={handleApplyWithCalculation}
+              onApplyWithEligibleAmount={handleApplyWithEligibleAmount}
+            />
+            <DocumentsInfo />
+          </main>
+
+          <Footer onSwitchView={handleSwitchView} />
           <WhatsAppStickyButton />
         </div>
       );
@@ -370,16 +530,14 @@ function App() {
                 monthlyEmi: data.monthlyEmi,
                 productName: data.product?.name
               });
-              handleSwitchView('website');
-              setTimeout(() => scrollToSection('contact-enquiry'), 100);
+              handleSwitchView('contact');
             }}
             onEnquireNow={(data) => {
               setPrefillData({
                 requestedAmount: data?.requestedAmount,
                 productName: data?.product?.name || (detailedProduct || defaultMedicalLoanProduct).name
               });
-              handleSwitchView('website');
-              setTimeout(() => scrollToSection('contact-enquiry'), 100);
+              handleSwitchView('contact');
             }}
           />
           <WhatsAppStickyButton />
@@ -408,7 +566,7 @@ function App() {
         {/* 1. Hero Banner */}
         <HeroSection
           onApplyClick={handleApplyClick}
-          onCalcClick={() => scrollToSection('emi-calc')}
+          onCalcClick={() => handleSwitchView('calculator')}
           onSelectCategory={handleCategorySelect}
           onSelectProduct={handleSelectProduct}
           onGoToServices={() => handleSwitchView('services')}
@@ -424,44 +582,25 @@ function App() {
           onApplyClick={handleApplyClick}
         />
 
-
-        {/* Unified Financial Calculation Suite (EMI, Eligibility & Balance Transfer in One Unified Hub) */}
-        <FinancialCalculatorSuite
-          onApplyWithCalculation={handleApplyWithCalculation}
-          onApplyWithEligibleAmount={handleApplyWithEligibleAmount}
-        />
-
-        <DocumentsInfo />
-
-        {/* 5. Why Choose Us */}
+        {/* 3. Why Choose Us */}
         <WhyChooseUs
           onApplyClick={handleApplyClick}
         />
 
-        {/* 6. Customer Contact & Loan Lifecycle Tracker */}
+        {/* 4. Customer Contact & Loan Lifecycle Tracker */}
         <CustomerContactWorkflow
-          onSelectProductClick={() => scrollToSection('featured-products')}
+          onSelectProductClick={() => handleSwitchView('gallery')}
         />
 
-        {/* 6. Financial Partner Section */}
+        {/* 5. Financial Partner Section */}
         <PartnersSection
           partners={landingData.partners || []}
         />
 
-        {/* 7. Customer Testimonials */}
+        {/* 6. Customer Testimonials */}
         <TestimonialsSection
           testimonials={landingData.testimonials || []}
         />
-
-        {/* 8. Contact Section & Detailed Application Desk */}
-        <ContactEnquiryForm
-          selectedProduct={selectedProduct}
-          prefillData={prefillData}
-          onLeadSubmitted={fetchLandingData}
-        />
-
-        {/* Corporate Profile & Transparency Disclosures */}
-        <AboutCompany />
 
       </main>
 

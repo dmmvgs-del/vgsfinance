@@ -235,24 +235,24 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
 
               <button
                 type="button"
-                onClick={() => navigateToSection('featured-products')}
-                className="hover:text-[#6EA928] transition-colors py-2 cursor-pointer"
+                onClick={() => setCurrentView('gallery')}
+                className={`hover:text-[#6EA928] transition-colors py-2 cursor-pointer ${currentView === 'gallery' ? 'border-b-2 border-[#6EA928] text-[#6EA928]' : ''}`}
               >
                 Gallery / Products
               </button>
 
               <button
                 type="button"
-                onClick={() => navigateToSection('contact-enquiry')}
-                className="hover:text-[#6EA928] transition-colors py-2 cursor-pointer"
+                onClick={() => setCurrentView('contact')}
+                className={`hover:text-[#6EA928] transition-colors py-2 cursor-pointer ${currentView === 'contact' ? 'border-b-2 border-[#6EA928] text-[#6EA928]' : ''}`}
               >
                 Contact us
               </button>
 
               <button
                 type="button"
-                onClick={() => navigateToSection('emi-calc')}
-                className="hover:text-[#6EA928] transition-colors py-2 cursor-pointer"
+                onClick={() => setCurrentView('calculator')}
+                className={`hover:text-[#6EA928] transition-colors py-2 cursor-pointer ${currentView === 'calculator' ? 'border-b-2 border-[#6EA928] text-[#6EA928]' : ''}`}
               >
                 EMI Calculator
               </button>
@@ -368,7 +368,36 @@ export default function Navbar({ currentView, setCurrentView, onApplyClick, onVi
             >
               Services & All Loan Categories
             </button>
-            <a href="#emi-calc" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm text-slate-300 font-medium">EMI Calculator</a>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setCurrentView('gallery');
+              }}
+              className={`block w-full text-left py-2 text-sm font-medium ${currentView === 'gallery' ? 'text-[#6EA928] font-bold' : 'text-slate-300'}`}
+            >
+              Gallery / Products
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setCurrentView('contact');
+              }}
+              className={`block w-full text-left py-2 text-sm font-medium ${currentView === 'contact' ? 'text-[#6EA928] font-bold' : 'text-slate-300'}`}
+            >
+              Contact us
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setCurrentView('calculator');
+              }}
+              className={`block w-full text-left py-2 text-sm font-medium ${currentView === 'calculator' ? 'text-[#6EA928] font-bold' : 'text-slate-300'}`}
+            >
+              EMI Calculator
+            </button>
             
             {/* Mobile Tracker Button */}
             <button
