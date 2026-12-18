@@ -178,6 +178,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
   const [editingAdminId, setEditingAdminId] = useState(null);
   const [loansList, setLoansList] = useState([]);
   const [subLoansList, setSubLoansList] = useState([]);
+  const [viewingSubLoan, setViewingSubLoan] = useState(null);
   const [rateDrafts, setRateDrafts] = useState({});
 
   const isSuperAdmin = !currentAdmin?.role || currentAdmin.role === 'SUPER_ADMIN';
@@ -2994,6 +2995,56 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
           {/* TAB 3B: Dedicated Sub-Loans Table Page (Live Database `sub_loans`) */}
           {activeAdminTab === 'subloans' && (
               <div className="space-y-6">
+                {viewingSubLoan ? (
+                  <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-lg space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setViewingSubLoan(null)}
+                          className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+                        >
+                          ← Back to Sub-Loans List
+                        </button>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xl">{viewingSubLoan.icon || '💳'}</span>
+                            <h2 className="text-lg font-black text-[#041E2B]">{viewingSubLoan.title}</h2>
+                          </div>
+                          <p className="text-xs text-slate-500">
+                            {viewingSubLoan.id} • Parent Loan: <span className="font-bold text-[#0A5C80]">{viewingSubLoan.parentLoanName}</span>
+                          </p>
+                        </div>
+                      </div>
+                      <span className="px-3 py-1 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-xs font-bold">
+                        {viewingSubLoan.tag}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div className="text-[10px] font-bold uppercase text-slate-400">Interest Rate</div>
+                        <div className="text-base font-black text-[#466E18] mt-1">{viewingSubLoan.rate}</div>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div className="text-[10px] font-bold uppercase text-slate-400">Sanction Limit</div>
+                        <div className="text-base font-black text-[#041E2B] mt-1">{viewingSubLoan.sanctionLimit}</div>
+                      </div>
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div className="text-[10px] font-bold uppercase text-slate-400">Repayment Tenure</div>
+                        <div className="text-base font-black text-[#0A5C80] mt-1">{viewingSubLoan.tenure}</div>
+                      </div>
+                    </div>
+
+                    <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                      <div className="text-[10px] font-bold uppercase text-slate-400">Full Description</div>
+                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        {viewingSubLoan.description || 'Specialized loan facility tailored for customer needs.'}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <>
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                   <div>
                     <h2 className="text-lg font-black text-[#041E2B]">🧩 Related Specialized Sub-Loans (Live Database)</h2>
@@ -3025,41 +3076,33 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
                           </tr>
                         ) : (
                           subLoansList.map((sl) => {
-                            const parentProd = products.find((p) => p.id === sl.productId || p.categoryId === sl.categoryId);
                             return (
-                              <tr key={sl.id} className="hover:bg-slate-50 transition-colors align-top">
+                              <tr key={sl.id} className="hover:bg-slate-50 transition-colors">
                                 <td className="px-4 py-3.5 font-mono font-bold text-[#0A5C80] whitespace-nowrap">{sl.id}</td>
-                                <td className="px-4 py-3.5 max-w-md">
-                                  <div className="flex items-center gap-2">
-                                    <span>{sl.icon || '💳'}</span>
-                                    <span className="font-black text-[#041E2B]">{sl.title}</span>
-                                    <span className="px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 font-bold text-[9px]">
+                                <td className="px-4 py-3.5">
+                                  <div className="flex items-center gap-2.5">
+                                    <span className="text-base shrink-0">{sl.icon || '💳'}</span>
+                                    <span className="font-bold text-[#041E2B]">{sl.title}</span>
+                                    <span className="px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 font-bold text-[9px] whitespace-nowrap shrink-0">
                                       {sl.tag}
                                     </span>
                                   </div>
-                                  {sl.description && (
-                                    <p className="text-[11px] text-slate-500 mt-1">{sl.description}</p>
-                                  )}
                                 </td>
                                 <td className="px-4 py-3.5 font-bold text-[#0A5C80] whitespace-nowrap">{sl.parentLoanName}</td>
                                 <td className="px-4 py-3.5 whitespace-nowrap">
                                   <div className="font-bold text-[#466E18]">{sl.rate}</div>
-                                  <div className="text-[11px] text-slate-600">{sl.sanctionLimit} • {sl.tenure}</div>
+                                  <div className="text-[11px] text-slate-500">{sl.sanctionLimit} • {sl.tenure}</div>
                                 </td>
                                 <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
-                                  {parentProd && (
-                                    <button
-                                      onClick={() => {
-                                        setViewingProduct(parentProd);
-                                        setProductViewMode('view');
-                                        setActiveAdminTab('products');
-                                      }}
-                                      className="px-2.5 py-1 rounded-lg bg-[#0A5C80]/10 hover:bg-[#0A5C80]/20 text-[#0A5C80] font-bold text-[11px] cursor-pointer"
-                                    >
-                                      👁️ Main Loan
-                                    </button>
-                                  )}
                                   <button
+                                    type="button"
+                                    onClick={() => setViewingSubLoan(sl)}
+                                    className="px-2.5 py-1 rounded-lg bg-[#0A5C80]/10 hover:bg-[#0A5C80]/20 text-[#0A5C80] font-bold text-[11px] cursor-pointer"
+                                  >
+                                    👁️ View
+                                  </button>
+                                  <button
+                                    type="button"
                                     onClick={async () => {
                                       if (!window.confirm(`Delete sub-loan "${sl.title}"?`)) return;
                                       const res = await fetch(`${API_BASE_URL}/api/sub-loans/${sl.id}`, { method: 'DELETE' });
@@ -3078,6 +3121,8 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
                     </table>
                   </div>
                 </div>
+                  </>
+                )}
               </div>
           )}
 
