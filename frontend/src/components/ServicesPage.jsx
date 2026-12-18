@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import Navbar from './Navbar';
 import PopularCategoriesSection from './PopularCategoriesSection';
-import LoanProducts from './LoanProducts';
 import Footer from './Footer';
 import logoImg from '../assets/Logo.jpeg';
 
@@ -63,7 +62,7 @@ export default function ServicesPage({
         onViewDetails={onViewDetails}
       />
 
-      {/* 2. SECTION A: EXPLORE ALL 16 CATEGORIES */}
+      {/* 2. SECTION A: EXPLORE ALL 18 CATEGORIES */}
       <PopularCategoriesSection
         categories={categories}
         products={products}
@@ -71,17 +70,7 @@ export default function ServicesPage({
         onViewDetails={onViewDetails}
       />
 
-      {/* 4. SECTION B: CENTRALIZED PRODUCT MARKETPLACE & COMPARISON ENGINE */}
-      <LoanProducts
-        products={products}
-        categories={categories}
-        onSelectProduct={onSelectProduct}
-        onViewDetails={onViewDetails || onSelectProduct}
-        initialCategoryId={selectedCategoryFilter}
-        searchFilter={searchFilterData}
-      />
-
-      {/* 5. SERVICES PAGE PREMIUM MODULAR FOOTER */}
+      {/* 3. SERVICES PAGE PREMIUM MODULAR FOOTER */}
       <Footer onSwitchView={onSwitchToAdmin} />
     </div>
   );
