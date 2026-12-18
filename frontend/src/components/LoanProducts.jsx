@@ -207,117 +207,11 @@ export default function LoanProducts({ products, categories, onSelectProduct, in
             <span>🏛️</span> <span>Centralized Lending Marketplace</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-black text-[#041E2B] tracking-tight">
-            Loan Category Listing & Product Marketplace
+            Loan Product Marketplace
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Browse loan categories, filter interest rates, compare limits, select your loan type, and enquire with 1-click submission.
+            Filter interest rates, compare limits, select your loan type, and enquire with 1-click submission.
           </p>
-        </div>
-
-        {/* =========================================================================
-            1. LOAN CATEGORY LISTING (All Categories - Full Width & Clean Multi-line Names)
-           ========================================================================= */}
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs font-bold text-slate-700 uppercase tracking-wider gap-2">
-            <span className="flex items-center gap-2">
-              <span>📋</span> 1. Loan Category Listing
-              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-[#E8F5D4] text-[#466E18] border border-[#6EA928]/35 font-bold">
-                {categories.length} Categories
-              </span>
-            </span>
-            <span className="text-slate-500 text-[11px] font-normal lowercase">
-              Click any category card to instantly filter & scroll to products
-            </span>
-          </div>
-
-          {/* Category Carousel / Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9 gap-3">
-            <button
-              onClick={() => handleCategoryClick('all')}
-              className={`p-3 rounded-2xl border text-center transition-all duration-200 cursor-pointer flex flex-col items-center justify-between gap-1.5 group relative hover:-translate-y-0.5 ${
-                selectedCategory === 'all'
-                  ? 'bg-[#F4F9EC] border-[#6EA928] text-[#0A5C80] shadow-md shadow-[#6EA928]/20 ring-2 ring-[#6EA928]'
-                  : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900 hover:border-[#6EA928] hover:shadow-md'
-              }`}
-            >
-              {selectedCategory === 'all' && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-[#6EA928] text-white rounded-full text-[10px] flex items-center justify-center font-bold shadow-sm">
-                  ✓
-                </span>
-              )}
-              <span className="text-2xl transform group-hover:scale-110 transition-transform">🌟</span>
-              <span className="text-xs font-bold leading-snug line-clamp-2 text-center h-8 flex items-center justify-center">
-                All Loans
-              </span>
-              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                selectedCategory === 'all'
-                  ? 'bg-[#E8F5D4] text-[#466E18] border-[#6EA928]/40'
-                  : 'bg-slate-50 text-slate-500 border-slate-200'
-              }`}>
-                {products.length} Products
-              </span>
-            </button>
-
-            {categories.map((cat) => {
-              const count = products.filter(p => p.categoryId === cat.id).length;
-              const isSelected = selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => handleCategoryClick(cat.id)}
-                  className={`p-3 rounded-2xl border text-center transition-all duration-200 cursor-pointer flex flex-col items-center justify-between gap-1.5 group relative hover:-translate-y-0.5 ${
-                    isSelected
-                      ? 'bg-[#F4F9EC] border-[#6EA928] text-[#0A5C80] shadow-md shadow-[#6EA928]/20 ring-2 ring-[#6EA928]'
-                      : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900 hover:border-[#6EA928] hover:shadow-md'
-                  }`}
-                >
-                  {isSelected && (
-                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-[#6EA928] text-white rounded-full text-[10px] flex items-center justify-center font-bold shadow-sm">
-                      ✓
-                    </span>
-                  )}
-                  <span className="text-2xl transform group-hover:scale-110 transition-transform">{cat.icon || '📄'}</span>
-                  <span className="text-xs font-bold leading-snug line-clamp-2 text-center h-8 flex items-center justify-center">
-                    {cat.name}
-                  </span>
-                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                    isSelected
-                      ? 'bg-[#E8F5D4] text-[#466E18] border-[#6EA928]/40'
-                      : 'bg-slate-50 text-slate-500 border-slate-200'
-                  }`}>
-                    {count > 0 ? `${count} Available` : 'Available'}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {selectedCategoryObj && (
-            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-white to-[#F4F9EC] border border-[#6EA928]/40 text-xs text-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-[#E8F5D4] border border-[#6EA928]/30 flex items-center justify-center text-2xl shrink-0">
-                  {selectedCategoryObj.icon}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-extrabold text-slate-900 text-sm sm:text-base">{selectedCategoryObj.name}</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#E8F5D4] text-[#466E18] text-[10px] font-bold border border-[#6EA928]/30">
-                      {filtered.length} Loan Available
-                    </span>
-                  </div>
-                  <p className="text-slate-600 text-xs mt-0.5 max-w-4xl leading-relaxed">{selectedCategoryObj.description}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-                <button
-                  onClick={() => handleCategoryClick('all')}
-                  className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs text-slate-700 font-bold shrink-0 cursor-pointer shadow-xs transition-colors flex items-center gap-1.5"
-                >
-                  <span>✕</span> <span>Reset Category Filter</span>
-                </button>
-              </div>
-            </div>
-          )}
         </div>
 
         {/* =========================================================================
