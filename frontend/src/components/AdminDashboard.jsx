@@ -123,6 +123,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
 
   // Modals for Products, Categories, Partners
   const [showAddProduct, setShowAddProduct] = useState(false);
+  const [editingProductId, setEditingProductId] = useState(null);
   const [newProductForm, setNewProductForm] = useState({
     name: '',
     categoryId: 'cat-personal',
@@ -135,9 +136,11 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
   });
 
   const [showAddCategory, setShowAddCategory] = useState(false);
+  const [editingCategoryId, setEditingCategoryId] = useState(null);
   const [newCategoryForm, setNewCategoryForm] = useState({ name: '', icon: '📄', description: '' });
 
   const [showAddPartner, setShowAddPartner] = useState(false);
+  const [editingPartnerId, setEditingPartnerId] = useState(null);
   const [newPartnerForm, setNewPartnerForm] = useState({
     name: '',
     code: '',
@@ -146,6 +149,25 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     maxLtv: '85%',
     approvalRate: '95%'
   });
+
+  // Full CRUD modals for Leads, Customers, Staff
+  const [showLeadCrudModal, setShowLeadCrudModal] = useState(false);
+  const [editingLeadId, setEditingLeadId] = useState(null);
+  const [leadCrudForm, setLeadCrudForm] = useState({
+    customerName: '', phone: '', email: '', city: 'Hyderabad',
+    productName: 'Personal Loan', requestedAmount: 500000,
+    employmentType: 'Salaried', monthlyIncome: 50000, tenureMonths: 36,
+    status: 'NEW_ENQUIRY', notes: ''
+  });
+
+  const [showCustomerCrudModal, setShowCustomerCrudModal] = useState(false);
+  const [editingCustomerId, setEditingCustomerId] = useState(null);
+  const [customerCrudForm, setCustomerCrudForm] = useState({
+    fullName: '', phone: '', email: '', city: 'Hyderabad',
+    employmentType: 'Salaried', monthlyIncome: 50000, cibilScore: 750, kycStatus: 'PENDING'
+  });
+
+  const [editingAdminId, setEditingAdminId] = useState(null);
 
   const isSuperAdmin = !currentAdmin?.role || currentAdmin.role === 'SUPER_ADMIN';
 
@@ -370,24 +392,211 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     }
   };
 
+  // Full CRUD Handlers for Products, Categories, Partners, Leads, Customers, Documents & Staff
+  const handleSaveProduct = async (e) => {
+    e.preventDefault();
+    try {
+      const url = editingProductId
+        ? `${API_BASE_URL}/api/products/${editingProductId}`
+        : `${API_BASE_URL}/api/products`;
+      const method = editingProductId ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newProductForm)
+      });
+      if (res.ok) {
+        setShowAddProduct(false);
+        setEditingProductId(null);
+        fetchAdminData();
+      }
+    } catch (err) {
+      console.error('Save product error:', err);
+    }
+  };
+
+  const handleDeleteProduct = async (id) => {
+    if (!confirm('Delete this loan product?')) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/products/${id}`, { method: 'DELETE' });
+      if (res.ok) fetchAdminData();
+    } catch (err) {
+      console.error('Delete product error:', err);
+    }
+  };
+
+  const handleSaveCategory = async (e) => {
+    e.preventDefault();
+    try {
+      const url = editingCategoryId
+        ? `${API_BASE_URL}/api/categories/${editingCategoryId}`
+        : `${API_BASE_URL}/api/categories`;
+      const method = editingCategoryId ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newCategoryForm)
+      });
+      if (res.ok) {
+        setShowAddCategory(false);
+        setEditingCategoryId(null);
+        fetchAdminData();
+      }
+    } catch (err) {
+      console.error('Save category error:', err);
+    }
+  };
+
+  const handleDeleteCategory = async (id) => {
+    if (!confirm('Delete this loan category?')) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/categories/${id}`, { method: 'DELETE' });
+      if (res.ok) fetchAdminData();
+    } catch (err) {
+      console.error('Delete category error:', err);
+    }
+  };
+
+  const handleSavePartner = async (e) => {
+    e.preventDefault();
+    try {
+      const url = editingPartnerId
+        ? `${API_BASE_URL}/api/partners/${editingPartnerId}`
+        : `${API_BASE_URL}/api/partners`;
+      const method = editingPartnerId ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newPartnerForm)
+      });
+      if (res.ok) {
+        setShowAddPartner(false);
+        setEditingPartnerId(null);
+        fetchAdminData();
+      }
+    } catch (err) {
+      console.error('Save partner error:', err);
+    }
+  };
+
+  const handleSaveLeadCrud = async (e) => {
+    e.preventDefault();
+    try {
+      const url = editingLeadId
+        ? `${API_BASE_URL}/api/leads/${editingLeadId}`
+        : `${API_BASE_URL}/api/leads`;
+      const method = editingLeadId ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(leadCrudForm)
+      });
+      if (res.ok) {
+        setShowLeadCrudModal(false);
+        setEditingLeadId(null);
+        fetchAdminData();
+      } else {
+        const err = await res.json();
+        alert(err.message || 'Failed to save lead');
+      }
+    } catch (err) {
+      console.error('Save lead error:', err);
+    }
+  };
+
+  const handleDeleteLead = async (id) => {
+    if (!confirm('Are you sure you want to delete this loan request?')) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/leads/${id}`, { method: 'DELETE' });
+      if (res.ok) fetchAdminData();
+    } catch (err) {
+      console.error('Delete lead error:', err);
+    }
+  };
+
+  const handleSaveCustomerCrud = async (e) => {
+    e.preventDefault();
+    try {
+      const url = editingCustomerId
+        ? `${API_BASE_URL}/api/customers/${editingCustomerId}`
+        : `${API_BASE_URL}/api/customers`;
+      const method = editingCustomerId ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(customerCrudForm)
+      });
+      if (res.ok) {
+        setShowCustomerCrudModal(false);
+        setEditingCustomerId(null);
+        fetchAdminData();
+      } else {
+        const err = await res.json();
+        alert(err.message || 'Failed to save customer');
+      }
+    } catch (err) {
+      console.error('Save customer error:', err);
+    }
+  };
+
+  const handleDeleteCustomer = async (id) => {
+    if (!confirm('Delete this customer profile?')) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/customers/${id}`, { method: 'DELETE' });
+      if (res.ok) fetchAdminData();
+    } catch (err) {
+      console.error('Delete customer error:', err);
+    }
+  };
+
+  const handleDeleteDocument = async (id) => {
+    if (!confirm('Delete this uploaded document?')) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/documents/${id}`, { method: 'DELETE' });
+      if (res.ok) fetchAdminData();
+    } catch (err) {
+      console.error('Delete document error:', err);
+    }
+  };
+
+  const handleDeleteAdminUser = async (id) => {
+    if (!confirm('Delete this staff user?')) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/admin/users/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        fetchAdminData();
+      } else {
+        const err = await res.json();
+        alert(err.message || 'Failed to delete staff user');
+      }
+    } catch (err) {
+      console.error('Delete admin user error:', err);
+    }
+  };
+
   const handleCreateAdmin = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch(`${API_BASE_URL}/api/admin/users`, {
-        method: 'POST',
+      const url = editingAdminId
+        ? `${API_BASE_URL}/api/admin/users/${editingAdminId}`
+        : `${API_BASE_URL}/api/admin/users`;
+      const method = editingAdminId ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newAdminForm)
       });
       if (res.ok) {
         setShowAddAdmin(false);
+        setEditingAdminId(null);
         setNewAdminForm({ username: '', password: '', fullName: '', email: '', phone: '', role: 'LOAN_OFFICER' });
         fetchAdminData();
       } else {
         const err = await res.json();
-        alert(err.message || 'Failed to create administrative user');
+        alert(err.message || 'Failed to save staff user');
       }
     } catch (err) {
-      console.error('Create admin user error:', err);
+      console.error('Save admin user error:', err);
     }
   };
 
@@ -1506,14 +1715,29 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 ))}
               </div>
 
-              <div className="w-full sm:w-72">
+              <div className="flex items-center gap-2 w-full sm:w-auto">
                 <input
                   type="text"
                   placeholder="Search customer, phone, location..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full sm:w-64 bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
                 />
+                <button
+                  onClick={() => {
+                    setEditingLeadId(null);
+                    setLeadCrudForm({
+                      customerName: '', phone: '', email: '', city: 'Hyderabad',
+                      productName: 'Personal Loan', requestedAmount: 500000,
+                      employmentType: 'Salaried', monthlyIncome: 50000, tenureMonths: 36,
+                      status: 'NEW_ENQUIRY', notes: ''
+                    });
+                    setShowLeadCrudModal(true);
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white text-xs font-bold whitespace-nowrap cursor-pointer shadow-sm"
+                >
+                  + Add Lead
+                </button>
               </div>
             </div>
 
@@ -1753,6 +1977,38 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                           >
                             🏦 Bank
                           </button>
+                          <button
+                            onClick={() => {
+                              setEditingLeadId(lead.id);
+                              setLeadCrudForm({
+                                customerName: lead.customerName || '',
+                                phone: lead.phone || '',
+                                email: lead.email || '',
+                                city: lead.city || '',
+                                productName: lead.productName || 'Personal Loan',
+                                requestedAmount: lead.requestedAmount || 0,
+                                employmentType: lead.employmentType || 'Salaried',
+                                monthlyIncome: lead.monthlyIncome || 0,
+                                tenureMonths: lead.tenureMonths || 36,
+                                status: lead.status || 'NEW_ENQUIRY',
+                                notes: lead.notes || ''
+                              });
+                              setShowLeadCrudModal(true);
+                            }}
+                            className="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs cursor-pointer"
+                            title="Edit Loan Request"
+                          >
+                            ✏️
+                          </button>
+                          {isSuperAdmin && (
+                            <button
+                              onClick={() => handleDeleteLead(lead.id)}
+                              className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
+                              title="Delete Loan Request"
+                            >
+                              🗑️
+                            </button>
+                          )}
                         </td>
                       </tr>
                     );
@@ -1833,12 +2089,32 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 <h2 className="text-lg font-black text-[#041E2B]">Main Loan & Sub-Loan Portfolio Tables</h2>
                 <p className="text-xs text-slate-500">Structured view of loan categories, main loan products, sub-loan variants, rates, and limits</p>
               </div>
-              <button
-                onClick={() => setShowAddProduct(true)}
-                className="px-4 py-2 bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-95 rounded-xl text-xs font-bold text-white cursor-pointer shadow-md"
-              >
-                + Add New Loan Product
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() => {
+                    setEditingCategoryId(null);
+                    setNewCategoryForm({ name: '', icon: '📄', description: '' });
+                    setShowAddCategory(true);
+                  }}
+                  className="px-3.5 py-2 bg-white hover:bg-slate-50 text-[#0A5C80] border border-[#0A5C80]/30 rounded-xl text-xs font-bold cursor-pointer shadow-xs"
+                >
+                  + Add Category
+                </button>
+                <button
+                  onClick={() => {
+                    setEditingProductId(null);
+                    setNewProductForm({
+                      name: '', categoryId: categories[0]?.id || 'cat-personal',
+                      interestRate: 11.5, minAmount: 50000, maxAmount: 1500000,
+                      minTenure: 12, maxTenure: 60, tagline: ''
+                    });
+                    setShowAddProduct(true);
+                  }}
+                  className="px-4 py-2 bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-95 rounded-xl text-xs font-bold text-white cursor-pointer shadow-md"
+                >
+                  + Add New Loan Product
+                </button>
+              </div>
             </div>
 
             {/* Table 1: Loan & Sub-Loan Portfolio Table */}
@@ -1859,6 +2135,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                       <th className="px-4 py-3">Interest Rate</th>
                       <th className="px-4 py-3">Sanction Limit</th>
                       <th className="px-4 py-3">Tenure</th>
+                      <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200/80">
@@ -1899,6 +2176,35 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                           <td className="px-4 py-3.5 whitespace-nowrap font-bold text-[#0A5C80]">
                             {p.minTenure} - {p.maxTenure} Months
                           </td>
+                          <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                            <button
+                              onClick={() => {
+                                setEditingProductId(p.id);
+                                setNewProductForm({
+                                  name: p.name || '',
+                                  categoryId: p.categoryId || 'cat-personal',
+                                  interestRate: p.interestRate || 11.5,
+                                  minAmount: p.minAmount || 50000,
+                                  maxAmount: p.maxAmount || 1500000,
+                                  minTenure: p.minTenure || 12,
+                                  maxTenure: p.maxTenure || 60,
+                                  tagline: p.tagline || ''
+                                });
+                                setShowAddProduct(true);
+                              }}
+                              className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs cursor-pointer"
+                              title="Edit Product"
+                            >
+                              ✏️
+                            </button>
+                            <button
+                              onClick={() => handleDeleteProduct(p.id)}
+                              className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
+                              title="Delete Product"
+                            >
+                              🗑️
+                            </button>
+                          </td>
                         </tr>
                       );
                     })}
@@ -1924,6 +2230,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                         <th className="px-4 py-3">Category Name</th>
                         <th className="px-4 py-3">Linked Main Loans</th>
                         <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-200/70">
@@ -1938,6 +2245,26 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                               <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
                                 Active
                               </span>
+                            </td>
+                            <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                              <button
+                                onClick={() => {
+                                  setEditingCategoryId(c.id);
+                                  setNewCategoryForm({ name: c.name || '', icon: c.icon || '📄', description: c.description || '' });
+                                  setShowAddCategory(true);
+                                }}
+                                className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs cursor-pointer"
+                                title="Edit Category"
+                              >
+                                ✏️
+                              </button>
+                              <button
+                                onClick={() => handleDeleteCategory(c.id)}
+                                className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
+                                title="Delete Category"
+                              >
+                                🗑️
+                              </button>
                             </td>
                           </tr>
                         );
@@ -1959,8 +2286,12 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 <p className="text-xs text-slate-500">Manage participating financial institutions</p>
               </div>
               <button
-                onClick={() => setShowAddPartner(true)}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-bold text-white cursor-pointer shadow-md"
+                onClick={() => {
+                  setEditingPartnerId(null);
+                  setNewPartnerForm({ name: '', code: '', type: 'Private Bank', logoText: '', maxLtv: '85%', approvalRate: '95%' });
+                  setShowAddPartner(true);
+                }}
+                className="px-4 py-2 bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-95 rounded-xl text-xs font-bold text-white cursor-pointer shadow-md"
               >
                 + Add Partner Bank / NBFC
               </button>
@@ -1979,9 +2310,33 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                         <span className="text-[11px] text-slate-500">{pt.type}</span>
                       </div>
                     </div>
-                    <button onClick={() => handleDeletePartner(pt.id)} className="text-xs text-rose-700 hover:text-rose-700">
-                      🗑️
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => {
+                          setEditingPartnerId(pt.id);
+                          setNewPartnerForm({
+                            name: pt.name || '',
+                            code: pt.code || '',
+                            type: pt.type || 'Private Bank',
+                            logoText: pt.logoText || '',
+                            maxLtv: pt.maxLtv || '85%',
+                            approvalRate: pt.approvalRate || '95%'
+                          });
+                          setShowAddPartner(true);
+                        }}
+                        className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs cursor-pointer"
+                        title="Edit Partner"
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        onClick={() => handleDeletePartner(pt.id)}
+                        className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs cursor-pointer"
+                        title="Delete Partner"
+                      >
+                        🗑️
+                      </button>
+                    </div>
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-slate-200 text-slate-700">
                     <div>Max LTV: <span className="font-bold text-emerald-700">{pt.maxLtv}</span></div>
@@ -2006,9 +2361,24 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 </h2>
                 <p className="text-xs text-slate-500">Borrower profile directory, CIBIL credit scores, KYC status, and linked enquiries</p>
               </div>
-              <span className="text-xs text-emerald-700 font-bold bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/20">
-                Total Borrowers: {customers.length}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-emerald-700 font-bold bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/20">
+                  Total Borrowers: {customers.length}
+                </span>
+                <button
+                  onClick={() => {
+                    setEditingCustomerId(null);
+                    setCustomerCrudForm({
+                      fullName: '', phone: '', email: '', city: 'Hyderabad',
+                      employmentType: 'Salaried', monthlyIncome: 50000, cibilScore: 750, kycStatus: 'PENDING'
+                    });
+                    setShowCustomerCrudModal(true);
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white text-xs font-bold cursor-pointer shadow-sm"
+                >
+                  + Add Customer
+                </button>
+              </div>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xl">
@@ -2074,6 +2444,35 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                           >
                             💬
                           </a>
+                          <button
+                            onClick={() => {
+                              setEditingCustomerId(cust.id);
+                              setCustomerCrudForm({
+                                fullName: cust.fullName || '',
+                                phone: cust.phone || '',
+                                email: cust.email || '',
+                                city: cust.city || '',
+                                employmentType: cust.employmentType || 'Salaried',
+                                monthlyIncome: cust.monthlyIncome || 0,
+                                cibilScore: cust.cibilScore || 720,
+                                kycStatus: cust.kycStatus || 'PENDING'
+                              });
+                              setShowCustomerCrudModal(true);
+                            }}
+                            className="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs cursor-pointer"
+                            title="Edit Customer"
+                          >
+                            ✏️
+                          </button>
+                          {isSuperAdmin && (
+                            <button
+                              onClick={() => handleDeleteCustomer(cust.id)}
+                              className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
+                              title="Delete Customer"
+                            >
+                              🗑️
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -2243,15 +2642,24 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                               </span>
                             )}
                             {isSuperAdmin && (
-                              <button
-                                onClick={() => handleToggleDocEmployeeVisibility(doc)}
-                                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${doc.employeeVisible
-                                  ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
-                                  : 'bg-[#6EA928] hover:bg-[#5f9321] text-white'
-                                  }`}
-                              >
-                                {doc.employeeVisible ? '🔒 Hide from Employees' : '✔ Allow Employees'}
-                              </button>
+                              <>
+                                <button
+                                  onClick={() => handleToggleDocEmployeeVisibility(doc)}
+                                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${doc.employeeVisible
+                                    ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
+                                    : 'bg-[#6EA928] hover:bg-[#5f9321] text-white'
+                                    }`}
+                                >
+                                  {doc.employeeVisible ? '🔒 Hide from Employees' : '✔ Allow Employees'}
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteDocument(doc.id)}
+                                  className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
+                                  title="Delete Document"
+                                >
+                                  🗑️
+                                </button>
+                              </>
                             )}
                           </td>
                         </tr>
@@ -2282,8 +2690,12 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 </p>
               </div>
               <button
-                onClick={() => setShowAddAdmin(true)}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/20 transition-all cursor-pointer flex items-center gap-1.5"
+                onClick={() => {
+                  setEditingAdminId(null);
+                  setNewAdminForm({ username: '', password: '', fullName: '', email: '', phone: '', role: 'LOAN_OFFICER' });
+                  setShowAddAdmin(true);
+                }}
+                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-[#0A5C80] to-[#6EA928] hover:opacity-95 text-white shadow-lg transition-all cursor-pointer flex items-center gap-1.5"
               >
                 + Add Administrative Officer
               </button>
@@ -2357,13 +2769,40 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                             {u.isActive ? '✔ Active' : '✕ Suspended'}
                           </span>
                         </td>
-                        <td className="px-4 py-3.5 text-right">
+                        <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                          <button
+                            onClick={() => {
+                              setEditingAdminId(u.id);
+                              setNewAdminForm({
+                                username: u.username || '',
+                                password: '',
+                                fullName: u.fullName || '',
+                                email: u.email || '',
+                                phone: u.phone || '',
+                                role: u.role || 'LOAN_OFFICER'
+                              });
+                              setShowAddAdmin(true);
+                            }}
+                            className="px-2 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold cursor-pointer"
+                            title="Edit Staff"
+                          >
+                            ✏️
+                          </button>
                           <button
                             onClick={() => handleToggleAdminStatus(u.id, u.isActive)}
-                            className="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold cursor-pointer"
                           >
                             {u.isActive ? 'Suspend' : 'Activate'}
                           </button>
+                          {u.id !== 'ADM-001' && (
+                            <button
+                              onClick={() => handleDeleteAdminUser(u.id)}
+                              className="px-2 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer"
+                              title="Delete Staff"
+                            >
+                              🗑️
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -2866,9 +3305,11 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 max-w-md w-full rounded-3xl p-6 shadow-2xl space-y-4">
             <div className="flex justify-between items-center border-b border-slate-200 pb-3">
-              <h3 className="font-bold text-slate-900 text-base">🛡️ Add Administrative Officer</h3>
+              <h3 className="font-bold text-slate-900 text-base">
+                {editingAdminId ? '✏️ Edit Staff Member' : '🛡️ Add Administrative Officer'}
+              </h3>
               <button
-                onClick={() => setShowAddAdmin(false)}
+                onClick={() => { setShowAddAdmin(false); setEditingAdminId(null); }}
                 className="w-8 h-8 rounded-full bg-slate-50 text-slate-500 hover:text-slate-900 flex items-center justify-center text-sm font-bold cursor-pointer"
               >
                 ✕
@@ -2894,17 +3335,20 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                   <input
                     type="text"
                     required
+                    disabled={Boolean(editingAdminId)}
                     placeholder="e.g. officer2"
                     value={newAdminForm.username}
                     onChange={(e) => setNewAdminForm({ ...newAdminForm, username: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 disabled:opacity-60"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-700 block font-semibold mb-1">Password *</label>
+                  <label className="text-slate-700 block font-semibold mb-1">
+                    {editingAdminId ? 'New Password (optional)' : 'Password *'}
+                  </label>
                   <input
                     type="password"
-                    required
+                    required={!editingAdminId}
                     placeholder="••••••••"
                     value={newAdminForm.password}
                     onChange={(e) => setNewAdminForm({ ...newAdminForm, password: e.target.value })}
@@ -2960,9 +3404,9 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 </button>
                 <button
                   type="submit"
-                  className="w-2/3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shadow-lg"
+                  className="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white font-bold shadow-lg cursor-pointer"
                 >
-                  Register Officer
+                  {editingAdminId ? 'Save Staff Changes' : 'Register Officer'}
                 </button>
               </div>
             </form>
@@ -3541,6 +3985,286 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 />
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Product Create / Edit Modal */}
+      {showAddProduct && (
+        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 max-w-lg w-full rounded-3xl p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+              <h3 className="font-black text-[#041E2B] text-base">
+                {editingProductId ? '✏️ Edit Loan Product' : '⚙️ Add New Loan Product'}
+              </h3>
+              <button onClick={() => setShowAddProduct(false)} className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs cursor-pointer">✕</button>
+            </div>
+            <form onSubmit={handleSaveProduct} className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Product Name *</label>
+                <input type="text" required value={newProductForm.name} onChange={(e) => setNewProductForm({ ...newProductForm, name: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Category</label>
+                  <select value={newProductForm.categoryId} onChange={(e) => setNewProductForm({ ...newProductForm, categoryId: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+                    {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Interest Rate (% p.a.) *</label>
+                  <input type="number" step="0.05" required value={newProductForm.interestRate} onChange={(e) => setNewProductForm({ ...newProductForm, interestRate: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Min Amount (₹) *</label>
+                  <input type="number" required value={newProductForm.minAmount} onChange={(e) => setNewProductForm({ ...newProductForm, minAmount: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Max Amount (₹) *</label>
+                  <input type="number" required value={newProductForm.maxAmount} onChange={(e) => setNewProductForm({ ...newProductForm, maxAmount: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Min Tenure (Months)</label>
+                  <input type="number" value={newProductForm.minTenure} onChange={(e) => setNewProductForm({ ...newProductForm, minTenure: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Max Tenure (Months)</label>
+                  <input type="number" value={newProductForm.maxTenure} onChange={(e) => setNewProductForm({ ...newProductForm, maxTenure: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Tagline</label>
+                <input type="text" value={newProductForm.tagline} onChange={(e) => setNewProductForm({ ...newProductForm, tagline: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddProduct(false)} className="w-1/3 py-2.5 rounded-xl bg-slate-100 font-bold text-slate-700 cursor-pointer">Cancel</button>
+                <button type="submit" className="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white font-bold cursor-pointer">
+                  {editingProductId ? 'Update Product' : 'Create Product'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Category Create / Edit Modal */}
+      {showAddCategory && (
+        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 max-w-md w-full rounded-3xl p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+              <h3 className="font-black text-[#041E2B] text-base">
+                {editingCategoryId ? '✏️ Edit Loan Category' : '🗂️ Add Loan Category'}
+              </h3>
+              <button onClick={() => setShowAddCategory(false)} className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs cursor-pointer">✕</button>
+            </div>
+            <form onSubmit={handleSaveCategory} className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Category Name *</label>
+                <input type="text" required value={newCategoryForm.name} onChange={(e) => setNewCategoryForm({ ...newCategoryForm, name: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Icon (Emoji)</label>
+                <input type="text" value={newCategoryForm.icon} onChange={(e) => setNewCategoryForm({ ...newCategoryForm, icon: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Description</label>
+                <textarea rows={2} value={newCategoryForm.description} onChange={(e) => setNewCategoryForm({ ...newCategoryForm, description: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddCategory(false)} className="w-1/3 py-2.5 rounded-xl bg-slate-100 font-bold text-slate-700 cursor-pointer">Cancel</button>
+                <button type="submit" className="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white font-bold cursor-pointer">
+                  {editingCategoryId ? 'Update Category' : 'Create Category'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Partner Create / Edit Modal */}
+      {showAddPartner && (
+        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 max-w-md w-full rounded-3xl p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+              <h3 className="font-black text-[#041E2B] text-base">
+                {editingPartnerId ? '✏️ Edit Partner Bank / NBFC' : '🏦 Add Partner Bank / NBFC'}
+              </h3>
+              <button onClick={() => setShowAddPartner(false)} className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs cursor-pointer">✕</button>
+            </div>
+            <form onSubmit={handleSavePartner} className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Bank / NBFC Name *</label>
+                <input type="text" required value={newPartnerForm.name} onChange={(e) => setNewPartnerForm({ ...newPartnerForm, name: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Short Code *</label>
+                  <input type="text" required value={newPartnerForm.code} onChange={(e) => setNewPartnerForm({ ...newPartnerForm, code: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Type</label>
+                  <select value={newPartnerForm.type} onChange={(e) => setNewPartnerForm({ ...newPartnerForm, type: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+                    <option value="Private Bank">Private Bank</option>
+                    <option value="Public Bank">Public Bank</option>
+                    <option value="NBFC">NBFC</option>
+                    <option value="Housing Finance">Housing Finance</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Max LTV</label>
+                  <input type="text" value={newPartnerForm.maxLtv} onChange={(e) => setNewPartnerForm({ ...newPartnerForm, maxLtv: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Approval Rate</label>
+                  <input type="text" value={newPartnerForm.approvalRate} onChange={(e) => setNewPartnerForm({ ...newPartnerForm, approvalRate: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddPartner(false)} className="w-1/3 py-2.5 rounded-xl bg-slate-100 font-bold text-slate-700 cursor-pointer">Cancel</button>
+                <button type="submit" className="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white font-bold cursor-pointer">
+                  {editingPartnerId ? 'Update Partner' : 'Add Partner'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Lead Create / Edit Modal */}
+      {showLeadCrudModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 max-w-lg w-full rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+              <h3 className="font-black text-[#041E2B] text-base">
+                {editingLeadId ? '✏️ Edit Loan Request (Lead)' : '📋 Add New Loan Request'}
+              </h3>
+              <button onClick={() => setShowLeadCrudModal(false)} className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs cursor-pointer">✕</button>
+            </div>
+            <form onSubmit={handleSaveLeadCrud} className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Customer Name *</label>
+                  <input type="text" required value={leadCrudForm.customerName} onChange={(e) => setLeadCrudForm({ ...leadCrudForm, customerName: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Phone *</label>
+                  <input type="text" required value={leadCrudForm.phone} onChange={(e) => setLeadCrudForm({ ...leadCrudForm, phone: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Email</label>
+                  <input type="email" value={leadCrudForm.email} onChange={(e) => setLeadCrudForm({ ...leadCrudForm, email: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">City</label>
+                  <input type="text" value={leadCrudForm.city} onChange={(e) => setLeadCrudForm({ ...leadCrudForm, city: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Loan Product *</label>
+                  <input type="text" required value={leadCrudForm.productName} onChange={(e) => setLeadCrudForm({ ...leadCrudForm, productName: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Requested Amount (₹) *</label>
+                  <input type="number" required value={leadCrudForm.requestedAmount} onChange={(e) => setLeadCrudForm({ ...leadCrudForm, requestedAmount: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Employment</label>
+                  <select value={leadCrudForm.employmentType} onChange={(e) => setLeadCrudForm({ ...leadCrudForm, employmentType: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+                    <option value="Salaried">Salaried</option>
+                    <option value="Business Owner">Business Owner</option>
+                    <option value="Self-Employed">Self-Employed</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Monthly Income</label>
+                  <input type="number" value={leadCrudForm.monthlyIncome} onChange={(e) => setLeadCrudForm({ ...leadCrudForm, monthlyIncome: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Tenure (M)</label>
+                  <input type="number" value={leadCrudForm.tenureMonths} onChange={(e) => setLeadCrudForm({ ...leadCrudForm, tenureMonths: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Notes / Remarks</label>
+                <textarea rows={2} value={leadCrudForm.notes} onChange={(e) => setLeadCrudForm({ ...leadCrudForm, notes: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setShowLeadCrudModal(false)} className="w-1/3 py-2.5 rounded-xl bg-slate-100 font-bold text-slate-700 cursor-pointer">Cancel</button>
+                <button type="submit" className="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white font-bold cursor-pointer">
+                  {editingLeadId ? 'Update Loan Request' : 'Create Loan Request'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Customer Create / Edit Modal */}
+      {showCustomerCrudModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 max-w-md w-full rounded-3xl p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+              <h3 className="font-black text-[#041E2B] text-base">
+                {editingCustomerId ? '✏️ Edit Customer Profile' : '👤 Add Customer Profile'}
+              </h3>
+              <button onClick={() => setShowCustomerCrudModal(false)} className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-xs cursor-pointer">✕</button>
+            </div>
+            <form onSubmit={handleSaveCustomerCrud} className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Full Name *</label>
+                  <input type="text" required value={customerCrudForm.fullName} onChange={(e) => setCustomerCrudForm({ ...customerCrudForm, fullName: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Phone *</label>
+                  <input type="text" required value={customerCrudForm.phone} onChange={(e) => setCustomerCrudForm({ ...customerCrudForm, phone: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Email</label>
+                  <input type="email" value={customerCrudForm.email} onChange={(e) => setCustomerCrudForm({ ...customerCrudForm, email: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">City</label>
+                  <input type="text" value={customerCrudForm.city} onChange={(e) => setCustomerCrudForm({ ...customerCrudForm, city: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Income (₹)</label>
+                  <input type="number" value={customerCrudForm.monthlyIncome} onChange={(e) => setCustomerCrudForm({ ...customerCrudForm, monthlyIncome: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">CIBIL Score</label>
+                  <input type="number" value={customerCrudForm.cibilScore} onChange={(e) => setCustomerCrudForm({ ...customerCrudForm, cibilScore: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">KYC Status</label>
+                  <select value={customerCrudForm.kycStatus} onChange={(e) => setCustomerCrudForm({ ...customerCrudForm, kycStatus: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+                    <option value="PENDING">PENDING</option>
+                    <option value="VERIFIED">VERIFIED</option>
+                  </select>
+                </div>
+              </div>
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setShowCustomerCrudModal(false)} className="w-1/3 py-2.5 rounded-xl bg-slate-100 font-bold text-slate-700 cursor-pointer">Cancel</button>
+                <button type="submit" className="w-2/3 py-2.5 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white font-bold cursor-pointer">
+                  {editingCustomerId ? 'Update Customer' : 'Add Customer'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

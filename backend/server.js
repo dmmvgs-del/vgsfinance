@@ -193,6 +193,32 @@ app.post('/api/categories', async (req, res) => {
   }
 });
 
+app.put('/api/categories/:id', async (req, res) => {
+  try {
+    const cat = await Category.findByPk(req.params.id);
+    if (!cat) return res.status(404).json({ success: false, message: 'Category not found.' });
+    const { name, icon, description } = req.body;
+    await cat.update({
+      name: name ?? cat.name,
+      icon: icon ?? cat.icon,
+      description: description ?? cat.description
+    });
+    res.json({ success: true, message: 'Category updated successfully.', data: cat });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.delete('/api/categories/:id', async (req, res) => {
+  try {
+    const deleted = await Category.destroy({ where: { id: req.params.id } });
+    if (!deleted) return res.status(404).json({ success: false, message: 'Category not found.' });
+    res.json({ success: true, message: 'Category deleted successfully.' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // 3. Products Management
 app.get('/api/products', async (req, res) => {
   try {
@@ -234,6 +260,37 @@ app.post('/api/products', async (req, res) => {
   }
 });
 
+app.put('/api/products/:id', async (req, res) => {
+  try {
+    const prod = await Product.findByPk(req.params.id);
+    if (!prod) return res.status(404).json({ success: false, message: 'Product not found.' });
+    const { name, categoryId, interestRate, minAmount, maxAmount, minTenure, maxTenure, tagline } = req.body;
+    await prod.update({
+      name: name ?? prod.name,
+      categoryId: categoryId ?? prod.categoryId,
+      tagline: tagline ?? prod.tagline,
+      interestRate: interestRate !== undefined ? parseFloat(interestRate) : prod.interestRate,
+      minAmount: minAmount !== undefined ? parseFloat(minAmount) : prod.minAmount,
+      maxAmount: maxAmount !== undefined ? parseFloat(maxAmount) : prod.maxAmount,
+      minTenure: minTenure !== undefined ? parseInt(minTenure, 10) : prod.minTenure,
+      maxTenure: maxTenure !== undefined ? parseInt(maxTenure, 10) : prod.maxTenure
+    });
+    res.json({ success: true, message: 'Loan product updated successfully.', data: prod });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.delete('/api/products/:id', async (req, res) => {
+  try {
+    const deleted = await Product.destroy({ where: { id: req.params.id } });
+    if (!deleted) return res.status(404).json({ success: false, message: 'Product not found.' });
+    res.json({ success: true, message: 'Loan product deleted successfully.' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // 4. Partner Banks & NBFCs Management
 app.get('/api/partners', async (req, res) => {
   try {
@@ -262,6 +319,25 @@ app.post('/api/partners', async (req, res) => {
     });
 
     res.status(201).json({ success: true, message: 'New partner bank/NBFC added successfully!', data: newPartner });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.put('/api/partners/:id', async (req, res) => {
+  try {
+    const partner = await Partner.findByPk(req.params.id);
+    if (!partner) return res.status(404).json({ success: false, message: 'Partner not found.' });
+    const { name, code, type, logoText, maxLtv, approvalRate } = req.body;
+    await partner.update({
+      name: name ?? partner.name,
+      code: code ?? partner.code,
+      type: type ?? partner.type,
+      logoText: logoText ?? partner.logoText,
+      maxLtv: maxLtv ?? partner.maxLtv,
+      approvalRate: approvalRate ?? partner.approvalRate
+    });
+    res.json({ success: true, message: 'Partner institution updated successfully.', data: partner });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -512,6 +588,43 @@ app.patch('/api/leads/:id/status', async (req, res) => {
     await lead.save();
 
     res.json({ success: true, message: `Lead status updated to ${status} in database.`, data: lead });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.put('/api/leads/:id', async (req, res) => {
+  try {
+    const lead = await Lead.findByPk(req.params.id);
+    if (!lead) return res.status(404).json({ success: false, message: 'Lead not found.' });
+    const {
+      customerName, phone, email, city, productName,
+      requestedAmount, employmentType, monthlyIncome, tenureMonths, status, notes
+    } = req.body;
+    await lead.update({
+      customerName: customerName ?? lead.customerName,
+      phone: phone ?? lead.phone,
+      email: email !== undefined ? email : lead.email,
+      city: city ?? lead.city,
+      productName: productName ?? lead.productName,
+      requestedAmount: requestedAmount !== undefined ? parseFloat(requestedAmount) : lead.requestedAmount,
+      employmentType: employmentType ?? lead.employmentType,
+      monthlyIncome: monthlyIncome !== undefined ? parseFloat(monthlyIncome) : lead.monthlyIncome,
+      tenureMonths: tenureMonths !== undefined ? parseInt(tenureMonths, 10) : lead.tenureMonths,
+      status: status ?? lead.status,
+      notes: notes !== undefined ? notes : lead.notes
+    });
+    res.json({ success: true, message: 'Lead updated successfully.', data: lead });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.delete('/api/leads/:id', async (req, res) => {
+  try {
+    const deleted = await Lead.destroy({ where: { id: req.params.id } });
+    if (!deleted) return res.status(404).json({ success: false, message: 'Lead not found.' });
+    res.json({ success: true, message: 'Lead deleted successfully.' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -801,6 +914,67 @@ app.get('/api/customers/:id', async (req, res) => {
   }
 });
 
+app.post('/api/customers', async (req, res) => {
+  try {
+    const { fullName, phone, email, city, employmentType, monthlyIncome, cibilScore, kycStatus } = req.body;
+    if (!fullName || !phone) {
+      return res.status(400).json({ success: false, message: 'Customer full name and phone are required.' });
+    }
+    const cleanPhone = phone.trim();
+    const existing = await Customer.findOne({ where: { phone: cleanPhone } });
+    if (existing) {
+      return res.status(400).json({ success: false, message: 'Customer with this phone already exists.' });
+    }
+    const cust = await Customer.create({
+      id: `CUST-${Date.now().toString().slice(-6)}`,
+      fullName: fullName.trim(),
+      phone: cleanPhone,
+      email: email || null,
+      city: city || 'Hyderabad',
+      employmentType: employmentType || 'Salaried',
+      monthlyIncome: parseFloat(monthlyIncome) || 35000,
+      cibilScore: parseInt(cibilScore, 10) || 720,
+      kycStatus: kycStatus || 'PENDING',
+      totalLoansEnquired: 0,
+      totalAmountEnquired: 0
+    });
+    res.status(201).json({ success: true, message: 'Customer created successfully.', data: cust });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.put('/api/customers/:id', async (req, res) => {
+  try {
+    const cust = await Customer.findByPk(req.params.id);
+    if (!cust) return res.status(404).json({ success: false, message: 'Customer not found.' });
+    const { fullName, phone, email, city, employmentType, monthlyIncome, cibilScore, kycStatus } = req.body;
+    await cust.update({
+      fullName: fullName ?? cust.fullName,
+      phone: phone ?? cust.phone,
+      email: email !== undefined ? email : cust.email,
+      city: city ?? cust.city,
+      employmentType: employmentType ?? cust.employmentType,
+      monthlyIncome: monthlyIncome !== undefined ? parseFloat(monthlyIncome) : cust.monthlyIncome,
+      cibilScore: cibilScore !== undefined ? parseInt(cibilScore, 10) : cust.cibilScore,
+      kycStatus: kycStatus ?? cust.kycStatus
+    });
+    res.json({ success: true, message: 'Customer updated successfully.', data: cust });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.delete('/api/customers/:id', async (req, res) => {
+  try {
+    const deleted = await Customer.destroy({ where: { id: req.params.id } });
+    if (!deleted) return res.status(404).json({ success: false, message: 'Customer not found.' });
+    res.json({ success: true, message: 'Customer deleted successfully.' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // 14. Notification Services APIs (WhatsApp, Email, SMS)
 app.post('/api/notifications/whatsapp', (req, res) => {
   const { phone, message, leadId } = req.body;
@@ -915,6 +1089,39 @@ app.patch('/api/admin/users/:id/status', async (req, res) => {
 
     await user.update(updates);
     res.json({ success: true, message: 'User status updated successfully.', data: user });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.put('/api/admin/users/:id', async (req, res) => {
+  try {
+    const user = await AdminUser.findByPk(req.params.id);
+    if (!user) return res.status(404).json({ success: false, message: 'Admin user not found.' });
+    const { fullName, email, phone, role, password, isActive } = req.body;
+    const updates = {
+      fullName: fullName ?? user.fullName,
+      email: email ? email.trim().toLowerCase() : user.email,
+      phone: phone !== undefined ? phone : user.phone,
+      role: role ?? user.role
+    };
+    if (typeof isActive === 'boolean') updates.isActive = isActive;
+    if (password && password.trim()) updates.passwordHash = password.trim();
+    await user.update(updates);
+    res.json({ success: true, message: 'Staff member updated successfully.', data: user });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.delete('/api/admin/users/:id', async (req, res) => {
+  try {
+    if (req.params.id === 'ADM-001') {
+      return res.status(400).json({ success: false, message: 'Primary Super Admin cannot be deleted.' });
+    }
+    const deleted = await AdminUser.destroy({ where: { id: req.params.id } });
+    if (!deleted) return res.status(404).json({ success: false, message: 'Staff member not found.' });
+    res.json({ success: true, message: 'Staff member deleted successfully.' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -1165,6 +1372,16 @@ app.patch('/api/documents/:id/visibility', async (req, res) => {
         : 'Document is now HIDDEN from employees.',
       data: doc
     });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.delete('/api/documents/:id', async (req, res) => {
+  try {
+    const deleted = await CustomerDocument.destroy({ where: { id: req.params.id } });
+    if (!deleted) return res.status(404).json({ success: false, message: 'Document not found.' });
+    res.json({ success: true, message: 'Document deleted successfully.' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
