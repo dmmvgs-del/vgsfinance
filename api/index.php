@@ -105,7 +105,7 @@ function ensureSchema(PDO $pdo) {
         if (!$syncChk->fetch()) {
             $pdo->exec("DELETE FROM `products` WHERE `id` NOT IN ('prod-personal-express','prod-business-growth','prod-home-prime','prod-car-express','prod-gold-instant','prod-education-global','prod-mortgage-prime','prod-lap-prime','prod-prof-ca','prod-doctor-med','prod-equip-mfg','prod-cv-fleet','prod-wc-revolving','prod-sep-prime','prod-ce-heavy','prod-school-funding','prod-insurance-shield','prod-other-bt')");
             $pdo->exec("DELETE FROM `categories` WHERE `id` NOT IN ('cat-personal','cat-business','cat-home','cat-car','cat-gold','cat-education','cat-mortgage','cat-lap','cat-professional','cat-doctor','cat-equipment','cat-commercial-vehicle','cat-working-capital','cat-sep','cat-construction-equipment','cat-school-funding','cat-insurance','cat-other')");
-            $pdo->prepare("INSERT INTO `website_contents` (`key`,`section`,`title`,`content`,`lastUpdatedBy`) VALUES ('sync_18_loans_v1','system','18 Loans Canonical Sync','{\"count\":18}','System')")->execute();
+            $pdo->prepare("INSERT INTO `website_contents` (`key`,`section`,`title`,`content`,`lastUpdatedBy`,`createdAt`,`updatedAt`) VALUES ('sync_18_loans_v1','system','18 Loans Canonical Sync','{\"count\":18}','System',NOW(),NOW())")->execute();
         }
 
         // One-time sync of exact user-side loan names & content into MySQL products & categories
@@ -138,9 +138,12 @@ function ensureSchema(PDO $pdo) {
                 $upProd->execute([$cl[2], $cl[3], $cl[4], $cl[5], $cl[6], $cl[0]]);
                 $upCat->execute([$cl[2], $cl[3], $cl[1]]);
             }
-            $pdo->prepare("INSERT INTO `website_contents` (`key`,`section`,`title`,`content`,`lastUpdatedBy`) VALUES ('sync_18_names_v2','system','18 Loans Exact Names Sync','{\"count\":18}','System')")->execute();
+            $pdo->prepare("INSERT INTO `website_contents` (`key`,`section`,`title`,`content`,`lastUpdatedBy`,`createdAt`,`updatedAt`) VALUES ('sync_18_names_v2','system','18 Loans Exact Names Sync','{\"count\":18}','System',NOW(),NOW())")->execute();
         }
+    } catch (Exception $e) {}
 
+    // Dedicated block for sub_loans table & seeding
+    try {
         // Ensure sub_loans table exists & seed all Related Specialized Loan Options
         $pdo->exec("CREATE TABLE IF NOT EXISTS `sub_loans` (
             `id` VARCHAR(64) PRIMARY KEY,
