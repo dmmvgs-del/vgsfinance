@@ -170,23 +170,22 @@ export default function HeroSection({
       primaryCta: 'Apply for Business Loan ➔'
     },
     {
-      id: 'medical',
-      name: 'Doctor & Medical Loan',
-      icon: '🏥',
-      image: loanHealth,
-      catId: 'cat-doctor',
-      modalKey: 'medical',
-      tag: 'Care When It Matters',
-      preAccent: 'Protect With ',
-      highlightWord1: 'Emergency',
+      id: 'property',
+      name: 'Loan Against Property (LAP)',
+      icon: '🏢',
+      image: cardPropertyLoan,
+      catId: 'cat-lap',
+      tag: 'Unlock Asset Value',
+      preAccent: 'Maximize With ',
+      highlightWord1: 'Loan Against',
       highlightColor1: 'text-[#0A5C80]',
-      highlightWord2: 'Medical Loans',
+      highlightWord2: 'Property',
       highlightColor2: 'text-[#6EA928]',
       description:
-        'Never compromise on healthcare, emergency medical procedures, or health insurance coverage. Benefit from fast 2-hour digital clearance, preferential APR, and flexible repayment EMIs.',
-      rate: 'From 9.50% p.a.',
-      featureTag: 'Instant 2-Hr Clearance',
-      primaryCta: 'Explore Doctor & Medical Loans ➔'
+        'Unlock high-value capital up to ₹10 Crores against residential or commercial property. Benefit from low interest rates starting at 9.15% p.a., long tenures up to 15 years, and fast doorstep valuation.',
+      rate: 'From 9.15% p.a.',
+      featureTag: 'Up to ₹10 Cr • 15 Yrs Tenure',
+      primaryCta: 'Apply for Property Loan ➔'
     },
     {
       id: 'personal',
