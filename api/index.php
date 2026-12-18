@@ -64,6 +64,35 @@ function ensureSchema(PDO $pdo) {
             $pdo->exec("ALTER TABLE `admin_users` ADD COLUMN `permissions` TEXT DEFAULT NULL");
         }
     } catch (Exception $e) {}
+
+    // Ensure School Funding & Insurance categories + products exist
+    try {
+        $pdo->exec("INSERT INTO `categories` (`id`, `name`, `icon`, `description`) VALUES ('cat-school-funding', 'School & Education Funding Loan', '🏫', 'Dedicated infrastructure, campus expansion, smart-classroom, and institutional funding for schools & colleges.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`)");
+        $pdo->exec("INSERT INTO `categories` (`id`, `name`, `icon`, `description`) VALUES ('cat-insurance', 'Insurance & Wealth Protection', '🛡️', 'Comprehensive Term Life, Health Insurance, Motor Cover, and Loan Shield protection plans.') ON DUPLICATE KEY UPDATE `name`=VALUES(`name`)");
+    } catch (Exception $e) {}
+
+    // Auto-seed `loans` table if empty so phpMyAdmin & Admin always show all VGS loans
+    try {
+        $loanCount = (int)$pdo->query("SELECT COUNT(*) FROM `loans`")->fetchColumn();
+        if ($loanCount === 0) {
+            $seedLoans = [
+                ['LN-2026-001', 'LD-2026-101', 'CUST-101', 'Personal Loan', 300000, 10.50, 36, 'ACTIVE', '2026-11-01'],
+                ['LN-2026-002', 'LD-2026-102', 'CUST-102', 'Business & MSME Loan', 2500000, 11.50, 60, 'ACTIVE', '2026-11-02'],
+                ['LN-2026-003', 'LD-2026-106', 'CUST-105', 'Home & Housing Loan', 3800000, 8.40, 180, 'ACTIVE', '2026-11-03'],
+                ['LN-2026-004', 'LD-2026-103', 'CUST-103', 'Gold Loan (Doorstep)', 500000, 8.50, 12, 'ACTIVE', '2026-11-04'],
+                ['LN-2026-005', 'LD-2026-104', 'CUST-104', 'Car & Auto Finance', 800000, 8.85, 48, 'ACTIVE', '2026-11-05'],
+                ['LN-2026-006', null, 'CUST-102', 'Loan Against Property (LAP)', 3500000, 9.15, 120, 'ACTIVE', '2026-11-06'],
+                ['LN-2026-007', null, 'CUST-101', 'Doctor & Medical Loan', 1500000, 9.50, 60, 'ACTIVE', '2026-11-07'],
+                ['LN-2026-008', null, 'CUST-104', 'School & Education Funding Loan', 2000000, 9.75, 84, 'ACTIVE', '2026-11-08'],
+                ['LN-2026-009', null, 'CUST-103', 'Commercial Vehicle & Fleet Loan', 1800000, 10.50, 60, 'ACTIVE', '2026-11-09'],
+                ['LN-2026-010', null, 'CUST-105', 'Insurance & Wealth Protection', 500000, 0.00, 120, 'ACTIVE', '2026-11-10']
+            ];
+            $stmt = $pdo->prepare("INSERT INTO `loans` (`id`,`leadId`,`customerId`,`loanType`,`amount`,`interestRate`,`tenureMonths`,`status`,`disbursalDate`) VALUES (?,?,?,?,?,?,?,?,?)");
+            foreach ($seedLoans as $sl) {
+                $stmt->execute($sl);
+            }
+        }
+    } catch (Exception $e) {}
 }
 
 try {
@@ -288,6 +317,33 @@ if ($parts[0] === 'products') {
     if ($method === 'DELETE' && $id) {
         $pdo->prepare("DELETE FROM `products` WHERE `id`=?")->execute([$id]);
         jsonOut(['success' => true, 'message' => 'Product deleted.']);
+    }
+}
+
+// -------------------------------------------------------------------------
+// 3B. LOANS TABLE CRUD (/api/loans)
+// -------------------------------------------------------------------------
+if ($parts[0] === 'loans') {
+    $id = $parts[1] ?? null;
+    if ($method === 'GET') {
+        jsonOut(['success' => true, 'data' => $pdo->query("SELECT * FROM `loans` ORDER BY `createdAt` DESC")->fetchAll()]);
+    }
+    if ($method === 'POST') {
+        $b = getBody();
+        $newId = 'LN-' . date('Y') . '-' . rand(100, 999);
+        $pdo->prepare("INSERT INTO `loans` (`id`,`leadId`,`customerId`,`loanType`,`amount`,`interestRate`,`tenureMonths`,`status`,`disbursalDate`) VALUES (?,?,?,?,?,?,?,?,?)")
+            ->execute([$newId, $b['leadId'] ?? null, $b['customerId'] ?? null, $b['loanType'], (float)$b['amount'], (float)($b['interestRate'] ?? 10.5), (int)($b['tenureMonths'] ?? 36), $b['status'] ?? 'ACTIVE', $b['disbursalDate'] ?? date('Y-m-d')]);
+        jsonOut(['success' => true, 'message' => 'Loan record created.', 'data' => ['id' => $newId]], 201);
+    }
+    if ($method === 'PUT' && $id) {
+        $b = getBody();
+        $pdo->prepare("UPDATE `loans` SET `loanType`=?, `amount`=?, `interestRate`=?, `tenureMonths`=?, `status`=?, `disbursalDate`=? WHERE `id`=?")
+            ->execute([$b['loanType'], (float)$b['amount'], (float)$b['interestRate'], (int)$b['tenureMonths'], $b['status'] ?? 'ACTIVE', $b['disbursalDate'] ?? date('Y-m-d'), $id]);
+        jsonOut(['success' => true, 'message' => 'Loan record updated.']);
+    }
+    if ($method === 'DELETE' && $id) {
+        $pdo->prepare("DELETE FROM `loans` WHERE `id`=?")->execute([$id]);
+        jsonOut(['success' => true, 'message' => 'Loan record deleted.']);
     }
 }
 

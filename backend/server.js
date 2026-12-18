@@ -291,6 +291,74 @@ app.delete('/api/products/:id', async (req, res) => {
   }
 });
 
+// 3B. Loans Portfolio & Disbursed Loans Table CRUD (`/api/loans`)
+app.get('/api/loans', async (req, res) => {
+  try {
+    const data = await Loan.findAll({ order: [['createdAt', 'DESC']] });
+    res.json({ success: true, count: data.length, data });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.post('/api/loans', async (req, res) => {
+  try {
+    const { loanType, amount, interestRate, tenureMonths, status, borrowerName, phone, purpose, appliedDate } = req.body;
+    if (!loanType || !amount) {
+      return res.status(400).json({ success: false, message: 'Loan type and amount are required.' });
+    }
+    const amt = parseFloat(amount);
+    const rate = parseFloat(interestRate) || 10.5;
+    const months = parseInt(tenureMonths, 10) || 36;
+    const emiCalc = calculateEMI(amt, rate, months);
+    const created = await Loan.create({
+      id: `LN-${new Date().getFullYear()}-${Date.now().toString().slice(-4)}`,
+      borrowerName: borrowerName || 'VGS Customer',
+      phone: phone || '+91 98480 12345',
+      loanType,
+      amount: amt,
+      interestRate: rate,
+      tenureMonths: months,
+      monthlyEmi: Math.round(emiCalc.monthlyEmi || amt / months),
+      status: status || 'ACTIVE',
+      appliedDate: appliedDate || new Date().toISOString().slice(0, 10),
+      purpose: purpose || 'General Purpose'
+    });
+    res.status(201).json({ success: true, message: 'Loan record created.', data: created });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.put('/api/loans/:id', async (req, res) => {
+  try {
+    const loan = await Loan.findByPk(req.params.id);
+    if (!loan) return res.status(404).json({ success: false, message: 'Loan record not found.' });
+    const { loanType, amount, interestRate, tenureMonths, status, disbursalDate } = req.body;
+    await loan.update({
+      loanType: loanType ?? loan.loanType,
+      amount: amount !== undefined ? parseFloat(amount) : loan.amount,
+      interestRate: interestRate !== undefined ? parseFloat(interestRate) : loan.interestRate,
+      tenureMonths: tenureMonths !== undefined ? parseInt(tenureMonths, 10) : loan.tenureMonths,
+      status: status ?? loan.status,
+      disbursalDate: disbursalDate ?? loan.disbursalDate
+    });
+    res.json({ success: true, message: 'Loan record updated.', data: loan });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+app.delete('/api/loans/:id', async (req, res) => {
+  try {
+    const deleted = await Loan.destroy({ where: { id: req.params.id } });
+    if (!deleted) return res.status(404).json({ success: false, message: 'Loan record not found.' });
+    res.json({ success: true, message: 'Loan record deleted.' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 // 4. Partner Banks & NBFCs Management
 app.get('/api/partners', async (req, res) => {
   try {

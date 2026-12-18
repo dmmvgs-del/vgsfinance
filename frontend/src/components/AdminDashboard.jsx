@@ -169,6 +169,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
   });
 
   const [editingAdminId, setEditingAdminId] = useState(null);
+  const [loansList, setLoansList] = useState([]);
 
   const isSuperAdmin = !currentAdmin?.role || currentAdmin.role === 'SUPER_ADMIN';
 
@@ -178,7 +179,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
     const roleParam = activeUser?.role || 'SUPER_ADMIN';
     const userIdParam = activeUser?.id || '';
     try {
-      const [leadsRes, prodsRes, catsRes, partnersRes, reportsRes, custRes, adminsRes, contentRes, docsRes] = await Promise.all([
+      const [leadsRes, prodsRes, catsRes, partnersRes, reportsRes, custRes, adminsRes, contentRes, docsRes, loansRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/leads`),
         fetch(`${API_BASE_URL}/api/products`),
         fetch(`${API_BASE_URL}/api/categories`),
@@ -187,7 +188,8 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
         fetch(`${API_BASE_URL}/api/customers`),
         fetch(`${API_BASE_URL}/api/admin/users`),
         fetch(`${API_BASE_URL}/api/content`),
-        fetch(`${API_BASE_URL}/api/documents?role=${encodeURIComponent(roleParam)}&userId=${encodeURIComponent(userIdParam)}`)
+        fetch(`${API_BASE_URL}/api/documents?role=${encodeURIComponent(roleParam)}&userId=${encodeURIComponent(userIdParam)}`),
+        fetch(`${API_BASE_URL}/api/loans`)
       ]);
 
       if (leadsRes.ok) setLeads((await leadsRes.json()).data);
@@ -199,6 +201,7 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
       if (adminsRes.ok) setAdminUsers((await adminsRes.json()).data);
       if (contentRes.ok) setWebContent((await contentRes.json()).data);
       if (docsRes.ok) setCustomerDocs((await docsRes.json()).data || []);
+      if (loansRes.ok) setLoansList((await loansRes.json()).data || []);
     } catch (err) {
       console.error('Admin data fetch error:', err);
     } finally {
@@ -2295,6 +2298,60 @@ export default function AdminDashboard({ onSwitchToWebsite }) {
                 </div>
               </div>
             )}
+            {/* Table 3: Active / Disbursed Loans Table (`loans` DB Table) */}
+            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-md">
+              <div className="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-black text-[#041E2B]">💳 Active & Disbursed Loans (`loans` Table)</h3>
+                  <p className="text-[11px] text-slate-500">All user-side loan schemes synced with the database `loans` table</p>
+                </div>
+                <span className="text-[11px] font-bold text-[#0A5C80] bg-[#0A5C80]/10 px-2.5 py-0.5 rounded-full">
+                  {loansList.length} Loans
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs text-slate-700">
+                  <thead className="bg-slate-100 uppercase text-[11px] text-slate-600 border-b border-slate-200 font-bold">
+                    <tr>
+                      <th className="px-4 py-3">Loan ID</th>
+                      <th className="px-4 py-3">Loan Type</th>
+                      <th className="px-4 py-3">Amount</th>
+                      <th className="px-4 py-3">Rate & Tenure</th>
+                      <th className="px-4 py-3">Status</th>
+                      <th className="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200/70">
+                    {loansList.map((ln) => (
+                      <tr key={ln.id} className="hover:bg-slate-50">
+                        <td className="px-4 py-3 font-mono font-bold text-[#0A5C80]">{ln.id}</td>
+                        <td className="px-4 py-3 font-bold text-slate-900">{ln.loanType}</td>
+                        <td className="px-4 py-3 font-black text-[#041E2B]">{formatCurrency(ln.amount)}</td>
+                        <td className="px-4 py-3 font-semibold text-slate-600">{ln.interestRate}% • {ln.tenureMonths}M</td>
+                        <td className="px-4 py-3">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                            {ln.status || 'ACTIVE'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            onClick={async () => {
+                              if (!confirm('Delete this loan record?')) return;
+                              const res = await fetch(`${API_BASE_URL}/api/loans/${ln.id}`, { method: 'DELETE' });
+                              if (res.ok) fetchAdminData();
+                            }}
+                            className="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs cursor-pointer"
+                            title="Delete Loan Record"
+                          >
+                            🗑️
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
         )}
 

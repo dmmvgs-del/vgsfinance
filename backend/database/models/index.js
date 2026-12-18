@@ -38,6 +38,8 @@ const defaultCategories = [
   { id: 'cat-working-capital', name: 'Working Capital Loan', icon: '📈', description: 'Revolving Cash Credit (CC), Overdraft (OD), and trade invoice discounting to power daily operations.' },
   { id: 'cat-sep', name: 'Self-Employed Professional Loan', icon: '👔', description: 'Custom unsecured capital for freelance engineers, legal advisors, designers, and consultants.' },
   { id: 'cat-construction-equipment', name: 'Construction Equipment Loan', icon: '🏗️', description: 'Specialized loans for cranes, backhoe loaders, excavators, and heavy infrastructure machinery.' },
+  { id: 'cat-school-funding', name: 'School & Education Funding Loan', icon: '🏫', description: 'Dedicated infrastructure, campus expansion, smart-classroom, and institutional funding for schools & colleges.' },
+  { id: 'cat-insurance', name: 'Insurance & Wealth Protection', icon: '🛡️', description: 'Comprehensive Term Life, Health Insurance, Motor Cover, and Loan Shield protection plans.' },
   { id: 'cat-other', name: 'Other Financial Products', icon: '💳', description: 'Debt consolidation, balance transfer with top-up, microfinance, and customized credit solutions.' }
 ];
 
@@ -683,6 +685,23 @@ async function initDB() {
           });
         }
       }
+    }
+
+    // Seed Loans table if empty so all user-side loan products have active records
+    const loanCount = await Loan.count();
+    if (loanCount === 0) {
+      await Loan.bulkCreate([
+        { id: 'LN-2026-001', borrowerName: 'Suresh Kumar', phone: '+91 98480 12345', loanType: 'Personal Loan', amount: 300000, interestRate: 10.50, tenureMonths: 36, monthlyEmi: 9751, status: 'ACTIVE', appliedDate: '2026-11-01', purpose: 'Personal Expenses' },
+        { id: 'LN-2026-002', borrowerName: 'Venkat Rao', phone: '+91 99890 54321', loanType: 'Business & MSME Loan', amount: 2500000, interestRate: 11.50, tenureMonths: 60, monthlyEmi: 54982, status: 'ACTIVE', appliedDate: '2026-11-02', purpose: 'Working Capital' },
+        { id: 'LN-2026-003', borrowerName: 'Satish Varma', phone: '9849911223', loanType: 'Home & Housing Loan', amount: 3800000, interestRate: 8.40, tenureMonths: 180, monthlyEmi: 37195, status: 'ACTIVE', appliedDate: '2026-11-03', purpose: 'Home Purchase' },
+        { id: 'LN-2026-004', borrowerName: 'Anil Varman', phone: '+91 98765 99887', loanType: 'Gold Loan (Doorstep)', amount: 500000, interestRate: 8.50, tenureMonths: 12, monthlyEmi: 43610, status: 'ACTIVE', appliedDate: '2026-11-04', purpose: 'Gold Pledge' },
+        { id: 'LN-2026-005', borrowerName: 'Deepika Sharma', phone: '+91 97000 55443', loanType: 'Car & Auto Finance', amount: 800000, interestRate: 8.85, tenureMonths: 48, monthlyEmi: 19847, status: 'ACTIVE', appliedDate: '2026-11-05', purpose: 'New Car Purchase' },
+        { id: 'LN-2026-006', borrowerName: 'Venkat Rao', phone: '+91 99890 54321', loanType: 'Loan Against Property (LAP)', amount: 3500000, interestRate: 9.15, tenureMonths: 120, monthlyEmi: 44606, status: 'ACTIVE', appliedDate: '2026-11-06', purpose: 'Commercial Expansion' },
+        { id: 'LN-2026-007', borrowerName: 'Suresh Kumar', phone: '+91 98480 12345', loanType: 'Doctor & Medical Loan', amount: 1500000, interestRate: 9.50, tenureMonths: 60, monthlyEmi: 31503, status: 'ACTIVE', appliedDate: '2026-11-07', purpose: 'Clinic Setup' },
+        { id: 'LN-2026-008', borrowerName: 'Deepika Sharma', phone: '+91 97000 55443', loanType: 'School & Education Funding Loan', amount: 2000000, interestRate: 9.75, tenureMonths: 84, monthlyEmi: 32968, status: 'ACTIVE', appliedDate: '2026-11-08', purpose: 'Campus Infrastructure' },
+        { id: 'LN-2026-009', borrowerName: 'Anil Varman', phone: '+91 98765 99887', loanType: 'Commercial Vehicle & Fleet Loan', amount: 1800000, interestRate: 10.50, tenureMonths: 60, monthlyEmi: 38689, status: 'ACTIVE', appliedDate: '2026-11-09', purpose: 'Fleet Expansion' },
+        { id: 'LN-2026-010', borrowerName: 'Mohan Krishna', phone: '+91 91234 44556', loanType: 'Insurance & Wealth Protection', amount: 500000, interestRate: 0.00, tenureMonths: 120, monthlyEmi: 4167, status: 'ACTIVE', appliedDate: '2026-11-10', purpose: 'Loan Shield & Term Cover' }
+      ]);
     }
   } catch (error) {
     console.error('❌ Database initialization error:', error);
