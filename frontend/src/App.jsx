@@ -16,7 +16,6 @@ import LoanDetailsPage from './components/LoanDetailsPage';
 import ServicesPage from './components/ServicesPage';
 import WhatsAppStickyButton from './components/WhatsAppStickyButton';
 import BrandPreloader from './components/BrandPreloader';
-import LoanProducts from './components/LoanProducts';
 import CustomerPortal from './components/CustomerPortal';
 import EmployeeDashboard from './components/EmployeeDashboard';
 import GallerySection from './components/GallerySection';
@@ -447,17 +446,6 @@ function App() {
 
           <main className="flex-1 bg-white">
             <GallerySection onApplyClick={() => handleSwitchView('contact')} />
-            <LoanProducts
-              products={landingData.products || []}
-              categories={landingData.categories || []}
-              onSelectProduct={handleSelectProduct}
-              initialCategoryId={selectedCategoryFilter}
-              searchFilter={searchFilterData}
-              onViewDetails={(prod) => {
-                setDetailedProduct(prod);
-                handleSwitchView('loan-details');
-              }}
-            />
           </main>
 
           <Footer onSwitchView={handleSwitchView} />
