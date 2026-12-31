@@ -1382,24 +1382,6 @@ export default function LoanDetailsPage({
             <div className="p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
               {prodSubOptions.map((opt, idx) => {
                 const isSelected = selectedSubOptionId === opt.id;
-                const tLower = `${opt.title} ${product?.name || ''}`.toLowerCase();
-                const thumbImg = tLower.includes('plot') || tLower.includes('property') || tLower.includes('mortgage') || tLower.includes('lap')
-                  ? cardPropertyLoan
-                  : tLower.includes('renovation') || tLower.includes('flat') || tLower.includes('villa')
-                    ? (idx % 2 === 0 ? cardHomeLoan : loanHome)
-                    : tLower.includes('home') || tLower.includes('housing')
-                      ? heroHomeFamily
-                      : tLower.includes('business') || tLower.includes('working') || tLower.includes('msme') || tLower.includes('gst')
-                        ? cardBusinessLoan
-                        : tLower.includes('car') || tLower.includes('vehicle') || tLower.includes('bike')
-                          ? cardCarLoan
-                          : tLower.includes('gold')
-                            ? cardGoldLoan
-                            : tLower.includes('education') || tLower.includes('school') || tLower.includes('mba')
-                              ? cardEducationLoan
-                              : tLower.includes('doctor') || tLower.includes('medical') || tLower.includes('health')
-                                ? cardHealthDoctor
-                                : cardPersonalLoan;
 
                 return (
                 <div
@@ -2482,3 +2464,4 @@ export default function LoanDetailsPage({
   );
 }
 
+                                                                                                                                                                                    
