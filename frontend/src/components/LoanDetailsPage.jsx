@@ -2362,11 +2362,10 @@ export default function LoanDetailsPage({
          ========================================================================= */}
       {showQuickModal && (
         <div
-          className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
-          onClick={() => setShowQuickModal(false)}
+          className="fixed inset-0 z-[100] bg-slate-900/35 pointer-events-none flex items-center justify-center p-4"
         >
           <div
-            className="bg-white border border-slate-200 max-w-md w-full rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 relative z-[101] animate-scale-up text-slate-900 my-auto"
+            className="bg-white border border-slate-200 max-w-md w-full rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 relative z-[101] animate-scale-up text-slate-900 pointer-events-auto max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
 
@@ -2464,4 +2463,3 @@ export default function LoanDetailsPage({
   );
 }
 
-                                                                                                                                                                                    
