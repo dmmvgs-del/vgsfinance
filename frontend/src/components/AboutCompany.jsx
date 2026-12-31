@@ -313,14 +313,13 @@ export default function AboutCompany() {
                 onClick={() => setActiveGalleryItem(item)}
                 className="group text-left bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-[#0A5C80]/40 transition-all cursor-pointer flex flex-col"
               >
-                <div className="relative h-56 w-full overflow-hidden bg-slate-100">
+                <div className="relative h-60 w-full overflow-hidden bg-slate-50 flex items-center justify-center p-2">
                   <img
                     src={item.img}
                     alt={item.title}
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 rounded-xl"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#041E2B]/70 via-transparent to-transparent" />
-                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-[#0A5C80] text-[10px] font-black uppercase tracking-wide shadow-sm">
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 border border-slate-200 text-[#0A5C80] text-[10px] font-black uppercase tracking-wide shadow-sm">
                     {item.tag}
                   </span>
                 </div>
