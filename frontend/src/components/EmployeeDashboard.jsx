@@ -48,6 +48,8 @@ const EmployeeDashboard = ({
 
   const [activeTab, setActiveTab] = useState('assigned');
   const [assignmentFilter, setAssignmentFilter] = useState('all');
+  const [employeeSearch, setEmployeeSearch] = useState('');
+  const [employeeError, setEmployeeError] = useState(false);
   const [employees, setEmployees] = useState([]);
   const [leads, setLeads] = useState([]);
   const [documents, setDocuments] = useState([]);
@@ -99,6 +101,7 @@ const EmployeeDashboard = ({
         loansRes.json()
       ]);
 
+      setEmployeeError(!options?.success);
       setEmployees(options?.success ? options.data : []);
       if (leadsData.success) {
         const rows = (leadsData.data || []).map(withCustomerDetails);
@@ -164,7 +167,7 @@ const EmployeeDashboard = ({
     if (onSignOut) onSignOut();
   };
 
-  if (!empAuthenticated) {
+  const renderLogin = () => {
     return (
       <div className="min-h-screen bg-slate-50/70 text-slate-900 flex items-center justify-center p-4">
         <div className="bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full space-y-5 shadow-2xl shadow-[#0A5C80]/10">
@@ -264,16 +267,31 @@ const EmployeeDashboard = ({
         </div>
       </div>
     );
-  }
+  };
 
   // Filtered Lists
-  const assignedLeads = useMemo(() => {
-    return leads.filter((l) => {
-      if (l.assignedEmployeeId) return l.assignedEmployeeId === employeeId;
-      const assigned = (l.assignedTo || '').trim().toLowerCase();
-      return assigned && (assigned === employeeName.toLowerCase() || assigned === employeeEmail.toLowerCase());
-    });
-  }, [leads, employeeId, employeeName, employeeEmail]);
+  const byEmployee = useMemo(() => {
+    const groups = new Map(employees.map(emp => [emp.id, []]));
+    const names = new Map();
+    for (const emp of employees) {
+      const key = emp.fullName.trim().toLowerCase();
+      names.set(key, names.has(key) ? null : emp.id);
+    }
+    if (!groups.has(employeeId)) groups.set(employeeId, []);
+    if (employeeEmail) names.set(employeeEmail.toLowerCase(), employeeId);
+    if (!employees.length) names.set(employeeName.toLowerCase(), employeeId);
+    for (const lead of leads) {
+      const id = lead.assignedEmployeeId || names.get(lead.assignedTo?.trim().toLowerCase());
+      if (id) groups.get(id)?.push(lead);
+    }
+    return groups;
+  }, [employees, leads, employeeId, employeeName, employeeEmail]);
+  const assignedLeads = byEmployee.get(employeeId);
+  const matchingEmployees = employees.filter(emp =>
+    [emp.fullName, emp.id, emp.role.replaceAll('_', ' ')].some(value =>
+      String(value).toLowerCase().includes(employeeSearch.trim().toLowerCase())
+    )
+  );
 
   const newLoanRequests = useMemo(() => {
     return leads.filter((l) => l.status === 'NEW' || l.status === 'NEW_ENQUIRY' || !l.assignedTo || l.assignedTo === 'Unassigned');
@@ -482,6 +500,8 @@ const EmployeeDashboard = ({
     return { estEmi, maxAllowedEmi, foirPercent, maxLoanAmount };
   }, [selectedLead, reviewForm.existingEmi, reviewForm.interestRate]);
 
+  if (!empAuthenticated) return renderLogin();
+
   const filterBySearch = (list) => {
     if (!searchTerm.trim()) return list;
     const q = searchTerm.trim().toLowerCase();
@@ -618,6 +638,7 @@ const EmployeeDashboard = ({
 
   const menuItems = [
     { id: 'assigned', icon: '📋', label: 'Assigned Applications', count: assignedLeads.length },
+    { id: 'employees', icon: '\u{1F465}', label: 'Employee List', count: employees.length },
     { id: 'new_requests', icon: '🆕', label: 'New Loan Requests', count: newLoanRequests.length },
     { id: 'pending_verification', icon: '⏳', label: 'Pending Verification', count: pendingVerificationLeads.length },
     { id: 'review', icon: '🔍', label: 'Verify & Review Desk', count: selectedLead ? 1 : 0 },
@@ -787,9 +808,9 @@ const EmployeeDashboard = ({
 
             <input
               type="text"
-              placeholder="Search Lead ID, Customer, Phone..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder={activeTab === 'employees' ? 'Search employee, ID or role' : 'Search Lead ID, Customer, Phone...'}
+              value={activeTab === 'employees' ? employeeSearch : searchTerm}
+              onChange={e => activeTab === 'employees' ? setEmployeeSearch(e.target.value) : setSearchTerm(e.target.value)}
               className="w-full md:w-64 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs focus:outline-none focus:border-[#0A5C80]"
             />
           </div>
@@ -798,10 +819,43 @@ const EmployeeDashboard = ({
             <div className="py-16 text-center text-slate-400 font-bold text-sm">Loading Employee Workspace...</div>
           ) : (
             <>
+              {activeTab === 'employees' && (
+                <section className="space-y-4">
+                  <h2 className="text-lg font-black text-[#041E2B]">Employee List ({employees.length})</h2>
+                  <div className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-200">
+                    {matchingEmployees.map(emp => (
+                      <div key={emp.id} className="flex flex-wrap items-center gap-3 p-4">
+                        <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full bg-sky-50 text-sm font-bold text-[#0A5C80]">
+                          {emp.fullName.trim().slice(0, 1).toUpperCase()}
+                        </span>
+                        <div className="flex-1 min-w-36">
+                          <div className="text-sm font-bold text-slate-900">{emp.fullName}{emp.id === employeeId && ' (You)'}</div>
+                          <div className="text-xs text-slate-500"><span className="capitalize">{emp.role.replaceAll('_', ' ').toLowerCase()}</span> &middot; {emp.id}</div>
+                        </div>
+                        <button type="button" className="rounded-lg bg-sky-50 px-3 py-2 text-xs font-bold text-[#0A5C80] hover:bg-sky-100 cursor-pointer"
+                          aria-label={'View applications for ' + emp.fullName + ' ' + emp.id}
+                          onClick={() => {
+                            setSearchTerm('');
+                            setAssignmentFilter('employee:' + emp.id);
+                            setActiveTab('assigned');
+                          }}>
+                          {byEmployee.get(emp.id).length} assigned &rarr;
+                        </button>
+                      </div>
+                    ))}
+                    {!matchingEmployees.length && (
+                      <p className="p-5 text-sm text-slate-600">
+                        {employeeError ? 'Unable to load employees. Click Refresh to retry.' : employees.length ? 'No matching employees.' : 'No active employees.'}
+                      </p>
+                    )}
+                  </div>
+                </section>
+              )}
+
               {/* 1. Assigned Applications */}
               {activeTab === 'assigned' && (
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center">
+                  <div className="flex flex-wrap gap-3 justify-between items-center">
                     <div>
                       <h2 className="text-lg font-black text-[#041E2B]">📋 Assigned Applications</h2>
                       <p className="text-xs text-slate-500">Choose an employee under Assigned Officer. Changes save immediately.</p>
@@ -811,11 +865,13 @@ const EmployeeDashboard = ({
                       <option value="all">All applications ({leads.length})</option>
                       <option value="mine">Assigned to me ({assignedLeads.length})</option>
                       <option value="unassigned">Unassigned</option>
+                      {employees.map(emp => <option key={emp.id} value={'employee:' + emp.id}>{emp.fullName} ({emp.id})</option>)}
                     </select>
                   </div>
                   {renderApplicationTable(
                     assignmentFilter === 'mine' ? assignedLeads : assignmentFilter === 'unassigned'
-                      ? leads.filter(lead => !lead.assignedTo || lead.assignedTo === 'Unassigned') : leads,
+                      ? leads.filter(lead => !lead.assignedTo || lead.assignedTo === 'Unassigned')
+                      : assignmentFilter.startsWith('employee:') ? byEmployee.get(assignmentFilter.slice(9)) || [] : leads,
                     'No applications available.'
                   )}
                 </div>
