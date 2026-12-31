@@ -1287,13 +1287,10 @@ export default function LoanDetailsPage({
         {prodSubOptions && prodSubOptions.length > 0 && (
           <section className="rounded-3xl overflow-hidden border border-slate-200/90 shadow-lg bg-gradient-to-b from-[#EBF5FB] via-[#F6FAFD] to-white">
             {/* Top Premium Header Banner */}
-            <div className="px-6 pt-8 pb-6 text-center space-y-3 border-b border-slate-200/60">
+            <div className="px-6 pt-8 pb-6 text-center border-b border-slate-200/60">
               <h2 className="text-2xl sm:text-4xl font-black text-[#041E2B] tracking-tight">
                 Choose the Right Loan for Your <span className="text-[#6EA928]">Dream</span>
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto">
-                Flexible finance options tailored for your goals — fast approval, minimal paperwork, and transparent terms.
-              </p>
             </div>
 
             {/* 2-Column Sub-Loan Cards Grid */}
