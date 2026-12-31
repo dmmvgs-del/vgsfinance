@@ -150,7 +150,7 @@ export default function CustomerContactWorkflow({ onSelectProductClick }) {
   return (
     <section
       id="workflow"
-      className="py-10 sm:py-12 bg-white border-t border-b border-slate-200/80 relative"
+      className="py-6 sm:py-8 bg-white border-t border-b border-slate-200/80 relative"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >

@@ -86,8 +86,8 @@ export default function EmiCalculator({ onApplyWithCalculation }) {
   };
 
   return (
-    <section id="emi-calc" className="py-16 bg-white border-t border-b border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <section id="emi-calc" className="py-6 sm:py-8 bg-white border-t border-b border-slate-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
         {/* Section Header */}
         <div className="text-left max-w-3xl space-y-2">

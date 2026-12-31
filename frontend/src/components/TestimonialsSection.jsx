@@ -1,7 +1,7 @@
 export default function TestimonialsSection({ testimonials }) {
   return (
-    <section id="testimonials" className="py-16 bg-white border-t border-b border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <section id="testimonials" className="py-6 sm:py-8 bg-white border-t border-b border-slate-200/80">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
         <div className="text-left max-w-2xl space-y-2">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E8F5D4] border border-[#6EA928]/30 text-[#0A5C80] text-xs font-black tracking-wide uppercase">

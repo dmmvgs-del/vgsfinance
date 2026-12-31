@@ -201,12 +201,12 @@ export default function PartnersSection({ partners }) {
   };
 
   return (
-    <section id="partners" className="relative py-16 sm:py-20 bg-gradient-to-b from-white via-[#F2F8FC] to-white border-t border-b border-slate-200/80 overflow-hidden">
+    <section id="partners" className="relative py-6 sm:py-8 bg-gradient-to-b from-white via-[#F2F8FC] to-white border-t border-b border-slate-200/80 overflow-hidden">
       {/* Subtle Ambient Orbs */}
       <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-[#0A5C80]/5 blur-3xl pointer-events-none" />
       <div className="absolute -bottom-20 -right-20 w-80 h-80 rounded-full bg-[#6EA928]/10 blur-3xl pointer-events-none" />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Top Header + Network Stats Bar */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="text-left max-w-2xl space-y-2.5">

@@ -1279,7 +1279,7 @@ export default function LoanDetailsPage({
       {/* =========================================================================
           MAIN LOAN DETAILS CONTENT WRAPPER (13 SECTIONS)
          ========================================================================= */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-6">
 
         {/* =========================================================================
             SPECIALIZED LOAN SUB-OPTIONS SHOWCASE (Premium Design)
