@@ -1294,19 +1294,6 @@ export default function LoanDetailsPage({
               <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto">
                 Flexible finance options tailored for your goals — fast approval, minimal paperwork, and transparent terms.
               </p>
-
-              {/* Trust Strip Pill */}
-              <div className="inline-flex flex-wrap items-center justify-center gap-3 sm:gap-5 px-5 py-2 rounded-full bg-white/90 border border-slate-200 shadow-xs text-[11px] font-bold text-[#041E2B]">
-                <span className="flex items-center gap-1.5"><span className="text-[#6EA928]">🛡️</span> Low Interest Rates</span>
-                <span className="hidden sm:inline text-slate-300">|</span>
-                <span className="flex items-center gap-1.5"><span className="text-[#6EA928]">⚡</span> Quick Approval</span>
-                <span className="hidden sm:inline text-slate-300">|</span>
-                <span className="flex items-center gap-1.5"><span className="text-[#6EA928]">📄</span> Minimal Documentation</span>
-                <span className="hidden sm:inline text-slate-300">|</span>
-                <span className="flex items-center gap-1.5"><span className="text-[#6EA928]">📅</span> Flexible Tenure</span>
-                <span className="hidden sm:inline text-slate-300">|</span>
-                <span className="flex items-center gap-1.5"><span className="text-[#6EA928]">🤝</span> Expert Support</span>
-              </div>
             </div>
 
             {/* 2-Column Sub-Loan Cards Grid */}
