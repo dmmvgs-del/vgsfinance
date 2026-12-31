@@ -1,3 +1,4 @@
+import CustomerInformation, { informationView } from './components/CustomerInformation';
 import { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
@@ -123,6 +124,7 @@ function App() {
     if (path === '/customer' || hash === '#customer' || search.includes('view=customer')) return 'customer';
     if (path === '/services' || hash === '#services' || search.includes('view=services')) return 'services';
     if (path === '/about' || hash === '#about' || search.includes('view=about')) return 'about';
+    if (path === '/contact' && informationView(hash)) return informationView(hash);
     if (path === '/contact' || hash === '#contact' || hash === '#contact-enquiry') return 'contact';
     if (path === '/gallery' || path === '/products' || hash === '#gallery' || hash === '#featured-products') return 'gallery';
     if (path === '/emi-calculator' || path === '/calculator' || hash === '#emi-calc') return 'calculator';
@@ -357,7 +359,7 @@ function App() {
     }
 
     // If Dedicated Contact Us Page view is active (/contact)
-    if (currentView === 'contact') {
+    if (currentView === 'contact' || informationView('#' + currentView)) {
       return (
         <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans selection:bg-[#6EA928] selection:text-white">
           <Navbar
@@ -370,36 +372,44 @@ function App() {
             }}
           />
 
-          <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3">
-            <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => handleSwitchView('website')}
-                  className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white font-bold cursor-pointer transition-colors"
-                >
-                  ← Back to Home
-                </button>
-                <span className="text-slate-400">/</span>
-                <span className="font-bold text-[#041E2B]">Contact Us & Loan Enquiry</span>
+          {currentView !== 'contact' ? (
+            <main className="flex-1 bg-slate-50">
+              <CustomerInformation page={currentView} />
+            </main>
+          ) : (
+            <>
+              <div className="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3">
+                <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchView('website')}
+                      className="px-3 py-1.5 rounded-lg bg-[#0A5C80] hover:bg-[#084E6D] text-white font-bold cursor-pointer transition-colors"
+                    >
+                      ← Back to Home
+                    </button>
+                    <span className="text-slate-400">/</span>
+                    <span className="font-bold text-[#041E2B]">Contact Us & Loan Enquiry</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchView('services')}
+                    className="text-xs font-bold text-[#0A5C80] hover:text-[#6EA928] cursor-pointer"
+                  >
+                    Explore All Loan Services ➔
+                  </button>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => handleSwitchView('services')}
-                className="text-xs font-bold text-[#0A5C80] hover:text-[#6EA928] cursor-pointer"
-              >
-                Explore All Loan Services ➔
-              </button>
-            </div>
-          </div>
 
-          <main className="flex-1 bg-white">
-            <ContactEnquiryForm
-              selectedProduct={selectedProduct}
-              prefillData={prefillData}
-              onLeadSubmitted={fetchLandingData}
-            />
-          </main>
+              <main className="flex-1 bg-white">
+                <ContactEnquiryForm
+                  selectedProduct={selectedProduct}
+                  prefillData={prefillData}
+                  onLeadSubmitted={fetchLandingData}
+                />
+              </main>
+            </>
+          )}
 
           <Footer onSwitchView={handleSwitchView} />
           <WhatsAppStickyButton />

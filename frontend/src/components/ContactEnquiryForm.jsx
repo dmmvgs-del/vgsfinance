@@ -945,6 +945,10 @@ export default function ContactEnquiryForm({ selectedProduct, prefillData, onLea
                     </p>
                   </div>
 
+                  <p className="text-xs leading-5 text-slate-600">
+                    Before submitting, read our <a className="font-semibold text-[#0A5C80] underline" href="/contact#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a className="font-semibold text-[#0A5C80] underline" href="/contact#terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>.
+                  </p>
+
                   {/* Submit CTA Button */}
                   <button
                     type="submit"

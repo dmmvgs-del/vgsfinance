@@ -346,23 +346,23 @@ export default function Footer() {
               </li>
               <li className="hover:text-white transition-colors cursor-pointer flex items-center gap-2 group">
                 <LifeBuoy className="w-3.5 h-3.5 text-sky-400 group-hover:scale-110 transition-transform shrink-0" />
-                <span>Grievance Redressal</span>
+                <a href="mailto:loans@vgsfinance.in?subject=Grievance">Grievance Redressal</a>
               </li>
               <li className="hover:text-white transition-colors cursor-pointer flex items-center gap-2 group">
                 <Shield className="w-3.5 h-3.5 text-emerald-400 group-hover:scale-110 transition-transform shrink-0" />
-                <span>Privacy & Data Policy</span>
+                <a href="/contact#privacy">Privacy & Data Policy</a>
               </li>
               <li className="hover:text-white transition-colors cursor-pointer flex items-center gap-2 group">
                 <FileText className="w-3.5 h-3.5 text-indigo-400 group-hover:scale-110 transition-transform shrink-0" />
-                <span>Terms & Conditions (T&C)</span>
+                <a href="/contact#terms">Terms & Conditions (T&C)</a>
               </li>
               <li className="hover:text-white transition-colors cursor-pointer flex items-center gap-2 group">
                 <TrendingUp className="w-3.5 h-3.5 text-teal-400 group-hover:scale-110 transition-transform shrink-0" />
-                <span>Interest Rate Benchmark</span>
+                <a href="/contact#terms">Rates & Fees</a>
               </li>
               <li className="hover:text-white transition-colors cursor-pointer flex items-center gap-2 group">
                 <AlertTriangle className="w-3.5 h-3.5 text-rose-400 group-hover:scale-110 transition-transform shrink-0" />
-                <span>Anti-Fraud Advisory</span>
+                <a href="/contact#security">Anti-Fraud Advisory</a>
               </li>
             </ul>
           </div>
@@ -384,13 +384,13 @@ export default function Footer() {
 
           {/* Right: Legal Mini-Links */}
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 text-[11px] text-slate-400">
-            <a href="#privacy" className="hover:text-[#6EA928] transition-colors">Privacy Policy</a>
+            <a href="/contact#privacy" className="hover:text-[#6EA928] transition-colors">Privacy Policy</a>
             <span>•</span>
-            <a href="#terms" className="hover:text-[#6EA928] transition-colors">Terms of Service</a>
+            <a href="/contact#terms" className="hover:text-[#6EA928] transition-colors">Terms of Service</a>
             <span>•</span>
-            <a href="#security" className="hover:text-[#6EA928] transition-colors">Data Security</a>
+            <a href="/contact#security" className="hover:text-[#6EA928] transition-colors">Data Security</a>
             <span>•</span>
-            <a href="#sitemap" className="hover:text-[#6EA928] transition-colors">Sitemap</a>
+            <a href="/contact#sitemap" className="hover:text-[#6EA928] transition-colors">Sitemap</a>
           </div>
 
         </div>
