@@ -152,11 +152,11 @@ export default function GallerySection({ onApplyClick }) {
               onClick={() => setLightboxItem(item)}
               className="group bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col"
             >
-              <div className="relative h-56 overflow-hidden bg-slate-100">
+              <div className="relative h-64 sm:h-72 overflow-hidden bg-slate-100">
                 <img
                   src={item.image}
                   alt={item.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
                 <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[10px] font-black text-[#0A5C80] shadow-sm">
                   {item.category}
