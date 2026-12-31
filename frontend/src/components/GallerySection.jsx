@@ -101,6 +101,7 @@ const galleryItems = [
 
 export default function GallerySection({ onApplyClick }) {
   const [activeCategory, setActiveCategory] = useState('All');
+  const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxItem, setLightboxItem] = useState(null);
 
   const categories = ['All', 'Leadership & Advisory', 'Loan Showcases', 'Digital Banking'];
@@ -108,16 +109,39 @@ export default function GallerySection({ onApplyClick }) {
     ? galleryItems
     : galleryItems.filter((item) => item.category === activeCategory);
 
+  const safeIndex = activeIndex < filtered.length ? activeIndex : 0;
+  const featured = filtered[safeIndex] || filtered[0];
+
+  const handleCategoryChange = (cat) => {
+    setActiveCategory(cat);
+    setActiveIndex(0);
+  };
+
+  const handlePrev = () => {
+    setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+  };
+
+  const handleNext = () => {
+    setActiveIndex((prev) => (prev + 1) % filtered.length);
+  };
+
+  // Asymmetric editorial spans for frameless bento mosaic
+  const getBentoSpan = (idx) => {
+    if (idx === 0) return 'sm:col-span-2 lg:col-span-2 lg:row-span-2 min-h-[280px] sm:min-h-[380px]';
+    if (idx === 3 || idx === 6) return 'sm:col-span-2 min-h-[220px]';
+    return 'min-h-[220px]';
+  };
+
   return (
-    <section className="py-6 sm:py-8 bg-slate-50/70 border-b border-slate-200">
+    <section className="py-6 sm:py-8 bg-white border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-2.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8F5D4] border border-[#6EA928]/35 text-[#0A5C80] text-xs font-black uppercase tracking-wider">
+        {/* Editorial Header + Minimal Filter Tabs */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-slate-200/80">
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5D4] border border-[#6EA928]/35 text-[#0A5C80] text-[11px] font-black uppercase tracking-wider">
               <span>📸 VGS Visual Gallery</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-[#041E2B] tracking-tight">
+            <h1 className="text-2xl sm:text-4xl font-black text-[#041E2B] tracking-tight">
               Corporate Gallery & <span className="text-[#0A5C80]">Loan</span> <span className="text-[#6EA928]">Showcases</span>
             </h1>
             <p className="text-xs sm:text-sm text-slate-600">
@@ -125,17 +149,16 @@ export default function GallerySection({ onApplyClick }) {
             </p>
           </div>
 
-          {/* Filter Pills */}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5 p-1 rounded-full bg-slate-100 border border-slate-200/80 self-start lg:self-auto">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
-                onClick={() => setActiveCategory(cat)}
-                className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                onClick={() => handleCategoryChange(cat)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                   activeCategory === cat
-                    ? 'bg-[#6EA928] text-white border-[#6EA928] shadow-md shadow-[#6EA928]/25'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-[#0A5C80]'
+                    ? 'bg-[#041E2B] text-white shadow-sm'
+                    : 'text-slate-600 hover:text-[#0A5C80]'
                 }`}
               >
                 {cat}
@@ -144,34 +167,138 @@ export default function GallerySection({ onApplyClick }) {
           </div>
         </div>
 
-        {/* Photo Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((item) => (
+        {/* 1. Interactive Cinema Spotlight + Curated Filmstrip */}
+        {featured && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            {/* Large Cinema Frame */}
             <div
-              key={item.id}
-              onClick={() => setLightboxItem(item)}
-              className="group bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col"
+              onClick={() => setLightboxItem(featured)}
+              className="lg:col-span-8 relative rounded-3xl overflow-hidden bg-[#041E2B] h-[340px] sm:h-[430px] group cursor-pointer shadow-xl"
             >
-              <div className="relative h-64 sm:h-72 overflow-hidden bg-slate-50 flex items-center justify-center p-2">
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 rounded-xl"
-                />
-                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[10px] font-black text-[#0A5C80] shadow-sm">
-                  {item.category}
+              {/* Soft Ambient Blurred Backdrop */}
+              <img
+                src={featured.image}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover opacity-30 blur-xl scale-110 pointer-events-none"
+              />
+              {/* Crisp Uncropped Foreground Image */}
+              <img
+                src={featured.image}
+                alt={featured.title}
+                className="relative z-10 w-full h-full object-contain p-3 sm:p-5 transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+              <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#041E2B] via-[#041E2B]/75 to-transparent z-20 pointer-events-none" />
+
+              {/* Top Controls */}
+              <div className="absolute top-4 left-4 right-4 z-30 flex items-center justify-between">
+                <span className="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white text-[10px] font-black uppercase tracking-wider">
+                  {featured.category} • {safeIndex + 1} / {filtered.length}
                 </span>
-                <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-[#041E2B]/80 text-white text-[10px] font-bold opacity-0 group-hover:opacity-100 transition-opacity">
-                  🔍 Click to View
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); handlePrev(); }}
+                    className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md border border-white/25 text-white text-xs font-black cursor-pointer transition-colors"
+                    aria-label="Previous image"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); handleNext(); }}
+                    className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md border border-white/25 text-white text-xs font-black cursor-pointer transition-colors"
+                    aria-label="Next image"
+                  >
+                    ›
+                  </button>
+                </div>
+              </div>
+
+              {/* Bottom Glass Caption */}
+              <div className="absolute bottom-4 left-4 right-4 z-30 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                <div className="space-y-0.5 max-w-xl">
+                  <h2 className="text-lg sm:text-2xl font-black text-white tracking-tight">
+                    {featured.title}
+                  </h2>
+                  <p className="text-xs text-slate-200 leading-relaxed">
+                    {featured.subtitle}
+                  </p>
+                </div>
+                <span className="px-3.5 py-1.5 rounded-full bg-[#6EA928] text-white text-[11px] font-bold shrink-0 self-start sm:self-auto shadow-md">
+                  🔍 Fullscreen View
                 </span>
               </div>
-              <div className="p-5 space-y-1.5 flex-1 flex flex-col justify-between">
-                <div>
-                  <h3 className="text-base font-black text-[#041E2B] group-hover:text-[#0A5C80] transition-colors">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{item.subtitle}</p>
-                </div>
+            </div>
+
+            {/* Right Curated Filmstrip Selector */}
+            <div className="lg:col-span-4 bg-slate-50/90 border border-slate-200/80 rounded-3xl p-3 flex flex-col justify-between max-h-[430px]">
+              <div className="px-2 py-1.5 flex items-center justify-between border-b border-slate-200/80 mb-2">
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#0A5C80]">
+                  Curated Highlights
+                </span>
+                <span className="text-[10px] font-bold text-slate-500">
+                  {filtered.length} Photos
+                </span>
+              </div>
+              <div className="space-y-1.5 overflow-y-auto pr-1 flex-1">
+                {filtered.map((item, idx) => {
+                  const isActive = idx === safeIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      className={`w-full text-left p-2 rounded-2xl flex items-center gap-3 transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-[#041E2B] text-white shadow-md'
+                          : 'hover:bg-white text-slate-700'
+                      }`}
+                    >
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="w-14 h-11 rounded-xl object-cover object-top shrink-0 bg-slate-200"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className={`text-[9px] font-black uppercase tracking-wider ${isActive ? 'text-[#94CF45]' : 'text-[#0A5C80]'}`}>
+                          {item.category}
+                        </div>
+                        <div className="text-xs font-bold truncate">{item.title}</div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 2. Frameless Editorial Bento Photo Wall (Zero Cards) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 auto-rows-fr">
+          {filtered.map((item, idx) => (
+            <div
+              key={item.id}
+              onClick={() => {
+                setActiveIndex(idx);
+                setLightboxItem(item);
+              }}
+              className={`group relative rounded-2xl overflow-hidden bg-slate-900 cursor-pointer shadow-sm hover:shadow-xl transition-all duration-300 ${getBentoSpan(idx)}`}
+            >
+              <img
+                src={item.image}
+                alt={item.title}
+                className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#041E2B]/90 via-[#041E2B]/20 to-transparent opacity-85 group-hover:opacity-95 transition-opacity" />
+              <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur-sm text-[9px] font-black uppercase tracking-wider text-[#0A5C80]">
+                {item.category}
+              </span>
+              <div className="absolute bottom-3 left-3.5 right-3.5 text-white">
+                <h3 className="text-xs sm:text-sm font-black leading-snug">{item.title}</h3>
+                <p className="text-[10px] text-slate-200/90 line-clamp-1 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  {item.subtitle}
+                </p>
               </div>
             </div>
           ))}
@@ -182,13 +309,13 @@ export default function GallerySection({ onApplyClick }) {
       {lightboxItem && (
         <div
           onClick={() => setLightboxItem(null)}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl"
           >
-            <div className="relative bg-slate-900">
+            <div className="relative bg-[#041E2B]">
               <img
                 src={lightboxItem.image}
                 alt={lightboxItem.title}
