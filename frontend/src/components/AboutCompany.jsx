@@ -1,24 +1,24 @@
 import { useState, useRef, useEffect } from 'react';
 import founderImg from '../assets/founder.jpg';
 import founder2Img from '../assets/founder2.jpg';
-import heroHomeFamily from '../assets/hero-home-family.jpg';
-import heroBusinessGrowth from '../assets/hero-business-growth.jpg';
-import heroDigitalBank from '../assets/hero-digital-bank.jpg';
+import cardHomeLoan from '../assets/card-home-loan.jpg';
+import cardBusinessLoan from '../assets/card-business-loan.jpg';
+import cardPropertyLoan from '../assets/card-property-loan.jpg';
 import loanDiscoveryAdvisor from '../assets/loan-discovery-advisor.jpg';
-import cardEducationLoan from '../assets/card-education-loan.jpg';
-import cardHealthDoctor from '../assets/card-health-doctor.jpg';
+import loanEducation from '../assets/loan-education.jpg';
+import loanHealth from '../assets/loan-health.jpg';
 
 const ABOUT_GALLERY = [
   {
     id: 'gal-1',
-    img: heroHomeFamily,
+    img: cardHomeLoan,
     tag: 'Home & Family Finance',
     title: 'Turning Homeownership Dreams Into Reality',
     caption: 'Tailored housing, construction, and property loans with transparent terms and fast bank sanctions.'
   },
   {
     id: 'gal-2',
-    img: heroBusinessGrowth,
+    img: cardBusinessLoan,
     tag: 'MSME & Business Growth',
     title: 'Fueling Entrepreneurs & Growing Enterprises',
     caption: 'Working capital, machinery finance, and collateral-free business expansion credit across India.'
@@ -32,21 +32,21 @@ const ABOUT_GALLERY = [
   },
   {
     id: 'gal-4',
-    img: heroDigitalBank,
-    tag: '120+ Banking Partners',
-    title: 'Multi-Bank Digital Underwriting',
-    caption: 'Direct institutional tie-ups with top public banks, private lenders, and RBI-registered NBFCs.'
+    img: cardPropertyLoan,
+    tag: 'Property & Mortgage Finance',
+    title: 'High-Value Asset & LAP Solutions',
+    caption: 'Unlock equity from residential and commercial properties with 120+ banking & NBFC partners.'
   },
   {
     id: 'gal-5',
-    img: cardHealthDoctor,
-    tag: 'Healthcare & Medical Loans',
-    title: 'Emergency Medical & Doctor Practice Credit',
-    caption: 'Rapid hospital clearance and specialized clinic/diagnostic equipment financing for doctors.'
+    img: loanHealth,
+    tag: 'Doctor & Clinic Finance',
+    title: 'Healthcare & Practice Expansion Credit',
+    caption: 'Pre-approved clinic setup, diagnostic equipment, and professional funding for doctors.'
   },
   {
     id: 'gal-6',
-    img: cardEducationLoan,
+    img: loanEducation,
     tag: 'Education & School Funding',
     title: 'Empowering Students & Institutions',
     caption: 'Higher education, study-abroad, and school infrastructure funding designed for lasting impact.'
@@ -313,11 +313,11 @@ export default function AboutCompany() {
                 onClick={() => setActiveGalleryItem(item)}
                 className="group text-left bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-[#0A5C80]/40 transition-all cursor-pointer flex flex-col"
               >
-                <div className="relative h-48 w-full overflow-hidden bg-slate-100">
+                <div className="relative h-56 w-full overflow-hidden bg-slate-100">
                   <img
                     src={item.img}
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#041E2B]/70 via-transparent to-transparent" />
                   <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-[#0A5C80] text-[10px] font-black uppercase tracking-wide shadow-sm">
