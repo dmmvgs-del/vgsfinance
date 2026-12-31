@@ -58,6 +58,7 @@ const Lead = sequelize.define('Lead', {
     type: DataTypes.STRING,
     defaultValue: 'Website Portal Enquiry'
   },
+  assignedEmployeeId: DataTypes.STRING,
   assignedTo: {
     type: DataTypes.STRING,
     defaultValue: 'Unassigned'

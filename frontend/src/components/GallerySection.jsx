@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import heroHome from '../assets/hero-home-family.jpg';
-import heroBusiness from '../assets/hero-business-growth.jpg';
-import heroDigital from '../assets/hero-digital-bank.jpg';
-import loanHome from '../assets/loan-home.jpg';
-import loanBusiness from '../assets/loan-business.jpg';
-import loanPersonal from '../assets/loan-personal.jpg';
-import loanEducation from '../assets/loan-education.jpg';
-import loanAdvisor from '../assets/loan-discovery-advisor.jpg';
-import cardCar from '../assets/card-car-loan.jpg';
-import cardGold from '../assets/card-gold-loan.jpg';
-import cardProperty from '../assets/card-property-loan.jpg';
-import founderImg from '../assets/founder.jpg';
+import homePhoto from '../assets/gallery/home.jpg';
+import businessPhoto from '../assets/gallery/business.jpg';
+import digitalPhoto from '../assets/gallery/digital.jpg';
+import villaPhoto from '../assets/gallery/villa.jpg';
+import corporatePhoto from '../assets/gallery/corporate.jpg';
+import personalPhoto from '../assets/gallery/personal.jpg';
+import educationPhoto from '../assets/gallery/education.jpg';
+import advisorPhoto from '../assets/gallery/advisor.jpg';
+import carPhoto from '../assets/gallery/car.jpg';
+import goldPhoto from '../assets/gallery/gold.jpg';
+import propertyPhoto from '../assets/gallery/property.jpg';
+import founder2Photo from '../assets/founder2.jpg';
 
 const galleryItems = [
   {
@@ -18,84 +18,84 @@ const galleryItems = [
     category: 'Leadership & Advisory',
     title: 'VGS Financial Services Leadership',
     subtitle: 'Dedicated advisory & multi-bank lending desk in Visakhapatnam & Hyderabad',
-    image: founderImg
+    image: founder2Photo
   },
   {
     id: 'gal-2',
     category: 'Leadership & Advisory',
     title: 'Personalized Loan Discovery Consultation',
     subtitle: 'One-on-one credit & eligibility matching across 120+ Banking & NBFC channels',
-    image: loanAdvisor
+    image: advisorPhoto
   },
   {
     id: 'gal-3',
     category: 'Loan Showcases',
     title: 'Dream Home & Housing Finance',
     subtitle: 'Tailored home purchase, plot construction & balance transfer solutions',
-    image: heroHome
+    image: homePhoto
   },
   {
     id: 'gal-4',
     category: 'Loan Showcases',
     title: 'MSME & Enterprise Business Growth',
     subtitle: 'Collateral-free working capital, CC/OD limits & machinery expansion',
-    image: heroBusiness
+    image: businessPhoto
   },
   {
     id: 'gal-5',
     category: 'Digital Banking',
     title: 'Paperless Digital KYC & Fast-Track Disbursal',
     subtitle: '2-hour digital approval & direct bank transfer workflow',
-    image: heroDigital
+    image: digitalPhoto
   },
   {
     id: 'gal-6',
     category: 'Loan Showcases',
     title: 'Global & Domestic Education Loans',
     subtitle: '100% tuition & living expense funding for premier universities worldwide',
-    image: loanEducation
+    image: educationPhoto
   },
   {
     id: 'gal-7',
     category: 'Loan Showcases',
     title: 'Instant Personal Finance',
     subtitle: 'Pan-India salaried personal loans from ₹1 Lakh to ₹1 Crore',
-    image: loanPersonal
+    image: personalPhoto
   },
   {
     id: 'gal-8',
     category: 'Loan Showcases',
     title: 'Car & Auto Finance',
     subtitle: 'Up to 95% on-road financing with pre-approved dealer tie-ups',
-    image: cardCar
+    image: carPhoto
   },
   {
     id: 'gal-9',
     category: 'Loan Showcases',
     title: 'Instant Gold Loan Vault Security',
     subtitle: '15-minute cash or NEFT against gold jewelry at lowest interest rates',
-    image: cardGold
+    image: goldPhoto
   },
   {
     id: 'gal-10',
     category: 'Loan Showcases',
     title: 'Loan Against Property (LAP)',
     subtitle: 'High-value capital unlocked against residential & commercial assets',
-    image: cardProperty
+    image: propertyPhoto
   },
   {
     id: 'gal-11',
     category: 'Loan Showcases',
     title: 'Home Construction & Villa Loans',
     subtitle: 'Flexible 30-year tenures with subsidized rates',
-    image: loanHome
+    image: villaPhoto
   },
   {
     id: 'gal-12',
     category: 'Digital Banking',
     title: 'Corporate & Institutional Lending Desk',
     subtitle: 'School funding, commercial fleets & industrial equipment finance',
-    image: loanBusiness
+    image: corporatePhoto
   }
 ];
 

@@ -1,3 +1,6 @@
+import { withCustomerDetails } from './customerDetails';
+import EmployeeAssignment from './EmployeeAssignment';
+import DocumentPreview from './DocumentPreview';
 import { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../config/api';
 import logoImg from '../assets/Logo.jpeg';
@@ -203,7 +206,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
         fetch(`${API_BASE_URL}/api/sub-loans`)
       ]);
 
-      if (leadsRes.ok) setLeads((await leadsRes.json()).data);
+      if (leadsRes.ok) setLeads((await leadsRes.json()).data.map(withCustomerDetails));
       if (prodsRes.ok) setProducts((await prodsRes.json()).data);
       if (catsRes.ok) setCategories((await catsRes.json()).data);
       if (partnersRes.ok) setPartners((await partnersRes.json()).data);
@@ -988,17 +991,8 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
     }
   };
 
-  const handleAssignLeadEmployee = async (leadId, assignedTo) => {
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/leads/${leadId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ assignedTo })
-      });
-      if ((await res.json()).success) fetchAdminData();
-    } catch (err) {
-      console.error('Assign employee error:', err);
-    }
+  const handleAssignLeadEmployee = (id, assignment) => {
+    setLeads(rows => rows.map(lead => lead.id === id ? { ...lead, ...assignment } : lead));
   };
 
   const handleRecordEmiPayment = async (loanId) => {
@@ -1662,7 +1656,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
                         <div key={lead.id} className="bg-white border border-purple-200 rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                           <div className="space-y-1">
                             <div className="font-black text-xs text-[#041E2B]">
-                              {lead.id} • {lead.customerName} ({formatCurrency(lead.requestedAmount)})
+                              {lead.id} • {lead.customerName || 'Name unavailable'} ({lead.requestedAmount > 0 ? formatCurrency(lead.requestedAmount) : 'Amount unavailable'})
                             </div>
                             <div className="text-[11px] text-slate-600">
                               Verified by <span className="font-bold">{lead.verifiedBy || lead.assignedTo || 'Officer'}</span> •{' '}
@@ -1782,7 +1776,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
                                 <div className="text-[10px] text-slate-500">{dt}</div>
                               </td>
                               <td className="px-4 py-3">
-                                <div className="font-bold text-slate-900">{lead.customerName}</div>
+                                <div className="font-bold text-slate-900">{lead.customerName || 'Name unavailable'}</div>
                                 <div className="text-[11px] text-slate-600">
                                   📞 {lead.phone} • 📍 {lead.city || 'India'} {lead.email ? `• ✉️ ${lead.email}` : ''}
                                 </div>
@@ -1791,7 +1785,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
                                 </div>
                               </td>
                               <td className="px-4 py-3">
-                                <div className="font-black text-[#041E2B]">{formatCurrency(lead.requestedAmount)}</div>
+                                <div className="font-black text-[#041E2B]">{lead.requestedAmount > 0 ? formatCurrency(lead.requestedAmount) : 'Amount unavailable'}</div>
                                 <div className="text-[11px] font-bold text-[#0A5C80]">{parsed.mainLoan}</div>
                                 <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-[10px] font-bold">
                                   Sub: {parsed.subLoan}
@@ -2050,7 +2044,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
                               )}
                             </td>
                             <td className="px-4 py-3.5 min-w-[230px]">
-                              <div className="font-bold text-slate-900 text-sm">{lead.customerName}</div>
+                              <div className="font-bold text-slate-900 text-sm">{lead.customerName || 'Name unavailable'}</div>
                               <div className="text-[11px] text-slate-600 mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5">
                                 <span>📞 {lead.phone}</span>
                                 <span>📍 {lead.city || 'India'}</span>
@@ -2091,7 +2085,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
                               )}
                             </td>
                             <td className="px-4 py-3.5 min-w-[180px]">
-                              <div className="font-black text-[#041E2B] text-sm">{formatCurrency(lead.requestedAmount)}</div>
+                              <div className="font-black text-[#041E2B] text-sm">{lead.requestedAmount > 0 ? formatCurrency(lead.requestedAmount) : 'Amount unavailable'}</div>
                               <div className="text-[11px] font-bold text-[#0A5C80] mt-0.5">{parsed.mainLoan}</div>
                               <div className="mt-1 flex flex-wrap items-center gap-1">
                                 <span className="inline-block px-2 py-0.5 rounded-full bg-[#6EA928]/15 text-[#466E18] border border-[#6EA928]/35 text-[10px] font-bold">
@@ -2120,19 +2114,11 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
                                 <option value="REJECTED">Closed - Rejected</option>
                               </select>
                               <div>
-                                <select
-                                  value={lead.assignedTo || 'Unassigned'}
-                                  onChange={(e) => handleAssignLeadEmployee(lead.id, e.target.value)}
-                                  title="Assign application to Employee"
-                                  className="w-full border border-slate-200 rounded-lg px-2 py-1 text-[10px] font-bold text-[#0A5C80] bg-slate-50 cursor-pointer"
-                                >
-                                  <option value="Unassigned">👤 Assign Employee...</option>
-                                  {adminUsers.filter((u) => u.role !== 'SUPER_ADMIN').map((emp) => (
-                                    <option key={emp.id} value={emp.fullName}>{emp.fullName}</option>
-                                  ))}
-                                  <option value="Rajesh Sharma">Rajesh Sharma</option>
-                                  <option value="Kavitha Reddy">Kavitha Reddy</option>
-                                </select>
+                                <EmployeeAssignment
+                                  lead={lead}
+                                  employees={adminUsers.filter(u => u.role !== 'SUPER_ADMIN' && Number(u.isActive) === 1)}
+                                  onSaved={handleAssignLeadEmployee}
+                                />
                               </div>
                             </td>
 
@@ -2241,7 +2227,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
                                 📞
                               </a>
                               <a
-                                href={`https://wa.me/${lead.phone.replace(/\D/g, '')}?text=Dear%20${encodeURIComponent(lead.customerName)},%20Greetings%20from%20VGS%20Finance.%20Your%20loan%20enquiry%20(${lead.id})%20for%20${encodeURIComponent(lead.productName)}%20is%20currently%20under%20review.`}
+                                href={`https://wa.me/${(lead.phone || '').replace(/\D/g, '')}?text=Dear%20${encodeURIComponent(lead.customerName)},%20Greetings%20from%20VGS%20Finance.%20Your%20loan%20enquiry%20(${lead.id})%20for%20${encodeURIComponent(lead.productName)}%20is%20currently%20under%20review.`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="px-2.5 py-1.5 rounded-lg bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 font-bold text-xs inline-flex items-center gap-1"
@@ -4316,7 +4302,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
                   </a>
                 )}
                 <a
-                  href={`https://wa.me/${selectedLead.phone.replace(/\D/g, '')}?text=Dear%20${encodeURIComponent(selectedLead.customerName)},%20Greetings%20from%20VGS%20Finance.%20Your%20loan%20enquiry%20(${selectedLead.id})%20for%20${encodeURIComponent(selectedLead.productName)}%20is%20currently%20under%20review.`}
+                  href={`https://wa.me/${(selectedLead.phone || '').replace(/\D/g, '')}?text=Dear%20${encodeURIComponent(selectedLead.customerName)},%20Greetings%20from%20VGS%20Finance.%20Your%20loan%20enquiry%20(${selectedLead.id})%20for%20${encodeURIComponent(selectedLead.productName)}%20is%20currently%20under%20review.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 text-white font-bold inline-flex items-center gap-1"
@@ -4831,19 +4817,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
               </div>
             </div>
             <div className="p-4 flex-1 overflow-auto bg-slate-100 flex items-center justify-center min-h-[360px]">
-              {previewDoc.fileType?.includes('pdf') || previewDoc.fileData?.startsWith('data:application/pdf') ? (
-                <iframe
-                  src={previewDoc.fileData}
-                  title={previewDoc.fileName}
-                  className="w-full h-[65vh] rounded-xl border border-slate-200 bg-white"
-                />
-              ) : (
-                <img
-                  src={previewDoc.fileData}
-                  alt={previewDoc.fileName}
-                  className="max-w-full max-h-[65vh] object-contain rounded-xl shadow-md"
-                />
-              )}
+              <DocumentPreview key={previewDoc.id} doc={previewDoc} />
             </div>
           </div>
         </div>

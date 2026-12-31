@@ -1,4 +1,5 @@
 const express = require('express');
+const { createEnquiry } = require('./database/models/LeadSequence');
 const cors = require('cors');
 const { Op } = require('sequelize');
 require('dotenv').config();
@@ -805,11 +806,7 @@ app.post('/api/leads', async (req, res) => {
       await customer.save();
     }
 
-    const leadCount = await Lead.count();
-    const newId = `LD-${new Date().getFullYear()}-${100 + leadCount + 1}`;
-
-    const newLead = await Lead.create({
-      id: newId,
+    const newLead = await createEnquiry({
       customerId: customer.id,
       customerName: customerName.trim(),
       phone: cleanPhone,
@@ -823,7 +820,7 @@ app.post('/api/leads', async (req, res) => {
       status: 'NEW_ENQUIRY', // Phase 4 Stage 1: New Enquiry
       priority: 'HIGH',
       leadSource: leadSource || 'Website Portal Enquiry',
-      assignedTo: 'Rajesh (Senior Loan Officer)'
+      assignedTo: 'Unassigned'
     });
 
     if (notes) {
@@ -880,6 +877,38 @@ app.post('/api/leads', async (req, res) => {
 });
 
 // 9. Lead Management Workflow (Phase 4 Stages)
+app.get('/api/assignment-options', async (req, res) => {
+  try {
+    const data = await AdminUser.findAll({
+      attributes: ['id', 'fullName', 'role'],
+      where: { isActive: true, role: { [Op.ne]: 'SUPER_ADMIN' } },
+      order: [['fullName', 'ASC']]
+    });
+    res.json({ success: true, data });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Unable to load employees.' });
+  }
+});
+
+app.patch('/api/leads/:id/assignment', async (req, res) => {
+  try {
+    const { employeeId } = req.body;
+    const lead = await Lead.findByPk(req.params.id);
+    if (!lead) return res.status(404).json({ success: false, message: 'Lead not found.' });
+    const employee = typeof employeeId === 'string' && employeeId
+      ? await AdminUser.findOne({ where: { id: employeeId, isActive: true, role: { [Op.ne]: 'SUPER_ADMIN' } } })
+      : null;
+    if (employeeId !== null && !employee) {
+      return res.status(400).json({ success: false, message: 'Select an active employee.' });
+    }
+    const data = { assignedEmployeeId: employee?.id ?? null, assignedTo: employee?.fullName ?? 'Unassigned' };
+    await lead.update(data);
+    res.json({ success: true, data });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Unable to save assignment.' });
+  }
+});
+
 app.get('/api/leads', async (req, res) => {
   try {
     const { status, priority, search } = req.query;
@@ -902,7 +931,10 @@ app.get('/api/leads', async (req, res) => {
 
     const leads = await Lead.findAll({
       where,
-      include: [{ model: FollowUp, as: 'followUps' }],
+      include: [
+        { model: FollowUp, as: 'followUps' },
+        { model: Customer, as: 'customerProfile', attributes: ['fullName', 'phone', 'email', 'city', 'employmentType', 'monthlyIncome'] }
+      ],
       order: [['createdAt', 'DESC']]
     });
 

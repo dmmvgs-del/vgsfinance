@@ -1,52 +1,52 @@
 import { useState, useRef, useEffect } from 'react';
 import founderImg from '../assets/founder.jpg';
 import founder2Img from '../assets/founder2.jpg';
-import cardHomeLoan from '../assets/card-home-loan.jpg';
-import cardBusinessLoan from '../assets/card-business-loan.jpg';
-import cardPropertyLoan from '../assets/card-property-loan.jpg';
-import loanDiscoveryAdvisor from '../assets/loan-discovery-advisor.jpg';
-import loanEducation from '../assets/loan-education.jpg';
-import loanHealth from '../assets/loan-health.jpg';
+import homePhoto from '../assets/gallery/home.jpg';
+import businessPhoto from '../assets/gallery/business.jpg';
+import propertyPhoto from '../assets/gallery/property.jpg';
+import advisorPhoto from '../assets/gallery/advisor.jpg';
+import educationPhoto from '../assets/gallery/education.jpg';
+import doctorPhoto from '../assets/gallery/doctor.jpg';
 
 const ABOUT_GALLERY = [
   {
     id: 'gal-1',
-    img: cardHomeLoan,
+    img: homePhoto,
     tag: 'Home & Family Finance',
     title: 'Turning Homeownership Dreams Into Reality',
     caption: 'Tailored housing, construction, and property loans with transparent terms and fast bank sanctions.'
   },
   {
     id: 'gal-2',
-    img: cardBusinessLoan,
+    img: businessPhoto,
     tag: 'MSME & Business Growth',
     title: 'Fueling Entrepreneurs & Growing Enterprises',
     caption: 'Working capital, machinery finance, and collateral-free business expansion credit across India.'
   },
   {
     id: 'gal-3',
-    img: loanDiscoveryAdvisor,
+    img: advisorPhoto,
     tag: 'Personal Advisory Desk',
     title: 'Dedicated Relationship Managers',
     caption: 'One-on-one guidance from eligibility check and document prep to final bank disbursement.'
   },
   {
     id: 'gal-4',
-    img: cardPropertyLoan,
+    img: propertyPhoto,
     tag: 'Property & Mortgage Finance',
     title: 'High-Value Asset & LAP Solutions',
     caption: 'Unlock equity from residential and commercial properties with 120+ banking & NBFC partners.'
   },
   {
     id: 'gal-5',
-    img: loanHealth,
+    img: doctorPhoto,
     tag: 'Doctor & Clinic Finance',
     title: 'Healthcare & Practice Expansion Credit',
     caption: 'Pre-approved clinic setup, diagnostic equipment, and professional funding for doctors.'
   },
   {
     id: 'gal-6',
-    img: loanEducation,
+    img: educationPhoto,
     tag: 'Education & School Funding',
     title: 'Empowering Students & Institutions',
     caption: 'Higher education, study-abroad, and school infrastructure funding designed for lasting impact.'

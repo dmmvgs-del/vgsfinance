@@ -1,3 +1,6 @@
+import { withCustomerDetails } from './customerDetails';
+import EmployeeAssignment from './EmployeeAssignment';
+import DocumentPreview from './DocumentPreview';
 import React, { useState, useEffect, useMemo } from 'react';
 import { API_BASE_URL } from '../config/api';
 import logoImg from '../assets/Logo.jpeg';
@@ -44,6 +47,8 @@ const EmployeeDashboard = ({
   const currentUser = propCurrentUser || empUser;
 
   const [activeTab, setActiveTab] = useState('assigned');
+  const [assignmentFilter, setAssignmentFilter] = useState('all');
+  const [employees, setEmployees] = useState([]);
   const [leads, setLeads] = useState([]);
   const [documents, setDocuments] = useState([]);
   const [loans, setLoans] = useState([]);
@@ -72,8 +77,7 @@ const EmployeeDashboard = ({
 
   const employeeName = currentUser?.name || currentUser?.fullName || currentUser?.email || 'Loan Officer';
   const employeeEmail = currentUser?.email || '';
-  const employeePerms = Array.isArray(currentUser?.permissions) ? currentUser.permissions : [];
-  const canViewDocs = employeePerms.includes('ALL') || employeePerms.includes('VIEW_DOCUMENTS') || true;
+  const employeeId = currentUser?.id || '';
 
   const showToast = (msg, type = 'success') => {
     setToast({ msg, type });
@@ -83,10 +87,11 @@ const EmployeeDashboard = ({
   const fetchAllData = async () => {
     setLoading(true);
     try {
-      const [leadsRes, docsRes, loansRes] = await Promise.all([
+      const [leadsRes, docsRes, loansRes, options] = await Promise.all([
         fetch(`${API_BASE}/leads`),
-        fetch(`${API_BASE}/documents?role=EMPLOYEE&hasPermission=${canViewDocs}`),
-        fetch(`${API_BASE}/loans`)
+        fetch(`${API_BASE}/documents?role=EMPLOYEE&userId=${encodeURIComponent(employeeId)}`),
+        fetch(`${API_BASE}/loans`),
+        fetch(`${API_BASE}/assignment-options`).then(res => res.json()).catch(() => null)
       ]);
       const [leadsData, docsData, loansData] = await Promise.all([
         leadsRes.json(),
@@ -94,8 +99,14 @@ const EmployeeDashboard = ({
         loansRes.json()
       ]);
 
-      if (leadsData.success) setLeads(leadsData.data || []);
-      if (docsData.success) setDocuments(docsData.data || []);
+      setEmployees(options?.success ? options.data : []);
+      if (leadsData.success) {
+        const rows = (leadsData.data || []).map(withCustomerDetails);
+        setLeads(rows);
+        setSelectedLead(prev => prev ? rows.find(row => row.id === prev.id) || null : null);
+      }
+      setDocuments(docsData.success ? docsData.data || [] : []);
+      if (!docsData.success) showToast('Unable to load documents. Please refresh.', 'error');
       if (loansData.success) setLoans(loansData.data || []);
     } catch (err) {
       showToast('Failed to load employee workspace data.', 'error');
@@ -108,7 +119,7 @@ const EmployeeDashboard = ({
     if (empAuthenticated) {
       fetchAllData();
     }
-  }, [empAuthenticated]);
+  }, [empAuthenticated, employeeId]);
 
   const handleEmpLogin = async (e) => {
     e.preventDefault();
@@ -258,14 +269,11 @@ const EmployeeDashboard = ({
   // Filtered Lists
   const assignedLeads = useMemo(() => {
     return leads.filter((l) => {
-      const assigned = (l.assignedTo || '').toLowerCase();
-      return (
-        assigned === employeeName.toLowerCase() ||
-        assigned === employeeEmail.toLowerCase() ||
-        assigned.includes(employeeName.split(' ')[0]?.toLowerCase() || '')
-      );
+      if (l.assignedEmployeeId) return l.assignedEmployeeId === employeeId;
+      const assigned = (l.assignedTo || '').trim().toLowerCase();
+      return assigned && (assigned === employeeName.toLowerCase() || assigned === employeeEmail.toLowerCase());
     });
-  }, [leads, employeeName, employeeEmail]);
+  }, [leads, employeeId, employeeName, employeeEmail]);
 
   const newLoanRequests = useMemo(() => {
     return leads.filter((l) => l.status === 'NEW' || l.status === 'NEW_ENQUIRY' || !l.assignedTo || l.assignedTo === 'Unassigned');
@@ -287,15 +295,12 @@ const EmployeeDashboard = ({
     const income = Number(lead.monthlyIncome) || 0;
     const estEmi = calcEMI(lead.requestedAmount, lead.sanctionedRate || 10.5, lead.tenureMonths || 36);
     const foir = income > 0 ? Math.round((estEmi / income) * 100) : 0;
-    const autoEligibility = lead.eligibilityStatus && lead.eligibilityStatus !== 'PENDING'
-      ? lead.eligibilityStatus
-      : income === 0
-        ? 'PENDING'
-        : foir <= 50
-          ? 'ELIGIBLE'
-          : foir <= 65
-            ? 'BORDERLINE'
-            : 'NOT_ELIGIBLE';
+    let autoEligibility = 'PENDING';
+    if (lead.requestedAmount > 0 && income > 0 && lead.tenureMonths > 0) {
+      autoEligibility = lead.eligibilityStatus && lead.eligibilityStatus !== 'PENDING'
+        ? lead.eligibilityStatus
+        : foir <= 50 ? 'ELIGIBLE' : foir <= 65 ? 'BORDERLINE' : 'NOT_ELIGIBLE';
+    }
 
     setReviewForm({
       eligibilityStatus: autoEligibility,
@@ -307,23 +312,11 @@ const EmployeeDashboard = ({
     setActiveTab('review');
   };
 
-  const handleClaimLead = async (lead) => {
-    try {
-      const res = await fetch(`${API_BASE}/leads/${lead.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ assignedTo: employeeName })
-      });
-      const data = await res.json();
-      if (data.success) {
-        showToast(`Application ${lead.id} assigned to ${employeeName}.`);
-        await fetchAllData();
-      } else {
-        showToast(data.message || 'Could not assign lead.', 'error');
-      }
-    } catch {
-      showToast('Network error assigning lead.', 'error');
-    }
+  const updateAssignment = (id, assignment) => {
+    const update = lead => lead?.id === id ? { ...lead, ...assignment } : lead;
+    setLeads(rows => rows.map(update));
+    setSelectedLead(update);
+    showToast(assignment.assignedEmployeeId ? id + ' assigned to ' + assignment.assignedTo : id + ' unassigned.');
   };
 
   const handleVerifyDocument = async (doc, status) => {
@@ -368,7 +361,6 @@ const EmployeeDashboard = ({
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          assignedTo: selectedLead.assignedTo === 'Unassigned' ? employeeName : selectedLead.assignedTo,
           verificationStatus: nextStatus,
           employeeRecommendation: reviewForm.employeeRecommendation,
           employeeRemarks: reviewForm.employeeRemarks,
@@ -425,6 +417,42 @@ const EmployeeDashboard = ({
     }
   };
 
+  const renderDocumentActions = (doc) => (
+    doc.fileData && !doc.isLockedForEmployee ? (
+      <>
+        <button
+          type="button"
+          onClick={() => setPreviewDoc(doc)}
+          className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold cursor-pointer"
+        >
+          👁️ View
+        </button>
+        <button
+          type="button"
+          onClick={() => handleVerifyDocument(doc, 'VERIFIED')}
+          className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold cursor-pointer"
+        >
+          ✓ Verify Doc
+        </button>
+        <button
+          type="button"
+          onClick={() => handleVerifyDocument(doc, 'REJECTED')}
+          className="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold cursor-pointer"
+        >
+          ✕ Reject Doc
+        </button>
+      </>
+    ) : (
+      <span className="text-xs font-semibold text-amber-800">
+        {!doc.employeeVisible
+          ? 'Hidden by admin. Ask an admin to allow employee access.'
+          : doc.isLockedForEmployee
+            ? 'Ask an admin for document viewing permission.'
+            : 'File missing. Please request a new upload.'}
+      </span>
+    )
+  );
+
   // Matching documents for selectedLead
   const selectedLeadDocs = useMemo(() => {
     if (!selectedLead) return [];
@@ -456,12 +484,13 @@ const EmployeeDashboard = ({
 
   const filterBySearch = (list) => {
     if (!searchTerm.trim()) return list;
-    const q = searchTerm.toLowerCase();
+    const q = searchTerm.trim().toLowerCase();
     return list.filter(
       (l) =>
         (l.id || '').toLowerCase().includes(q) ||
         (l.customerName || '').toLowerCase().includes(q) ||
         (l.phone || '').toLowerCase().includes(q) ||
+        (l.email || '').toLowerCase().includes(q) ||
         (l.productName || '').toLowerCase().includes(q)
     );
   };
@@ -482,7 +511,7 @@ const EmployeeDashboard = ({
     );
   };
 
-  const renderApplicationTable = (rows, emptyText, showClaim = false) => {
+  const renderApplicationTable = (rows, emptyText) => {
     const filtered = filterBySearch(rows);
     return (
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
@@ -515,23 +544,25 @@ const EmployeeDashboard = ({
                         {lead.createdAt ? new Date(lead.createdAt).toLocaleDateString('en-IN') : 'Recent'}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="font-bold text-slate-900">{lead.customerName}</div>
-                      <div className="text-[11px] text-slate-500">{lead.phone} • {lead.city || 'India'}</div>
-                      <div className="text-[10px] text-emerald-700 font-semibold">
-                        {lead.employmentType} • Income: {formatINR(lead.monthlyIncome)}/mo
+                    <td className="min-w-[190px] max-w-[240px] px-4 py-3 break-words">
+                      <div className="font-bold text-slate-900">{lead.customerName || 'Name unavailable'}</div>
+                      <div className="mt-1 font-semibold text-[#0A5C80]">{lead.phone || 'Phone unavailable'}</div>
+                      {lead.email && <div className="text-[11px] text-slate-600 break-all">{lead.email}</div>}
+                      <div className="text-[11px] text-slate-600">{[lead.city, lead.employmentType].filter(Boolean).join(' | ')}</div>
+                      <div className="text-[11px] font-semibold text-emerald-700">
+                        {lead.monthlyIncome > 0 ? formatINR(lead.monthlyIncome) + '/mo' : 'Income unavailable'}
                       </div>
+                      {lead.fromProfile && <span className="text-[10px] text-slate-500">Includes customer profile details</span>}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-bold text-slate-900">{lead.productName}</div>
+                      <div className="font-bold text-slate-900">{lead.productName || 'Product unavailable'}</div>
                       <div className="text-xs font-black text-[#041E2B]">
-                        {formatINR(lead.requestedAmount)} <span className="font-normal text-slate-500">({lead.tenureMonths || 36}m)</span>
+                        {lead.requestedAmount > 0 ? formatINR(lead.requestedAmount) : 'Amount unavailable'}
+                        {lead.requestedAmount > 0 && lead.tenureMonths > 0 && <span className="font-normal text-slate-500"> ({lead.tenureMonths}m)</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${lead.assignedTo && lead.assignedTo !== 'Unassigned' ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'bg-slate-100 text-slate-500'}`}>
-                        {lead.assignedTo || 'Unassigned'}
-                      </span>
+                      <EmployeeAssignment lead={lead} employees={employees} currentId={employeeId} onSaved={updateAssignment} />
                     </td>
                     <td className="px-4 py-3">{renderVerificationBadge(lead.verificationStatus)}</td>
                     <td className="px-4 py-3">
@@ -550,15 +581,6 @@ const EmployeeDashboard = ({
                       )}
                     </td>
                     <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
-                      {showClaim && (!lead.assignedTo || lead.assignedTo === 'Unassigned') && (
-                        <button
-                          type="button"
-                          onClick={() => handleClaimLead(lead)}
-                          className="px-2.5 py-1.5 rounded-lg bg-[#6EA928] hover:bg-[#5b8e20] text-white text-[11px] font-bold cursor-pointer"
-                        >
-                          Assign to Me
-                        </button>
-                      )}
                       <button
                         type="button"
                         onClick={() => openReviewWorkspace(lead)}
@@ -782,13 +804,19 @@ const EmployeeDashboard = ({
                   <div className="flex justify-between items-center">
                     <div>
                       <h2 className="text-lg font-black text-[#041E2B]">📋 Assigned Applications</h2>
-                      <p className="text-xs text-slate-500">Applications assigned to {employeeName}. Click "Review & Verify" to start verification.</p>
+                      <p className="text-xs text-slate-500">Choose an employee under Assigned Officer. Changes save immediately.</p>
                     </div>
+                    <select aria-label="Filter by assignment" value={assignmentFilter} onChange={e => setAssignmentFilter(e.target.value)}
+                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#0A5C80]">
+                      <option value="all">All applications ({leads.length})</option>
+                      <option value="mine">Assigned to me ({assignedLeads.length})</option>
+                      <option value="unassigned">Unassigned</option>
+                    </select>
                   </div>
                   {renderApplicationTable(
-                    assignedLeads.length > 0 ? assignedLeads : leads,
-                    'No applications assigned yet. Check New Loan Requests to assign applications to yourself.',
-                    true
+                    assignmentFilter === 'mine' ? assignedLeads : assignmentFilter === 'unassigned'
+                      ? leads.filter(lead => !lead.assignedTo || lead.assignedTo === 'Unassigned') : leads,
+                    'No applications available.'
                   )}
                 </div>
               )}
@@ -800,7 +828,7 @@ const EmployeeDashboard = ({
                     <h2 className="text-lg font-black text-[#041E2B]">🆕 New Loan Requests</h2>
                     <p className="text-xs text-slate-500">Incoming customer loan applications ready to be claimed and verified.</p>
                   </div>
-                  {renderApplicationTable(newLoanRequests, 'No new loan requests right now.', true)}
+                  {renderApplicationTable(newLoanRequests, 'No new loan requests right now.')}
                 </div>
               )}
 
@@ -842,9 +870,9 @@ const EmployeeDashboard = ({
                             <span className="text-xs font-black bg-white/15 px-2.5 py-0.5 rounded-full">{selectedLead.id}</span>
                             {renderVerificationBadge(selectedLead.verificationStatus)}
                           </div>
-                          <h2 className="text-xl font-black mt-1">{selectedLead.customerName} — {selectedLead.productName}</h2>
+                          <h2 className="text-xl font-black mt-1">{selectedLead.customerName || 'Name unavailable'} — {selectedLead.productName || 'Product unavailable'}</h2>
                           <p className="text-xs text-slate-200">
-                            Requested: <span className="font-bold text-[#8ED33C]">{formatINR(selectedLead.requestedAmount)}</span> for {selectedLead.tenureMonths || 36} months
+                            Requested: <span className="font-bold text-[#8ED33C]">{selectedLead.requestedAmount > 0 ? formatINR(selectedLead.requestedAmount) : 'Amount unavailable'}</span> {selectedLead.requestedAmount > 0 && selectedLead.tenureMonths > 0 && 'for ' + selectedLead.tenureMonths + ' months'}
                           </p>
                         </div>
                         <button
@@ -862,14 +890,15 @@ const EmployeeDashboard = ({
                           <h3 className="text-sm font-black text-[#041E2B] flex items-center gap-2">
                             <span>👤</span> Step 3: Customer Details
                           </h3>
-                          <div className="grid grid-cols-2 gap-3 text-xs">
+                          {selectedLead.fromProfile && <p className="text-xs text-slate-600">Missing details filled from customer profile {selectedLead.customerId}. Confirm with the applicant.</p>}
+                          <div className="grid grid-cols-2 gap-3 text-xs break-words">
                             <div className="p-3 rounded-xl bg-white border border-slate-200">
                               <div className="text-[10px] text-slate-400 uppercase font-bold">Full Name</div>
-                              <div className="font-bold text-slate-900">{selectedLead.customerName}</div>
+                              <div className="font-bold text-slate-900">{selectedLead.customerName || 'Name unavailable'}</div>
                             </div>
                             <div className="p-3 rounded-xl bg-white border border-slate-200">
                               <div className="text-[10px] text-slate-400 uppercase font-bold">Mobile Number</div>
-                              <div className="font-bold text-slate-900">{selectedLead.phone}</div>
+                              <div className="font-bold text-slate-900">{selectedLead.phone || 'Not provided'}</div>
                             </div>
                             <div className="p-3 rounded-xl bg-white border border-slate-200">
                               <div className="text-[10px] text-slate-400 uppercase font-bold">Email Address</div>
@@ -877,15 +906,15 @@ const EmployeeDashboard = ({
                             </div>
                             <div className="p-3 rounded-xl bg-white border border-slate-200">
                               <div className="text-[10px] text-slate-400 uppercase font-bold">City / Location</div>
-                              <div className="font-bold text-slate-900">{selectedLead.city || 'Hyderabad'}</div>
+                              <div className="font-bold text-slate-900">{selectedLead.city || 'Not provided'}</div>
                             </div>
                             <div className="p-3 rounded-xl bg-white border border-slate-200">
                               <div className="text-[10px] text-slate-400 uppercase font-bold">Employment Type</div>
-                              <div className="font-bold text-slate-900">{selectedLead.employmentType || 'Salaried'}</div>
+                              <div className="font-bold text-slate-900">{selectedLead.employmentType || 'Not provided'}</div>
                             </div>
                             <div className="p-3 rounded-xl bg-white border border-slate-200">
                               <div className="text-[10px] text-slate-400 uppercase font-bold">Monthly Income</div>
-                              <div className="font-black text-emerald-700">{formatINR(selectedLead.monthlyIncome)}/mo</div>
+                              <div className="font-black text-emerald-700">{selectedLead.monthlyIncome > 0 ? formatINR(selectedLead.monthlyIncome) + '/mo' : 'Not provided'}</div>
                             </div>
                           </div>
                           {selectedLead.notes && (
@@ -924,6 +953,7 @@ const EmployeeDashboard = ({
                             </div>
                           </div>
 
+                          {selectedLead.requestedAmount > 0 && selectedLead.monthlyIncome > 0 && selectedLead.tenureMonths > 0 ? (
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
                             <div className="p-2.5 rounded-xl bg-white border border-slate-200">
                               <div className="text-[10px] text-slate-400 font-bold">Proposed EMI</div>
@@ -944,6 +974,9 @@ const EmployeeDashboard = ({
                               <div className="text-sm font-black text-[#6EA928]">{formatINR(eligibilityCalc.maxLoanAmount)}</div>
                             </div>
                           </div>
+                          ) : (
+                            <p className="text-xs text-amber-800">Confirm the loan amount, tenure and income before calculating eligibility.</p>
+                          )}
 
                           <div>
                             <label className="block text-[10px] font-bold uppercase text-slate-500 mb-1.5">Eligibility Assessment</label>
@@ -1009,27 +1042,7 @@ const EmployeeDashboard = ({
                                   className="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px]"
                                 />
                                 <div className="flex flex-wrap gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => setPreviewDoc(doc)}
-                                    className="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold cursor-pointer"
-                                  >
-                                    👁️ View
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleVerifyDocument(doc, 'VERIFIED')}
-                                    className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold cursor-pointer"
-                                  >
-                                    ✓ Verify Doc
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleVerifyDocument(doc, 'REJECTED')}
-                                    className="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold cursor-pointer"
-                                  >
-                                    ✕ Reject Doc
-                                  </button>
+                                  {renderDocumentActions(doc)}
                                 </div>
                               </div>
                             ))}
@@ -1165,27 +1178,7 @@ const EmployeeDashboard = ({
                                 />
                               </td>
                               <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
-                                <button
-                                  type="button"
-                                  onClick={() => setPreviewDoc(doc)}
-                                  className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold cursor-pointer"
-                                >
-                                  👁️ View
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleVerifyDocument(doc, 'VERIFIED')}
-                                  className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold cursor-pointer"
-                                >
-                                  ✓ Verify
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleVerifyDocument(doc, 'REJECTED')}
-                                  className="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold cursor-pointer"
-                                >
-                                  ✕ Reject
-                                </button>
+                                {renderDocumentActions(doc)}
                               </td>
                             </tr>
                           ))
@@ -1343,11 +1336,7 @@ const EmployeeDashboard = ({
               </div>
               <button type="button" onClick={() => setPreviewDoc(null)} className="px-3 py-1 rounded-lg bg-slate-100 font-bold text-xs cursor-pointer">✕ Close</button>
             </div>
-            {previewDoc.fileData?.startsWith('data:image') ? (
-              <img src={previewDoc.fileData} alt={previewDoc.fileName} className="w-full max-h-[60vh] object-contain rounded-xl border border-slate-200" />
-            ) : (
-              <iframe src={previewDoc.fileData} title={previewDoc.fileName} className="w-full h-[60vh] rounded-xl border border-slate-200" />
-            )}
+            <DocumentPreview key={previewDoc.id} doc={previewDoc} />
           </div>
         </div>
       )}

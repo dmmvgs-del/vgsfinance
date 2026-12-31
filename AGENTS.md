@@ -28,3 +28,6 @@ The platform uses **Sequelize ORM** with **Automated Schema Synchronization (`se
 - All tables and columns are automatically created and updated on every deployment/restart.
 - Real CRUD persistence in SQLite (`backend/database/vgsfinance.sqlite`) and PostgreSQL compatibility via `DATABASE_URL`.
 - Filtering, sorting, and search execute directly at the database query level.
+
+## Git workflow
+After each completed change, verify the work, commit the task files, and push the current branch to its upstream unless the user asks otherwise. Report the commit and push result.

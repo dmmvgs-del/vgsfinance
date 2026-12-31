@@ -31,6 +31,11 @@ function getBody() {
 }
 
 function ensureSchema(PDO $pdo) {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS lead_sequences (
+        lead_year INT PRIMARY KEY,
+        last_number INT NOT NULL
+    ) ENGINE=InnoDB");
+
     // Ensure customer_documents table exists
     $pdo->exec("CREATE TABLE IF NOT EXISTS `customer_documents` (
         `id` VARCHAR(255) NOT NULL PRIMARY KEY,
@@ -52,6 +57,8 @@ function ensureSchema(PDO $pdo) {
     // Ensure leads.notes and employee verification columns exist
     try {
         $cols = $pdo->query("SHOW COLUMNS FROM `leads`")->fetchAll(PDO::FETCH_COLUMN);
+        if (!in_array('assignedTo', $cols)) $pdo->exec("ALTER TABLE leads ADD COLUMN assignedTo VARCHAR(255) DEFAULT NULL");
+        if (!in_array('assignedEmployeeId', $cols)) $pdo->exec("ALTER TABLE leads ADD COLUMN assignedEmployeeId VARCHAR(255) DEFAULT NULL");
         if (!in_array('notes', $cols)) $pdo->exec("ALTER TABLE `leads` ADD COLUMN `notes` TEXT DEFAULT NULL");
         if (!in_array('verificationStatus', $cols)) $pdo->exec("ALTER TABLE `leads` ADD COLUMN `verificationStatus` VARCHAR(60) DEFAULT 'PENDING_VERIFICATION'");
         if (!in_array('employeeRecommendation', $cols)) $pdo->exec("ALTER TABLE `leads` ADD COLUMN `employeeRecommendation` VARCHAR(60) DEFAULT 'NONE'");
@@ -638,6 +645,11 @@ if ($parts[0] === 'partners') {
 // -------------------------------------------------------------------------
 // 5. LEADS & WORKFLOW (/api/leads)
 // -------------------------------------------------------------------------
+if ($route === 'assignment-options' && $method === 'GET') {
+    $employees = $pdo->query("SELECT id, fullName, role FROM admin_users WHERE isActive = 1 AND role <> 'SUPER_ADMIN' ORDER BY fullName")->fetchAll();
+    jsonOut(['success' => true, 'data' => $employees]);
+}
+
 if ($parts[0] === 'leads') {
     $sub1 = $parts[1] ?? null;
     $sub2 = $parts[2] ?? null;
@@ -656,7 +668,19 @@ if ($parts[0] === 'leads') {
     }
 
     if (!$sub1 && $method === 'GET') {
-        $leads = $pdo->query("SELECT * FROM `leads` ORDER BY `createdAt` DESC")->fetchAll();
+        $leads = $pdo->query("SELECT l.*, c.fullName AS profileName, c.phone AS profilePhone,
+            c.email AS profileEmail, c.city AS profileCity, c.employmentType AS profileEmployment,
+            c.monthlyIncome AS profileIncome
+            FROM leads l LEFT JOIN customers c ON c.id = l.customerId ORDER BY l.createdAt DESC")->fetchAll();
+        foreach ($leads as $i => $row) {
+            $leads[$i]['customerProfile'] = [
+                'fullName' => $row['profileName'], 'phone' => $row['profilePhone'],
+                'email' => $row['profileEmail'], 'city' => $row['profileCity'],
+                'employmentType' => $row['profileEmployment'], 'monthlyIncome' => $row['profileIncome']
+            ];
+            unset($leads[$i]['profileName'], $leads[$i]['profilePhone'], $leads[$i]['profileEmail'],
+                $leads[$i]['profileCity'], $leads[$i]['profileEmployment'], $leads[$i]['profileIncome']);
+        }
         foreach ($leads as &$l) {
             $f = $pdo->prepare("SELECT * FROM `follow_ups` WHERE `leadId` = ? ORDER BY `createdAt` DESC");
             $f->execute([$l['id']]);
@@ -670,6 +694,22 @@ if ($parts[0] === 'leads') {
         if (empty($b['customerName']) || empty($b['phone']) || empty($b['requestedAmount'])) {
             jsonOut(['success' => false, 'message' => 'Customer name, phone, and requested amount are required.'], 400);
         }
+        $pdo->beginTransaction();
+        $year = (new DateTimeImmutable('now', new DateTimeZone('Asia/Kolkata')))->format('Y');
+        // Lock the year's counter through the lead insert, including the first request.
+        $pdo->prepare("INSERT INTO lead_sequences (lead_year, last_number) VALUES (?, 0)
+            ON DUPLICATE KEY UPDATE last_number = last_number")->execute([$year]);
+        $counter = $pdo->prepare("SELECT last_number FROM lead_sequences WHERE lead_year = ? FOR UPDATE");
+        $counter->execute([$year]);
+        $number = (int)$counter->fetchColumn();
+        $exists = $pdo->prepare("SELECT 1 FROM leads WHERE id = ?");
+        do {
+            $leadId = sprintf('LD-%s-%04d', $year, ++$number);
+            $exists->execute([$leadId]);
+        } while ($exists->fetchColumn());
+        $pdo->prepare("UPDATE lead_sequences SET last_number = ? WHERE lead_year = ?")
+            ->execute([$number, $year]);
+
         $cleanPhone = trim($b['phone']);
         $custStmt = $pdo->prepare("SELECT * FROM `customers` WHERE `phone` = ? LIMIT 1");
         $custStmt->execute([$cleanPhone]);
@@ -683,7 +723,6 @@ if ($parts[0] === 'leads') {
                 ->execute([(float)$b['requestedAmount'], $custId]);
         }
 
-        $leadId = 'LD-' . date('Y') . '-' . rand(100, 999) . substr((string)time(), -2);
         $pdo->prepare("INSERT INTO `leads` (`id`,`customerId`,`customerName`,`phone`,`email`,`city`,`employmentType`,`monthlyIncome`,`productName`,`requestedAmount`,`tenureMonths`,`status`,`priority`,`leadSource`,`notes`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
             ->execute([
                 $leadId, $custId, trim($b['customerName']), $cleanPhone, $b['email'] ?? null,
@@ -691,9 +730,32 @@ if ($parts[0] === 'leads') {
                 $b['productName'] ?? 'Personal Loan', (float)$b['requestedAmount'], (int)($b['tenureMonths'] ?? 36),
                 $b['status'] ?? 'NEW_ENQUIRY', 'HIGH', $b['leadSource'] ?? 'Website Portal Enquiry', $b['notes'] ?? null
             ]);
+        $pdo->commit();
         $lead = $pdo->prepare("SELECT * FROM `leads` WHERE `id`=?");
         $lead->execute([$leadId]);
         jsonOut(['success' => true, 'message' => 'Enquiry submitted successfully.', 'data' => $lead->fetch()], 201);
+    }
+
+    if ($sub1 && $sub2 === 'assignment' && $method === 'PATCH') {
+        $b = getBody();
+        if (!array_key_exists('employeeId', $b)) jsonOut(['success' => false, 'message' => 'Missing employee ID.'], 400);
+        $employeeId = $b['employeeId'];
+        $name = 'Unassigned';
+        if ($employeeId !== null) {
+            if (!is_string($employeeId) || $employeeId === '') jsonOut(['success' => false, 'message' => 'Invalid employee ID.'], 400);
+            $employee = $pdo->prepare("SELECT fullName FROM admin_users WHERE id = ? AND isActive = 1 AND role <> 'SUPER_ADMIN'");
+            $employee->execute([$employeeId]);
+            $name = $employee->fetchColumn();
+            if (!$name) jsonOut(['success' => false, 'message' => 'Select an active employee.'], 400);
+        }
+        $update = $pdo->prepare("UPDATE leads SET assignedEmployeeId = ?, assignedTo = ? WHERE id = ?");
+        $update->execute([$employeeId, $name, $sub1]);
+        if (!$update->rowCount()) {
+            $exists = $pdo->prepare("SELECT 1 FROM leads WHERE id = ?");
+            $exists->execute([$sub1]);
+            if (!$exists->fetchColumn()) jsonOut(['success' => false, 'message' => 'Lead not found.'], 404);
+        }
+        jsonOut(['success' => true, 'data' => ['assignedEmployeeId' => $employeeId, 'assignedTo' => $name]]);
     }
 
     if ($sub1 && $sub2 === 'status' && $method === 'PATCH') {
@@ -769,6 +831,9 @@ if ($parts[0] === 'leads') {
 
     if ($sub1 && !$sub2 && $method === 'PUT') {
         $b = getBody();
+        if (!isset($b['customerName'], $b['phone'], $b['productName'], $b['requestedAmount'])) {
+            jsonOut(['success' => false, 'message' => 'Incomplete lead details. Refresh before assigning.'], 400);
+        }
         $pdo->prepare("UPDATE `leads` SET `customerName`=?, `phone`=?, `email`=?, `city`=?, `productName`=?, `requestedAmount`=?, `employmentType`=?, `monthlyIncome`=?, `tenureMonths`=?, `status`=?, `notes`=? WHERE `id`=?")
             ->execute([
                 $b['customerName'], $b['phone'], $b['email'] ?? null, $b['city'] ?? '',
