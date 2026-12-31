@@ -3,6 +3,16 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import logoImg from '../assets/Logo.jpeg';
 import { API_BASE_URL } from '../config/api';
+import cardHomeLoan from '../assets/card-home-loan.jpg';
+import loanHome from '../assets/loan-home.jpg';
+import heroHomeFamily from '../assets/hero-home-family.jpg';
+import cardPropertyLoan from '../assets/card-property-loan.jpg';
+import cardPersonalLoan from '../assets/card-personal-loan.jpg';
+import cardBusinessLoan from '../assets/card-business-loan.jpg';
+import cardCarLoan from '../assets/card-car-loan.jpg';
+import cardGoldLoan from '../assets/card-gold-loan.jpg';
+import cardEducationLoan from '../assets/card-education-loan.jpg';
+import cardHealthDoctor from '../assets/card-health-doctor.jpg';
 
 // Default Healthcare & Medical Loan Options (Emergency, Health Insurance, Doctor Clinic, Equipment)
 const defaultHealthcareSubOptions = [
@@ -1184,141 +1194,176 @@ export default function LoanDetailsPage({
         </section>
 
         {/* =========================================================================
-            SPECIALIZED LOAN SUB-OPTIONS SHOWCASE (e.g. Medical: Emergency, Health Insurance, Doctor Clinic, Equipment)
+            SPECIALIZED LOAN SUB-OPTIONS SHOWCASE (Premium Design)
            ========================================================================= */}
         {prodSubOptions && prodSubOptions.length > 0 && (
-          <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm space-y-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3 border-b border-slate-200 pb-4">
-              <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5D4] text-[#466E18] text-[11px] font-black uppercase tracking-wider mb-2">
-                  <span>🏥</span> Specialized Variants & Purpose-Specific Financing
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                  Related Specialized Loan Options
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600">
-                  Select your specific requirement below to simulate live EMIs or request instant fast-track callback:
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                {selectedSubOptionTitle && (
-                  <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-[#6EA928] text-white shadow-xs">
-                    ✓ Selected: {selectedSubOptionTitle}
-                  </span>
-                )}
-                <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-[#466E18] border border-slate-200">
-                  {prodSubOptions.length} Specialized Facilities
-                </span>
+          <section className="rounded-3xl overflow-hidden border border-slate-200/90 shadow-lg bg-gradient-to-b from-[#EBF5FB] via-[#F6FAFD] to-white">
+            {/* Top Premium Header Banner */}
+            <div className="px-6 pt-8 pb-6 text-center space-y-3 border-b border-slate-200/60">
+              <h2 className="text-2xl sm:text-4xl font-black text-[#041E2B] tracking-tight">
+                Choose the Right Loan for Your <span className="text-[#6EA928]">Dream</span>
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto">
+                Flexible finance options tailored for your goals — fast approval, minimal paperwork, and transparent terms.
+              </p>
+
+              {/* Trust Strip Pill */}
+              <div className="inline-flex flex-wrap items-center justify-center gap-3 sm:gap-5 px-5 py-2 rounded-full bg-white/90 border border-slate-200 shadow-xs text-[11px] font-bold text-[#041E2B]">
+                <span className="flex items-center gap-1.5"><span className="text-[#6EA928]">🛡️</span> Low Interest Rates</span>
+                <span className="hidden sm:inline text-slate-300">|</span>
+                <span className="flex items-center gap-1.5"><span className="text-[#6EA928]">⚡</span> Quick Approval</span>
+                <span className="hidden sm:inline text-slate-300">|</span>
+                <span className="flex items-center gap-1.5"><span className="text-[#6EA928]">📄</span> Minimal Documentation</span>
+                <span className="hidden sm:inline text-slate-300">|</span>
+                <span className="flex items-center gap-1.5"><span className="text-[#6EA928]">📅</span> Flexible Tenure</span>
+                <span className="hidden sm:inline text-slate-300">|</span>
+                <span className="flex items-center gap-1.5"><span className="text-[#6EA928]">🤝</span> Expert Support</span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {prodSubOptions.map((opt) => {
+            {/* 2-Column Sub-Loan Cards Grid */}
+            <div className="p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {prodSubOptions.map((opt, idx) => {
                 const isSelected = selectedSubOptionId === opt.id;
+                const tLower = `${opt.title} ${product?.name || ''}`.toLowerCase();
+                const thumbImg = tLower.includes('plot') || tLower.includes('property') || tLower.includes('mortgage') || tLower.includes('lap')
+                  ? cardPropertyLoan
+                  : tLower.includes('renovation') || tLower.includes('flat') || tLower.includes('villa')
+                    ? (idx % 2 === 0 ? cardHomeLoan : loanHome)
+                    : tLower.includes('home') || tLower.includes('housing')
+                      ? heroHomeFamily
+                      : tLower.includes('business') || tLower.includes('working') || tLower.includes('msme') || tLower.includes('gst')
+                        ? cardBusinessLoan
+                        : tLower.includes('car') || tLower.includes('vehicle') || tLower.includes('bike')
+                          ? cardCarLoan
+                          : tLower.includes('gold')
+                            ? cardGoldLoan
+                            : tLower.includes('education') || tLower.includes('school') || tLower.includes('mba')
+                              ? cardEducationLoan
+                              : tLower.includes('doctor') || tLower.includes('medical') || tLower.includes('health')
+                                ? cardHealthDoctor
+                                : cardPersonalLoan;
+
                 return (
                 <div
                   key={opt.id}
                   onClick={() => handleSelectSubOption(opt)}
-                  className={`rounded-2xl p-5 transition-all duration-300 flex flex-col justify-between space-y-4 group cursor-pointer border ${
+                  className={`rounded-3xl p-5 sm:p-6 transition-all duration-300 flex flex-col justify-between space-y-4 group cursor-pointer border-2 ${
                     isSelected
-                      ? 'bg-[#E8F5D4]/30 border-[#6EA928] ring-2 ring-[#6EA928] shadow-xl'
-                      : 'bg-slate-50/70 hover:bg-white border-slate-200 hover:border-[#6EA928] shadow-xs hover:shadow-xl'
+                      ? 'bg-[#F3FAEA] border-[#6EA928] shadow-xl shadow-[#6EA928]/15'
+                      : 'bg-white hover:bg-white border-slate-200/90 hover:border-[#0A5C80]/50 shadow-md hover:shadow-xl'
                   }`}
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-2xl p-2.5 rounded-xl bg-white border border-slate-200 shadow-xs group-hover:scale-110 transition-transform">
-                          {opt.icon}
-                        </span>
-                        <div>
-                          <h3 className="text-sm sm:text-base font-black text-slate-900 group-hover:text-[#466E18] transition-colors leading-tight">
+                  {/* Top Header Row: Thumbnail + Icon + Title + Popular/Selected Badge */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      <img
+                        src={thumbImg}
+                        alt={opt.title}
+                        className="w-20 h-16 sm:w-24 sm:h-20 rounded-2xl object-cover shrink-0 border border-slate-200 shadow-xs group-hover:scale-[1.03] transition-transform"
+                      />
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0 text-white shadow-xs ${isSelected ? 'bg-[#6EA928]' : 'bg-[#0A5C80]'}`}>
+                            {opt.icon}
+                          </span>
+                          <h3 className="text-sm sm:text-base font-black text-[#041E2B] leading-snug">
                             {opt.title}
                           </h3>
-                          <span className="text-[10px] font-black text-[#6EA928] uppercase tracking-wide">
-                            {opt.tag}
-                          </span>
                         </div>
-                      </div>
-
-                      {/* Selection Indicator Pill */}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleSelectSubOption(opt);
-                        }}
-                        className={`px-2.5 py-1 rounded-full text-[11px] font-extrabold border transition-all shrink-0 cursor-pointer flex items-center gap-1 ${
-                          isSelected
-                            ? 'bg-[#6EA928] text-white border-[#6EA928] shadow-xs'
-                            : 'bg-white text-slate-600 border-slate-300 hover:border-[#6EA928] hover:text-[#466E18]'
-                        }`}
-                      >
-                        <span>{isSelected ? '✓' : '○'}</span>
-                        <span>{isSelected ? 'Selected' : 'Select'}</span>
-                      </button>
-                    </div>
-
-                    <p className="text-xs text-slate-600 leading-relaxed font-normal">
-                      {opt.description}
-                    </p>
-
-                    {/* Financial Specs */}
-                    <div className="grid grid-cols-3 gap-2 bg-white rounded-xl p-3 border border-slate-200 text-[11px]">
-                      <div>
-                        <span className="text-[9px] uppercase font-bold text-slate-500 block">Interest Rate</span>
-                        <span className="font-black text-[#466E18]">{opt.rate}</span>
-                      </div>
-                      <div>
-                        <span className="text-[9px] uppercase font-bold text-slate-500 block">Sanction Limit</span>
-                        <span className="font-black text-slate-900">{opt.limit}</span>
-                      </div>
-                      <div>
-                        <span className="text-[9px] uppercase font-bold text-slate-500 block">Tenure</span>
-                        <span className="font-bold text-slate-700">{opt.tenure}</span>
+                        <div className="text-[10px] font-black text-[#6EA928] uppercase tracking-wider">
+                          {opt.tag}
+                        </div>
+                        <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                          {opt.description}
+                        </p>
                       </div>
                     </div>
 
-                    {/* Bullet Benefits */}
-                    <div className="space-y-1.5 pt-1">
+                    {/* Popular / Selected Pill */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectSubOption(opt);
+                      }}
+                      className={`px-3 py-1 rounded-full text-[11px] font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-1 shadow-xs ${
+                        isSelected
+                          ? 'bg-[#6EA928] text-white'
+                          : idx === 0
+                            ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                            : 'bg-slate-100 text-slate-600 hover:bg-[#E8F5D4] hover:text-[#466E18]'
+                      }`}
+                    >
+                      {isSelected ? '✓ Selected' : idx === 0 ? '★ Popular' : '○ Select'}
+                    </button>
+                  </div>
+
+                  {/* Middle Financial Specs Strip */}
+                  <div className="grid grid-cols-3 divide-x divide-slate-200 bg-slate-50/90 rounded-2xl p-3 border border-slate-200/80 text-xs">
+                    <div className="px-2 flex items-center gap-2">
+                      <span className="text-lg font-black text-[#0A5C80]">%</span>
+                      <div>
+                        <span className="text-[10px] text-slate-500 block font-semibold">Interest Rate</span>
+                        <span className="font-black text-[#041E2B]">{opt.rate}</span>
+                      </div>
+                    </div>
+                    <div className="px-2.5 flex items-center gap-2">
+                      <span className="text-base">🪙</span>
+                      <div>
+                        <span className="text-[10px] text-slate-500 block font-semibold">Sanction Limit</span>
+                        <span className="font-black text-[#041E2B]">{opt.limit}</span>
+                      </div>
+                    </div>
+                    <div className="px-2.5 flex items-center gap-2">
+                      <span className="text-base">📅</span>
+                      <div>
+                        <span className="text-[10px] text-slate-500 block font-semibold">Tenure</span>
+                        <span className="font-black text-[#041E2B]">{opt.tenure}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Bottom Row: Benefits on Left + Buttons on Right */}
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-1">
+                    <div className="space-y-1">
                       {opt.benefits.map((b, bIdx) => (
-                        <div key={bIdx} className="flex items-center gap-1.5 text-[11px] text-slate-700">
-                          <span className="text-[#6EA928] font-bold">✔</span>
+                        <div key={bIdx} className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700">
+                          <span className="text-[#6EA928] font-black">✓</span>
                           <span>{b}</span>
                         </div>
                       ))}
                     </div>
-                  </div>
 
-                  {/* Sub-option Actions */}
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedSubOptionId(opt.id);
-                        setSelectedSubOptionTitle(opt.title);
-                        if (opt.defaultAmount) setCalcAmount(opt.defaultAmount);
-                        const el = document.getElementById('details-emi-calc');
-                        if (el) el.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="py-2.5 px-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 font-bold text-xs border border-slate-300 shadow-xs transition-colors cursor-pointer text-center"
-                    >
-                      🧮 Calculate EMI
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedSubOptionId(opt.id);
-                        if (opt.defaultAmount) setCalcAmount(opt.defaultAmount);
-                        setSelectedSubOptionTitle(opt.title);
-                        setShowQuickModal(true);
-                      }}
-                      className="py-2.5 px-2 rounded-xl bg-[#0A5C80] hover:bg-[#6EA928] text-white font-bold text-xs shadow-md shadow-[#0A5C80]/15 hover:shadow-[#6EA928]/30 transition-all cursor-pointer text-center"
-                    >
-                      ⚡ 1-Click Fast Enquiry
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedSubOptionId(opt.id);
+                          setSelectedSubOptionTitle(opt.title);
+                          if (opt.defaultAmount) setCalcAmount(opt.defaultAmount);
+                          const el = document.getElementById('details-emi-calc');
+                          if (el) el.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                        className="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-[#041E2B] font-bold text-xs border border-slate-300 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        🧮 Calculate EMI
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedSubOptionId(opt.id);
+                          if (opt.defaultAmount) setCalcAmount(opt.defaultAmount);
+                          setSelectedSubOptionTitle(opt.title);
+                          setShowQuickModal(true);
+                        }}
+                        className="py-2 px-3.5 rounded-xl bg-gradient-to-r from-[#041E2B] to-[#0A5C80] hover:from-[#0A5C80] hover:to-[#6EA928] text-white font-bold text-xs shadow-md transition-all cursor-pointer whitespace-nowrap"
+                      >
+                        ⚡ 1-Click Fast Enquiry
+                      </button>
+                    </div>
                   </div>
                 </div>
                 );
