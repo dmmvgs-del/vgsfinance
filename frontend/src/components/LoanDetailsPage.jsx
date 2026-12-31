@@ -3,16 +3,173 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import logoImg from '../assets/Logo.jpeg';
 import { API_BASE_URL } from '../config/api';
-import cardHomeLoan from '../assets/card-home-loan.jpg';
-import loanHome from '../assets/loan-home.jpg';
-import heroHomeFamily from '../assets/hero-home-family.jpg';
-import cardPropertyLoan from '../assets/card-property-loan.jpg';
-import cardPersonalLoan from '../assets/card-personal-loan.jpg';
-import cardBusinessLoan from '../assets/card-business-loan.jpg';
-import cardCarLoan from '../assets/card-car-loan.jpg';
-import cardGoldLoan from '../assets/card-gold-loan.jpg';
-import cardEducationLoan from '../assets/card-education-loan.jpg';
-import cardHealthDoctor from '../assets/card-health-doctor.jpg';
+
+function SubLoanComicThumbnail({ opt, idx }) {
+  const t = `${opt?.id || ''} ${opt?.title || ''}`.toLowerCase();
+
+  // Pick distinct comic palette & scene per sub-loan topic
+  const palettes = [
+    { bg: '#E6F4FE', accent: '#0A5C80', secondary: '#6EA928', pop: '#F59E0B' },
+    { bg: '#EAF7E6', accent: '#466E18', secondary: '#0A5C80', pop: '#EF4444' },
+    { bg: '#FFF5E6', accent: '#B45309', secondary: '#0A5C80', pop: '#6EA928' },
+    { bg: '#EEF2FF', accent: '#1D4ED8', secondary: '#6EA928', pop: '#0A5C80' }
+  ];
+  const pal = palettes[idx % palettes.length];
+
+  // Specific comic SVG artwork per sub-loan category/variant
+  let scene = null;
+
+  if (t.includes('emergency') || t.includes('ambulance')) {
+    scene = (
+      <g>
+        <rect x="16" y="34" width="60" height="28" rx="6" fill="#FFFFFF" stroke="#041E2B" strokeWidth="2.5" />
+        <path d="M58 34 L76 34 L84 46 L84 62 L58 62 Z" fill="#E0F2FE" stroke="#041E2B" strokeWidth="2.5" strokeLinejoin="round" />
+        <rect x="33" y="40" width="6" height="16" rx="1.5" fill="#EF4444" />
+        <rect x="28" y="45" width="16" height="6" rx="1.5" fill="#EF4444" />
+        <rect x="44" y="27" width="10" height="7" rx="3" fill="#EF4444" stroke="#041E2B" strokeWidth="2" />
+        <circle cx="30" cy="63" r="7" fill="#041E2B" />
+        <circle cx="30" cy="63" r="3" fill="#FFFFFF" />
+        <circle cx="70" cy="63" r="7" fill="#041E2B" />
+        <circle cx="70" cy="63" r="3" fill="#FFFFFF" />
+      </g>
+    );
+  } else if (t.includes('health insurance') || t.includes('hospitalization') || t.includes('term') || t.includes('protection')) {
+    scene = (
+      <g>
+        <path d="M50 14 L76 24 V44 C76 60 62 70 50 74 C38 70 24 60 24 44 V24 Z" fill="#FFFFFF" stroke="#041E2B" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M50 20 L70 28 V44 C70 56 59 64 50 67 C41 64 30 56 30 44 V28 Z" fill="#DCFCE7" />
+        <path d="M50 54 C50 54 37 46 37 37 C37 33 40 30 44 30 C47 30 49 32 50 34 C51 32 53 30 56 30 C60 30 63 33 63 37 C63 46 50 54 50 54 Z" fill="#EF4444" stroke="#041E2B" strokeWidth="2" />
+        <polyline points="33,42 42,42 45,36 49,47 53,39 57,42 66,42" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    );
+  } else if (t.includes('doctor') || t.includes('clinic')) {
+    scene = (
+      <g>
+        <rect x="22" y="24" width="56" height="44" rx="6" fill="#FFFFFF" stroke="#041E2B" strokeWidth="2.5" />
+        <rect x="38" y="14" width="24" height="12" rx="3" fill="#0A5C80" stroke="#041E2B" strokeWidth="2" />
+        <rect x="48" y="16" width="4" height="8" fill="#FFFFFF" />
+        <rect x="46" y="18" width="8" height="4" fill="#FFFFFF" />
+        <circle cx="50" cy="40" r="9" fill="#E0F2FE" stroke="#041E2B" strokeWidth="2" />
+        <path d="M36 62 C36 53 64 53 64 62" fill="#6EA928" stroke="#041E2B" strokeWidth="2" />
+        <path d="M44 49 V58 M56 49 V58" stroke="#041E2B" strokeWidth="2" strokeLinecap="round" />
+      </g>
+    );
+  } else if (t.includes('diagnostic') || t.includes('equipment') || t.includes('machinery') || t.includes('lab')) {
+    scene = (
+      <g>
+        <rect x="24" y="60" width="52" height="8" rx="3" fill="#0A5C80" stroke="#041E2B" strokeWidth="2.5" />
+        <path d="M42 60 V42 L58 24 L66 30 L50 48 V60" fill="#FFFFFF" stroke="#041E2B" strokeWidth="2.5" strokeLinejoin="round" />
+        <circle cx="62" cy="27" r="7" fill="#6EA928" stroke="#041E2B" strokeWidth="2" />
+        <rect x="30" y="48" width="16" height="5" rx="2" fill="#F59E0B" stroke="#041E2B" strokeWidth="1.8" />
+        <circle cx="38" cy="28" r="6" fill="#DBEAFE" stroke="#0A5C80" strokeWidth="2" />
+      </g>
+    );
+  } else if (t.includes('plot') || t.includes('construction')) {
+    scene = (
+      <g>
+        <polygon points="16,58 38,40 84,48 64,68" fill="#86EFAC" stroke="#041E2B" strokeWidth="2.5" strokeLinejoin="round" />
+        <polygon points="24,56 40,44 74,50 60,64" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeDasharray="4 3" />
+        <path d="M50 16 C42 16 37 22 37 29 C37 39 50 51 50 51 C50 51 63 39 63 29 C63 22 58 16 50 16 Z" fill="#EF4444" stroke="#041E2B" strokeWidth="2.5" />
+        <circle cx="50" cy="29" r="5" fill="#FFFFFF" stroke="#041E2B" strokeWidth="2" />
+      </g>
+    );
+  } else if (t.includes('renovation') || t.includes('extension')) {
+    scene = (
+      <g>
+        <rect x="20" y="24" width="60" height="42" rx="6" fill="#FFFFFF" stroke="#041E2B" strokeWidth="2.5" />
+        <rect x="28" y="44" width="26" height="14" rx="4" fill="#6EA928" stroke="#041E2B" strokeWidth="2" />
+        <rect x="58" y="28" width="16" height="8" rx="3" fill="#F59E0B" stroke="#041E2B" strokeWidth="2" />
+        <path d="M66 36 V48 L60 54 V62" fill="none" stroke="#0A5C80" strokeWidth="2.5" strokeLinecap="round" />
+        <rect x="28" y="30" width="18" height="10" rx="2" fill="#BAE6FD" stroke="#041E2B" strokeWidth="2" />
+      </g>
+    );
+  } else if (t.includes('balance transfer') || t.includes('debt') || t.includes('top-up')) {
+    scene = (
+      <g>
+        <polygon points="50,14 20,30 80,30" fill="#0A5C80" stroke="#041E2B" strokeWidth="2.5" strokeLinejoin="round" />
+        <rect x="24" y="30" width="52" height="32" fill="#FFFFFF" stroke="#041E2B" strokeWidth="2.5" />
+        <line x1="34" y1="30" x2="34" y2="62" stroke="#0A5C80" strokeWidth="3" />
+        <line x1="50" y1="30" x2="50" y2="62" stroke="#0A5C80" strokeWidth="3" />
+        <line x1="66" y1="30" x2="66" y2="62" stroke="#0A5C80" strokeWidth="3" />
+        <circle cx="72" cy="56" r="10" fill="#6EA928" stroke="#041E2B" strokeWidth="2" />
+        <text x="72" y="60" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="900">₹</text>
+      </g>
+    );
+  } else if (t.includes('flat') || t.includes('villa') || t.includes('home') || t.includes('residential') || t.includes('property') || t.includes('lap')) {
+    scene = (
+      <g>
+        <polygon points="50,15 18,40 82,40" fill="#0A5C80" stroke="#041E2B" strokeWidth="2.5" strokeLinejoin="round" />
+        <rect x="24" y="40" width="52" height="28" rx="3" fill="#FFFFFF" stroke="#041E2B" strokeWidth="2.5" />
+        <rect x="43" y="48" width="14" height="20" rx="2" fill="#6EA928" stroke="#041E2B" strokeWidth="2" />
+        <rect x="29" y="46" width="9" height="9" rx="1.5" fill="#BAE6FD" stroke="#041E2B" strokeWidth="2" />
+        <rect x="62" y="46" width="9" height="9" rx="1.5" fill="#BAE6FD" stroke="#041E2B" strokeWidth="2" />
+      </g>
+    );
+  } else if (t.includes('car') || t.includes('vehicle') || t.includes('ev') || t.includes('bike') || t.includes('bus')) {
+    scene = (
+      <g>
+        <path d="M18 52 L26 34 H66 L78 48 L82 58 H18 Z" fill={t.includes('ev') ? '#6EA928' : '#0A5C80'} stroke="#041E2B" strokeWidth="2.5" strokeLinejoin="round" />
+        <polygon points="30,37 62,37 70,47 26,47" fill="#E0F2FE" stroke="#041E2B" strokeWidth="2" />
+        <circle cx="32" cy="60" r="7" fill="#041E2B" />
+        <circle cx="32" cy="60" r="3" fill="#FFFFFF" />
+        <circle cx="68" cy="60" r="7" fill="#041E2B" />
+        <circle cx="68" cy="60" r="3" fill="#FFFFFF" />
+      </g>
+    );
+  } else if (t.includes('gold')) {
+    scene = (
+      <g>
+        <polygon points="22,60 30,44 52,44 60,60" fill="#FBBF24" stroke="#041E2B" strokeWidth="2.5" strokeLinejoin="round" />
+        <polygon points="40,60 48,44 70,44 78,60" fill="#F59E0B" stroke="#041E2B" strokeWidth="2.5" strokeLinejoin="round" />
+        <polygon points="31,44 39,28 61,28 69,44" fill="#FDE047" stroke="#041E2B" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M24 22 L27 26 L31 27 L27 29 L24 33 L21 29 L17 27 L21 26 Z" fill="#F59E0B" />
+        <path d="M74 20 L76 23 L79 24 L76 25 L74 28 L72 25 L69 24 L72 23 Z" fill="#6EA928" />
+      </g>
+    );
+  } else if (t.includes('education') || t.includes('school') || t.includes('mba') || t.includes('institute') || t.includes('overseas')) {
+    scene = (
+      <g>
+        <polygon points="50,18 16,33 50,48 84,33" fill="#0A5C80" stroke="#041E2B" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M30 40 V56 C30 62 70 62 70 56 V40" fill="#FFFFFF" stroke="#041E2B" strokeWidth="2.5" />
+        <line x1="78" y1="35" x2="78" y2="55" stroke="#F59E0B" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="78" cy="57" r="4" fill="#F59E0B" stroke="#041E2B" strokeWidth="1.5" />
+      </g>
+    );
+  } else if (t.includes('travel') || t.includes('holiday') || t.includes('aviation') || t.includes('pilot')) {
+    scene = (
+      <g>
+        <circle cx="50" cy="42" r="24" fill="#BAE6FD" stroke="#041E2B" strokeWidth="2.5" />
+        <path d="M26 42 H74 M50 18 V66" stroke="#0A5C80" strokeWidth="1.8" strokeDasharray="3 2" />
+        <path d="M26 36 L68 24 L56 44 L44 40 Z" fill="#FFFFFF" stroke="#041E2B" strokeWidth="2.5" strokeLinejoin="round" />
+      </g>
+    );
+  } else {
+    // Distinct Comic Finance / Growth Bars + Rupee Emblem
+    scene = (
+      <g>
+        <rect x="20" y="46" width="12" height="20" rx="2" fill="#0A5C80" stroke="#041E2B" strokeWidth="2" />
+        <rect x="38" y="34" width="12" height="32" rx="2" fill="#6EA928" stroke="#041E2B" strokeWidth="2" />
+        <rect x="56" y="22" width="12" height="44" rx="2" fill="#0A5C80" stroke="#041E2B" strokeWidth="2" />
+        <circle cx="72" cy="52" r="12" fill="#FBBF24" stroke="#041E2B" strokeWidth="2.5" />
+        <text x="72" y="57" textAnchor="middle" fill="#041E2B" fontSize="14" fontWeight="900">₹</text>
+      </g>
+    );
+  }
+
+  return (
+    <div
+      className="w-20 h-16 sm:w-24 sm:h-20 rounded-2xl shrink-0 border border-slate-200 shadow-xs overflow-hidden flex items-center justify-center group-hover:scale-[1.04] transition-transform"
+      style={{ backgroundColor: pal.bg }}
+    >
+      <svg viewBox="0 0 100 80" className="w-full h-full">
+        {/* Comic Halftone / Bubble Accents */}
+        <circle cx="14" cy="14" r="5" fill={pal.secondary} fillOpacity="0.18" />
+        <circle cx="86" cy="16" r="7" fill={pal.accent} fillOpacity="0.14" />
+        {scene}
+      </svg>
+    </div>
+  );
+}
 
 // Default Healthcare & Medical Loan Options (Emergency, Health Insurance, Doctor Clinic, Equipment)
 const defaultHealthcareSubOptions = [
@@ -1254,14 +1411,10 @@ export default function LoanDetailsPage({
                       : 'bg-white hover:bg-white border-slate-200/90 hover:border-[#0A5C80]/50 shadow-md hover:shadow-xl'
                   }`}
                 >
-                  {/* Top Header Row: Thumbnail + Icon + Title + Popular/Selected Badge */}
+                  {/* Top Header Row: Unique Comic Thumbnail + Icon + Title + Popular/Selected Badge */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3.5 min-w-0">
-                      <img
-                        src={thumbImg}
-                        alt={opt.title}
-                        className="w-20 h-16 sm:w-24 sm:h-20 rounded-2xl object-cover shrink-0 border border-slate-200 shadow-xs group-hover:scale-[1.03] transition-transform"
-                      />
+                      <SubLoanComicThumbnail opt={opt} idx={idx} />
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2">
                           <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-sm shrink-0 text-white shadow-xs ${isSelected ? 'bg-[#6EA928]' : 'bg-[#0A5C80]'}`}>
