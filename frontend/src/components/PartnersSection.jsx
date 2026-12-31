@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 // Authentic Official Company Logos for Premier Indian Financial Institutions
 const SbiLogo = () => (
   <svg viewBox="0 0 170 50" className="h-9 w-auto max-w-[130px]" xmlns="http://www.w3.org/2000/svg">
@@ -157,7 +159,22 @@ const DEFAULT_PARTNERS = [
 ];
 
 export default function PartnersSection({ partners }) {
+  const [filterType, setFilterType] = useState('ALL');
   const displayPartners = (partners && partners.length > 0) ? partners : DEFAULT_PARTNERS;
+
+  const filteredPartners = displayPartners.filter((p) => {
+    if (filterType === 'ALL') return true;
+    const t = (p.type || '').toLowerCase();
+    if (filterType === 'BANKS') return t.includes('bank');
+    if (filterType === 'NBFC') return t.includes('nbfc');
+    return true;
+  });
+
+  const networkTicker = [
+    'Axis Bank', 'Bank of Baroda', 'IDFC FIRST Bank', 'IndusInd Bank', 'Punjab National Bank',
+    'Union Bank of India', 'Canara Bank', 'Yes Bank', 'Aditya Birla Capital', 'L&T Finance',
+    'Piramal Finance', 'Cholamandalam Finance', 'Shriram Finance', 'Hero FinCorp'
+  ];
 
   const renderLogo = (partner) => {
     const code = (partner.code || partner.id || partner.name || '').toLowerCase();
@@ -184,55 +201,121 @@ export default function PartnersSection({ partners }) {
   };
 
   return (
-    <section id="partners" className="py-12 sm:py-16 bg-slate-50 border-t border-b border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        
-        {/* Header */}
-        <div className="text-left max-w-2xl space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8F5D4] border border-[#6EA928]/30 text-[#0A5C80] text-[11px] font-black tracking-wide uppercase">
-            <span>🏛️ 120+ Banking & NBFC Network</span>
+    <section id="partners" className="relative py-16 sm:py-20 bg-gradient-to-b from-white via-[#F2F8FC] to-white border-t border-b border-slate-200/80 overflow-hidden">
+      {/* Subtle Ambient Orbs */}
+      <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-[#0A5C80]/5 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-20 -right-20 w-80 h-80 rounded-full bg-[#6EA928]/10 blur-3xl pointer-events-none" />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        {/* Top Header + Network Stats Bar */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="text-left max-w-2xl space-y-2.5">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#E8F5D4] border border-[#6EA928]/35 text-[#0A5C80] text-[11px] font-black tracking-wide uppercase">
+              <span>🏛️ 120+ Banking & NBFC Network</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#041E2B] tracking-tight">
+              Our 120+ Partner <span className="text-[#0A5C80]">Banks</span> & <span className="text-[#6EA928]">NBFCs</span>
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Proudly associated with 120+ leading public banks, private banks, and NBFCs across India for swift, paperless loan approvals.
+            </p>
           </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#041E2B] tracking-tight">
-            Our 120+ Partner Banks & NBFCs
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600">
-            Proudly associated with 120+ leading public banks, private banks, and NBFCs across India for swift, paperless loan approvals.
-          </p>
+
+          {/* Network Highlight Metrics + Filter Pills */}
+          <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end gap-3">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+              <span className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-xs text-[#041E2B]">
+                🏦 <strong className="text-[#0A5C80]">120+</strong> Lenders
+              </span>
+              <span className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-xs text-[#041E2B]">
+                ✅ <strong className="text-[#6EA928]">96%</strong> Approval Rate
+              </span>
+              <span className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-xs text-[#041E2B]">
+                ⚡ <strong className="text-[#0A5C80]">24-48 Hr</strong> Sanction
+              </span>
+            </div>
+
+            <div className="inline-flex p-1 rounded-full bg-white border border-slate-200 shadow-xs">
+              {[
+                { id: 'ALL', label: 'All Partners' },
+                { id: 'BANKS', label: 'Banks' },
+                { id: 'NBFC', label: 'Top NBFCs' }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilterType(tab.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                    filterType === tab.id
+                      ? 'bg-[#041E2B] text-white shadow-xs'
+                      : 'text-slate-600 hover:text-[#0A5C80]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* Real Logo Cards Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
-          {displayPartners.map((partner) => (
+        {/* Premium Logo Cards Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          {filteredPartners.map((partner) => (
             <div
               key={partner.id}
-              className="bg-white border border-slate-200/90 hover:border-blue-500 hover:ring-2 hover:ring-blue-100 p-4 sm:p-5 rounded-2xl flex flex-col items-center text-center justify-between transition-all duration-200 group hover:-translate-y-1 shadow-xs hover:shadow-md"
+              className="relative bg-white border border-slate-200/90 hover:border-[#6EA928] rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 group hover:-translate-y-1.5 shadow-sm hover:shadow-xl hover:shadow-[#0A5C80]/10"
             >
-              {/* Real Company Logo Banner Container */}
-              <div className="w-full h-14 bg-slate-50/80 group-hover:bg-white rounded-xl border border-slate-100 flex items-center justify-center p-2 transition-all shadow-2xs">
-                {renderLogo(partner)}
-              </div>
+              {/* Top Gradient Accent */}
+              <div className="h-1 w-full bg-gradient-to-r from-[#0A5C80] via-[#1D6F42] to-[#6EA928] opacity-75 group-hover:opacity-100 transition-opacity" />
 
-              {/* Institution Name & Type */}
-              <div className="mt-3.5 space-y-0.5 w-full">
-                <div className="font-bold text-slate-900 text-xs sm:text-sm truncate" title={partner.name}>
-                  {partner.name}
+              <div className="p-4 sm:p-5 flex flex-col items-center text-center flex-1 justify-between">
+                {/* Real Company Logo Banner Container */}
+                <div className="w-full h-16 bg-slate-50/80 group-hover:bg-white rounded-2xl border border-slate-100 group-hover:border-[#0A5C80]/20 flex items-center justify-center p-2.5 transition-all shadow-2xs">
+                  {renderLogo(partner)}
                 </div>
-                <div className="text-[10px] text-slate-500 font-medium">
-                  {partner.type}
-                </div>
-              </div>
 
-              {/* Metrics */}
-              <div className="mt-3 pt-2.5 border-t border-slate-100 w-full flex items-center justify-between text-[11px]">
-                <span className="text-slate-400 font-medium">Max LTV:</span>
-                <span className="font-extrabold text-[#6EA928] bg-[#E8F5D4] px-1.5 py-0.5 rounded-md text-[10px]">
-                  {partner.maxLtv || '90%'}
-                </span>
+                {/* Institution Name & Type */}
+                <div className="mt-4 space-y-1.5 w-full">
+                  <div className="font-black text-[#041E2B] text-xs sm:text-sm truncate" title={partner.name}>
+                    {partner.name}
+                  </div>
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-100 text-[10px] text-[#0A5C80] font-bold">
+                    {partner.type}
+                  </span>
+                </div>
+
+                {/* Dual Metrics Footer */}
+                <div className="mt-4 pt-3 border-t border-slate-100 w-full grid grid-cols-2 gap-2 text-[10px]">
+                  <div className="bg-slate-50 rounded-xl py-1.5 px-2">
+                    <span className="text-slate-400 font-semibold block">Max LTV</span>
+                    <span className="font-black text-[#466E18] text-xs">{partner.maxLtv || '90%'}</span>
+                  </div>
+                  <div className="bg-[#F4FAEC] rounded-xl py-1.5 px-2">
+                    <span className="text-slate-500 font-semibold block">Approval</span>
+                    <span className="font-black text-[#0A5C80] text-xs">{partner.approvalRate || '95%'}</span>
+                  </div>
+                </div>
               </div>
             </div>
           ))}
         </div>
 
+        {/* Additional 120+ Network Institutions Strip */}
+        <div className="bg-white border border-slate-200/90 rounded-2xl px-5 py-3.5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span className="text-[11px] font-black uppercase tracking-wider text-[#0A5C80] shrink-0">
+            + More Channel Partners:
+          </span>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            {networkTicker.map((name) => (
+              <span
+                key={name}
+                className="px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-700 hover:border-[#6EA928] hover:text-[#466E18] transition-colors"
+              >
+                {name}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
