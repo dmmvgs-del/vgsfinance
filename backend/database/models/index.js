@@ -1,4 +1,4 @@
-const { Op } = require('sequelize');
+const { Op, DataTypes } = require('sequelize');
 const sequelize = require('../connection');
 const Category = require('./Category');
 const Product = require('./Product');
@@ -12,6 +12,10 @@ const AdminUser = require('./AdminUser');
 const WebsiteContent = require('./WebsiteContent');
 const CustomerDocument = require('./CustomerDocument');
 const SubLoan = require('./SubLoan');
+
+const AppMigration = sequelize.define('AppMigration', {
+  migration_key: { type: DataTypes.STRING(100), primaryKey: true }
+}, { tableName: 'app_migrations', timestamps: false });
 
 // Setup Associations
 Customer.hasMany(Lead, { foreignKey: 'customerId', as: 'enquiries', onDelete: 'SET NULL' });
@@ -565,48 +569,47 @@ async function initDB() {
       await Customer.bulkCreate(defaultCustomers);
     }
 
+    const defaultAdminUsers = [
+      {
+        id: 'ADM-001',
+        username: 'admin',
+        passwordHash: 'VgsFin@2026',
+        fullName: 'System Super Administrator',
+        email: 'admin@vgsfinance.in',
+        phone: '+91 98480 12345',
+        role: 'SUPER_ADMIN',
+        permissions: ['ALL', 'LEAD_MANAGEMENT', 'LOAN_ROUTING', 'CATALOG_MANAGEMENT', 'REPORTS_ACCESS', 'USER_MANAGEMENT', 'SETTINGS_CONFIG'],
+        isActive: true,
+        lastLoginAt: new Date()
+      },
+      {
+        id: 'ADM-002',
+        username: 'officer1',
+        passwordHash: 'officer123',
+        fullName: 'Rajesh Sharma (Senior Credit Officer)',
+        email: 'rajesh.sharma@vgsfinance.com',
+        phone: '+91 98480 23456',
+        role: 'LOAN_OFFICER',
+        permissions: ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'FOLLOW_UP_MANAGE'],
+        isActive: true,
+        lastLoginAt: null
+      },
+      {
+        id: 'ADM-003',
+        username: 'manager1',
+        passwordHash: 'manager123',
+        fullName: 'Kavitha Reddy (Credit Approval Manager)',
+        email: 'kavitha.reddy@vgsfinance.com',
+        phone: '+91 98480 34567',
+        role: 'CREDIT_MANAGER',
+        permissions: ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'BANK_ASSIGN', 'REPORTS_ACCESS'],
+        isActive: true,
+        lastLoginAt: null
+      }
+    ];
     const adminCount = await AdminUser.count();
     if (adminCount === 0) {
-      console.log('🌱 Seeding admin users table...');
-      const defaultAdminUsers = [
-        {
-          id: 'ADM-001',
-          username: 'admin',
-          passwordHash: 'VgsFin@2026',
-          fullName: 'System Super Administrator',
-          email: 'admin@vgsfinance.in',
-          phone: '+91 98480 12345',
-          role: 'SUPER_ADMIN',
-          permissions: ['ALL', 'LEAD_MANAGEMENT', 'LOAN_ROUTING', 'CATALOG_MANAGEMENT', 'REPORTS_ACCESS', 'USER_MANAGEMENT', 'SETTINGS_CONFIG'],
-          isActive: true,
-          lastLoginAt: new Date()
-        },
-        {
-          id: 'ADM-002',
-          username: 'officer1',
-          passwordHash: 'officer123',
-          fullName: 'Rajesh Sharma (Senior Credit Officer)',
-          email: 'rajesh.sharma@vgsfinance.com',
-          phone: '+91 98480 23456',
-          role: 'LOAN_OFFICER',
-          permissions: ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'FOLLOW_UP_MANAGE'],
-          isActive: true,
-          lastLoginAt: null
-        },
-        {
-          id: 'ADM-003',
-          username: 'manager1',
-          passwordHash: 'manager123',
-          fullName: 'Kavitha Reddy (Credit Approval Manager)',
-          email: 'kavitha.reddy@vgsfinance.com',
-          phone: '+91 98480 34567',
-          role: 'CREDIT_MANAGER',
-          permissions: ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'BANK_ASSIGN', 'REPORTS_ACCESS'],
-          isActive: true,
-          lastLoginAt: null
-        }
-      ];
-      await AdminUser.bulkCreate(defaultAdminUsers);
+      await AdminUser.create(defaultAdminUsers[0]);
     } else {
       const superAdmin = await AdminUser.findByPk('ADM-001');
       if (superAdmin && (superAdmin.passwordHash === 'admin123' || superAdmin.passwordHash === 'VgsFin@2026#Admin' || superAdmin.email === 'admin@vgsfinance.com')) {
@@ -616,6 +619,21 @@ async function initDB() {
         });
       }
     }
+
+    // Make legacy login-only employees assignable once, respecting later deletions.
+    await sequelize.transaction(async transaction => {
+      const [, firstRun] = await AppMigration.findOrCreate({
+        where: { migration_key: 'employee_directory_v1' }, transaction
+      });
+      if (!firstRun) return;
+      for (const employee of defaultAdminUsers.slice(1)) {
+        const { id, username, email } = employee;
+        const existing = await AdminUser.findOne({
+          where: { [Op.or]: [{ id }, { username }, { email }] }, transaction
+        });
+        if (!existing) await AdminUser.create(employee, { transaction });
+      }
+    });
 
     const webContentCount = await WebsiteContent.count();
     if (webContentCount === 0) {

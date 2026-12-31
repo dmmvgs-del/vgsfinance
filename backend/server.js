@@ -62,6 +62,12 @@ app.post('/api/auth/login', async (req, res) => {
     const { username, email, password } = req.body;
     const loginIdentifier = (username || email || '').trim().toLowerCase();
 
+    // Legacy sign-in names must resolve to the same active account as the employee list.
+    const legacyEmail = new Map([
+      ['rajesh.sharma', 'rajesh.sharma@vgsfinance.com'],
+      ['kavitha.reddy', 'kavitha.reddy@vgsfinance.com']
+    ]).get(loginIdentifier);
+
     // Check database AdminUser table
     let adminRecord = await AdminUser.findOne({
       where: {
@@ -72,6 +78,10 @@ app.post('/api/auth/login', async (req, res) => {
         isActive: true
       }
     });
+
+    if (!adminRecord && legacyEmail) {
+      adminRecord = await AdminUser.findOne({ where: { email: legacyEmail, isActive: true } });
+    }
 
     const fallbackUser = process.env.ADMIN_USER || 'admin';
     const fallbackEmail = process.env.ADMIN_EMAIL || 'admin@vgsfinance.in';
@@ -107,46 +117,6 @@ app.post('/api/auth/login', async (req, res) => {
           email: fallbackEmail,
           role: 'SUPER_ADMIN',
           permissions: ['ALL', 'LEAD_MANAGEMENT', 'LOAN_ROUTING', 'CATALOG_MANAGEMENT', 'REPORTS_ACCESS']
-        }
-      });
-    }
-
-    // Fallback for default seeded Employees (Loan Officer & Credit Manager)
-    const fallbackEmployees = [
-      {
-        id: 'EMP-001',
-        username: 'rajesh.sharma',
-        name: 'Rajesh Sharma',
-        email: 'rajesh.sharma@vgsfinance.com',
-        password: 'officer123',
-        role: 'LOAN_OFFICER',
-        permissions: ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'FOLLOW_UP_MANAGE', 'VIEW_DOCUMENTS']
-      },
-      {
-        id: 'EMP-002',
-        username: 'kavitha.reddy',
-        name: 'Kavitha Reddy',
-        email: 'kavitha.reddy@vgsfinance.com',
-        password: 'manager123',
-        role: 'CREDIT_MANAGER',
-        permissions: ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'FOLLOW_UP_MANAGE', 'VIEW_DOCUMENTS']
-      }
-    ];
-    const matchedEmp = fallbackEmployees.find(
-      (emp) => (loginIdentifier === emp.email || loginIdentifier === emp.username) && password === emp.password
-    );
-    if (matchedEmp) {
-      return res.json({
-        success: true,
-        message: 'Employee authentication successful.',
-        token: `vgs-emp-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-        admin: {
-          id: matchedEmp.id,
-          username: matchedEmp.username,
-          name: matchedEmp.name,
-          email: matchedEmp.email,
-          role: matchedEmp.role,
-          permissions: matchedEmp.permissions
         }
       });
     }

@@ -195,7 +195,7 @@ const EmployeeDashboard = ({
               <input
                 type="email"
                 required
-                placeholder="rajesh.sharma@vgsfinance.com"
+                placeholder="Employee email"
                 value={empAuthForm.email}
                 onChange={(e) => setEmpAuthForm({ ...empAuthForm, email: e.target.value })}
                 className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0A5C80]"
@@ -234,28 +234,8 @@ const EmployeeDashboard = ({
             </button>
           </form>
 
-          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1.5">
-            <div className="font-bold text-[#0A5C80]">Demo Employee Accounts (Click to fill):</div>
-            <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => setEmpAuthForm({ email: 'rajesh.sharma@vgsfinance.com', password: 'officer123' })}
-                className="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#0A5C80] font-semibold cursor-pointer"
-              >
-                Loan Officer (rajesh.sharma@vgsfinance.com)
-              </button>
-              <button
-                type="button"
-                onClick={() => setEmpAuthForm({ email: 'kavitha.reddy@vgsfinance.com', password: 'manager123' })}
-                className="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#0A5C80] font-semibold cursor-pointer"
-              >
-                Credit Manager (kavitha.reddy@vgsfinance.com)
-              </button>
-            </div>
-          </div>
-
           <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
-            <span className="text-slate-500 text-[11px]">Pass: officer123 / manager123</span>
+            <span className="text-slate-500 text-[11px]">Employee access</span>
             <button
               type="button"
               onClick={onSwitchToWebsite}

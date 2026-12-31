@@ -14,9 +14,9 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
   const [currentAdmin, setCurrentAdmin] = useState(() => {
     try {
       const saved = localStorage.getItem('vgs_admin_user');
-      return saved ? JSON.parse(saved) : { role: 'SUPER_ADMIN', fullName: 'VGS Administrator' };
+      return saved ? JSON.parse(saved) : null;
     } catch {
-      return { role: 'SUPER_ADMIN', fullName: 'VGS Administrator' };
+      return null;
     }
   });
   const [loginMode, setLoginMode] = useState(() => {
@@ -26,7 +26,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
   const [authForm, setAuthForm] = useState(() => {
     const mode = defaultLoginMode || sessionStorage.getItem('vgs_login_mode');
     return mode === 'employee'
-      ? { email: 'rajesh.sharma@vgsfinance.com', password: 'officer123' }
+      ? { email: '', password: '' }
       : { email: 'admin@vgsfinance.in', password: '' };
   });
   const [authError, setAuthError] = useState('');
@@ -184,12 +184,13 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
   const [viewingSubLoan, setViewingSubLoan] = useState(null);
   const [rateDrafts, setRateDrafts] = useState({});
 
-  const isSuperAdmin = !currentAdmin?.role || currentAdmin.role === 'SUPER_ADMIN';
+  const isSuperAdmin = currentAdmin?.role === 'SUPER_ADMIN';
 
   const fetchAdminData = async (adminOverride) => {
+    const activeUser = adminOverride?.role ? adminOverride : currentAdmin;
+    if (activeUser?.role !== 'SUPER_ADMIN') return;
     setLoading(true);
-    const activeUser = adminOverride || currentAdmin;
-    const roleParam = activeUser?.role || 'SUPER_ADMIN';
+    const roleParam = activeUser.role;
     const userIdParam = activeUser?.id || '';
     try {
       const [leadsRes, prodsRes, catsRes, partnersRes, reportsRes, custRes, adminsRes, contentRes, docsRes, loansRes, subLoansRes] = await Promise.all([
@@ -292,7 +293,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
         })
       });
       const data = await res.json();
-      if (res.ok && data.success) {
+      if (res.ok && data.success && data.admin?.role) {
         localStorage.setItem('vgs_admin_auth', 'true');
         localStorage.setItem('vgs_admin_token', data.token);
         if (data.admin) {
@@ -315,12 +316,14 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
   const handleLogout = () => {
     localStorage.removeItem('vgs_admin_auth');
     localStorage.removeItem('vgs_admin_token');
+    localStorage.removeItem('vgs_admin_user');
+    setCurrentAdmin(null);
     setIsAuthenticated(false);
     onSwitchToWebsite();
   };
 
   useEffect(() => {
-    fetchAdminData();
+    if (isAuthenticated && isSuperAdmin) fetchAdminData();
   }, []);
 
   // Phase 4: Maintain Customer Enquiry Status
@@ -1060,13 +1063,13 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
   };
 
   // If unauthenticated, render the Admin / Employee Login screen
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !currentAdmin?.role) {
     const handleSwitchLoginMode = (mode) => {
       setLoginMode(mode);
       sessionStorage.setItem('vgs_login_mode', mode);
       setAuthError('');
       if (mode === 'employee') {
-        setAuthForm({ email: 'rajesh.sharma@vgsfinance.com', password: 'officer123' });
+        setAuthForm({ email: '', password: '' });
       } else {
         setAuthForm({ email: 'admin@vgsfinance.in', password: '' });
       }
@@ -1132,7 +1135,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
               <input
                 type="email"
                 required
-                placeholder={loginMode === 'employee' ? 'rajesh.sharma@vgsfinance.com' : 'admin@vgsfinance.in'}
+                placeholder={loginMode === 'employee' ? 'Employee email' : 'admin@vgsfinance.in'}
                 value={authForm.email}
                 onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
                 className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0A5C80]"
@@ -1186,31 +1189,9 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
             </button>
           </form>
 
-          {loginMode === 'employee' && (
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1.5">
-              <div className="font-bold text-[#0A5C80]">Demo Employee Accounts (Click to fill):</div>
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setAuthForm({ email: 'rajesh.sharma@vgsfinance.com', password: 'officer123' })}
-                  className="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#0A5C80] font-semibold cursor-pointer"
-                >
-                  Loan Officer (rajesh.sharma@vgsfinance.com)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAuthForm({ email: 'kavitha.reddy@vgsfinance.com', password: 'manager123' })}
-                  className="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#0A5C80] font-semibold cursor-pointer"
-                >
-                  Credit Manager (kavitha.reddy@vgsfinance.com)
-                </button>
-              </div>
-            </div>
-          )}
-
           <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
             <span className="text-slate-500 text-[11px]">
-              {loginMode === 'employee' ? 'Pass: officer123 / manager123' : 'Secured Admin Access • admin@vgsfinance.in'}
+              {loginMode === 'employee' ? 'Employee access' : 'Secured Admin Access • admin@vgsfinance.in'}
             </span>
             <button
               type="button"

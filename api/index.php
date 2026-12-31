@@ -30,6 +30,59 @@ function getBody() {
     return is_array($decoded) ? $decoded : [];
 }
 
+// Move the existing employee logins into the directory once. Never recreate
+// a deleted account or override a changed password, role or suspended status.
+function migrateEmployeeDirectory(PDO $pdo) {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS app_migrations (migration_key VARCHAR(100) PRIMARY KEY) ENGINE=InnoDB");
+    $key = 'employee_directory_v1';
+    $done = $pdo->prepare("SELECT 1 FROM app_migrations WHERE migration_key = ?");
+    $done->execute([$key]);
+    if ($done->fetchColumn()) return;
+
+    $employees = [
+        [
+            'id' => 'ADM-002',
+            'username' => 'officer1',
+            'fullName' => 'Rajesh Sharma (Senior Credit Officer)',
+            'email' => 'rajesh.sharma@vgsfinance.com',
+            'role' => 'LOAN_OFFICER',
+            'permissions' => ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'FOLLOW_UP_MANAGE'],
+            'password' => 'officer123'
+        ],
+        [
+            'id' => 'ADM-003',
+            'username' => 'manager1',
+            'fullName' => 'Kavitha Reddy (Credit Approval Manager)',
+            'email' => 'kavitha.reddy@vgsfinance.com',
+            'role' => 'CREDIT_MANAGER',
+            'permissions' => ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'BANK_ASSIGN', 'REPORTS_ACCESS'],
+            'password' => 'manager123'
+        ]
+    ];
+    $columns = $pdo->query('SHOW COLUMNS FROM admin_users')->fetchAll(PDO::FETCH_COLUMN);
+    $passCol = in_array('passwordHash', $columns, true) ? 'passwordHash' : 'password';
+    $pdo->beginTransaction();
+    try {
+        $claim = $pdo->prepare("INSERT IGNORE INTO app_migrations (migration_key) VALUES (?)");
+        $claim->execute([$key]);
+        if ($claim->rowCount()) {
+            $exists = $pdo->prepare("SELECT 1 FROM admin_users WHERE id = ? OR LOWER(username) = ? OR LOWER(email) = ? LIMIT 1");
+            $insert = $pdo->prepare("INSERT INTO admin_users (id, username, fullName, email, role, permissions, isActive, $passCol)
+                VALUES (?, ?, ?, ?, ?, ?, 1, ?)");
+            foreach ($employees as $employee) {
+                $exists->execute([$employee['id'], $employee['username'], $employee['email']]);
+                if ($exists->fetchColumn()) continue;
+                $insert->execute([$employee['id'], $employee['username'], $employee['fullName'], $employee['email'],
+                    $employee['role'], json_encode($employee['permissions']), password_hash($employee['password'], PASSWORD_DEFAULT)]);
+            }
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+}
+
 function ensureSchema(PDO $pdo) {
     $pdo->exec("CREATE TABLE IF NOT EXISTS lead_sequences (
         lead_year INT PRIMARY KEY,
@@ -83,6 +136,7 @@ function ensureSchema(PDO $pdo) {
             $pdo->exec("ALTER TABLE `admin_users` ADD COLUMN `permissions` TEXT DEFAULT NULL");
         }
     } catch (Exception $e) {}
+
 
     // Ensure customers.passwordHash & loans.emisPaid / lastPaymentDate exist
     try {
@@ -260,6 +314,15 @@ if ($route === '') {
 }
 $parts = $route === '' ? [] : explode('/', $route);
 
+if (in_array($route, ['auth/login', 'assignment-options', 'admin/users'], true)) {
+    try {
+        migrateEmployeeDirectory($pdo);
+    } catch (Throwable $error) {
+        error_log('Employee directory migration failed: ' . $error->getMessage());
+        jsonOut(['success' => false, 'message' => 'Employee directory unavailable.'], 500);
+    }
+}
+
 // Helper: decode JSON fields safely
 function decodeJsonFields($row, $fields) {
     foreach ($fields as $f) {
@@ -292,7 +355,8 @@ if ($route === 'auth/login' && $method === 'POST') {
                 $pdo->prepare("UPDATE `admin_users` SET `$col` = ?, `email` = 'admin@vgsfinance.in' WHERE `id` = 'ADM-001'")->execute(['VgsFin@2026']);
                 $storedPass = 'VgsFin@2026';
             }
-            if ($storedPass === $password) {
+            $hashed = !empty(password_get_info($storedPass)['algo']);
+            if (is_string($password) && ($hashed ? password_verify($password, $storedPass) : $storedPass === $password)) {
                 $perms = $admin['permissions'] ?? null;
                 if (is_string($perms)) $perms = json_decode($perms, true);
                 if (!is_array($perms)) {
@@ -317,7 +381,7 @@ if ($route === 'auth/login' && $method === 'POST') {
         }
     } catch (Exception $e) {}
 
-    // Fallback default Super Admin & seeded Employees
+    // Fallback default Super Admin
     if (($identifier === 'admin' || $identifier === 'admin@vgsfinance.in') && $password === 'VgsFin@2026') {
         jsonOut([
             'success' => true,
@@ -333,37 +397,6 @@ if ($route === 'auth/login' && $method === 'POST') {
             ]
         ]);
     }
-    if (($identifier === 'officer1' || $identifier === 'rajesh.sharma@vgsfinance.com') && $password === 'officer123') {
-        jsonOut([
-            'success' => true,
-            'message' => 'Employee authentication successful.',
-            'token' => 'vgs-auth-' . time() . '-' . bin2hex(random_bytes(4)),
-            'admin' => [
-                'id' => 'ADM-002',
-                'username' => 'officer1',
-                'name' => 'Rajesh Sharma (Senior Credit Officer)',
-                'email' => 'rajesh.sharma@vgsfinance.com',
-                'role' => 'LOAN_OFFICER',
-                'permissions' => ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'FOLLOW_UP_MANAGE']
-            ]
-        ]);
-    }
-    if (($identifier === 'manager1' || $identifier === 'kavitha.reddy@vgsfinance.com') && $password === 'manager123') {
-        jsonOut([
-            'success' => true,
-            'message' => 'Employee authentication successful.',
-            'token' => 'vgs-auth-' . time() . '-' . bin2hex(random_bytes(4)),
-            'admin' => [
-                'id' => 'ADM-003',
-                'username' => 'manager1',
-                'name' => 'Kavitha Reddy (Credit Approval Manager)',
-                'email' => 'kavitha.reddy@vgsfinance.com',
-                'role' => 'CREDIT_MANAGER',
-                'permissions' => ['LEAD_MANAGEMENT', 'LOAN_ROUTING', 'BANK_ASSIGN', 'REPORTS_ACCESS']
-            ]
-        ]);
-    }
-
     jsonOut(['success' => false, 'message' => 'Invalid credentials. Please verify your email and password.'], 401);
 }
 
