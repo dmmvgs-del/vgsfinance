@@ -1,3 +1,4 @@
+import PortalLogin from './PortalLogin';
 import { withCustomerDetails } from './customerDetails';
 import EmployeeAssignment from './EmployeeAssignment';
 import DocumentPreview from './DocumentPreview';
@@ -40,7 +41,6 @@ const EmployeeDashboard = ({
     }
   });
   const [empAuthForm, setEmpAuthForm] = useState({ email: '', password: '' });
-  const [showEmpPass, setShowEmpPass] = useState(false);
   const [empAuthError, setEmpAuthError] = useState('');
   const [empAuthLoading, setEmpAuthLoading] = useState(false);
 
@@ -148,6 +148,7 @@ const EmployeeDashboard = ({
         localStorage.setItem('vgs_employee_auth', 'true');
         localStorage.setItem('vgs_employee_user', JSON.stringify(data.admin));
         setEmpUser(data.admin);
+        setEmpAuthForm({ email: '', password: '' });
         setEmpAuthenticated(true);
       } else {
         setEmpAuthError(data.message || 'Invalid employee email or password.');
@@ -165,88 +166,6 @@ const EmployeeDashboard = ({
     setEmpAuthenticated(false);
     setEmpUser(null);
     if (onSignOut) onSignOut();
-  };
-
-  const renderLogin = () => {
-    return (
-      <div className="min-h-screen bg-slate-50/70 text-slate-900 flex items-center justify-center p-4">
-        <div className="bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full space-y-5 shadow-2xl shadow-[#0A5C80]/10">
-          <div className="text-center space-y-2.5">
-            <img src={logoImg} alt="VGS Finance Logo" className="w-16 h-16 object-contain mx-auto" />
-            <h2 className="text-2xl font-black text-[#041E2B] tracking-tight">
-              VGS <span className="text-[#0A5C80]">Employee</span> <span className="text-[#6EA928]">Portal</span>
-            </h2>
-            <p className="text-xs text-slate-500">
-              Loan Officers & Credit Managers • Sign in with your Employee Email & Password
-            </p>
-          </div>
-
-          {empAuthError && (
-            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 text-xs text-center font-semibold">
-              ⚠️ {empAuthError}
-            </div>
-          )}
-
-          <form onSubmit={handleEmpLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                Employee Email Address
-              </label>
-              <input
-                type="email"
-                required
-                placeholder="Employee email"
-                value={empAuthForm.email}
-                onChange={(e) => setEmpAuthForm({ ...empAuthForm, email: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0A5C80]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  type={showEmpPass ? 'text' : 'password'}
-                  required
-                  placeholder="Enter employee password"
-                  value={empAuthForm.password}
-                  onChange={(e) => setEmpAuthForm({ ...empAuthForm, password: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-4 pr-11 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0A5C80]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowEmpPass((p) => !p)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#0A5C80] p-1 cursor-pointer"
-                >
-                  {showEmpPass ? '🙈' : '👁️'}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={empAuthLoading}
-              className="w-full py-3 bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#6EA928] hover:opacity-95 text-white font-bold text-xs rounded-xl shadow-lg cursor-pointer"
-            >
-              {empAuthLoading ? 'Verifying Employee Credentials...' : '👔 Sign In to Employee Workspace'}
-            </button>
-          </form>
-
-          <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
-            <span className="text-slate-500 text-[11px]">Employee access</span>
-            <button
-              type="button"
-              onClick={onSwitchToWebsite}
-              className="text-emerald-700 hover:underline font-bold cursor-pointer"
-            >
-              Return to Website ➔
-            </button>
-          </div>
-        </div>
-      </div>
-    );
   };
 
   // Filtered Lists
@@ -480,7 +399,12 @@ const EmployeeDashboard = ({
     return { estEmi, maxAllowedEmi, foirPercent, maxLoanAmount };
   }, [selectedLead, reviewForm.existingEmi, reviewForm.interestRate]);
 
-  if (!empAuthenticated) return renderLogin();
+  if (!empAuthenticated) {
+    return (
+      <PortalLogin portal="employee" form={empAuthForm} setForm={setEmpAuthForm}
+        onSubmit={handleEmpLogin} loading={empAuthLoading} error={empAuthError} onBack={onSwitchToWebsite} />
+    );
+  }
 
   const filterBySearch = (list) => {
     if (!searchTerm.trim()) return list;

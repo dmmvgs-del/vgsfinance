@@ -193,7 +193,7 @@ function App() {
       const res = await fetch(`${API_BASE_URL}/api/public/landing-data`);
       if (res.ok) {
         const json = await res.json();
-        setLandingData(json.data);
+        if (json.data) setLandingData(json.data);
       }
     } catch (err) {
       console.warn('Backend not reached yet, using default landing dataset', err);
@@ -645,7 +645,7 @@ function App() {
 
   return (
     <>
-      {currentView !== 'admin' && <BrandPreloader />}
+      {!['admin', 'employee', 'customer'].includes(currentView) && <BrandPreloader />}
       {renderActiveView()}
     </>
   );

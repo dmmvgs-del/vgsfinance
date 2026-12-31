@@ -1,3 +1,4 @@
+import PortalLogin from './PortalLogin';
 import { withCustomerDetails } from './customerDetails';
 import EmployeeAssignment from './EmployeeAssignment';
 import DocumentPreview from './DocumentPreview';
@@ -23,15 +24,9 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
     if (defaultLoginMode) return defaultLoginMode;
     return sessionStorage.getItem('vgs_login_mode') === 'employee' ? 'employee' : 'admin';
   });
-  const [authForm, setAuthForm] = useState(() => {
-    const mode = defaultLoginMode || sessionStorage.getItem('vgs_login_mode');
-    return mode === 'employee'
-      ? { email: '', password: '' }
-      : { email: 'admin@vgsfinance.in', password: '' };
-  });
+  const [authForm, setAuthForm] = useState({ email: '', password: '' });
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
 
   const [activeAdminTab, setActiveAdminTab] = useState('dashboard'); // 'dashboard' | 'leads' | 'overview' | 'products' | 'partners' | 'customers' | 'documents' | 'admins' | 'cms' | 'cloud'
   const [leads, setLeads] = useState([]);
@@ -301,6 +296,7 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
           setCurrentAdmin(data.admin);
         }
         setActiveAdminTab('dashboard');
+        setAuthForm({ email: '', password: '' });
         setIsAuthenticated(true);
         fetchAdminData(data.admin);
       } else {
@@ -1068,141 +1064,13 @@ export default function AdminDashboard({ onSwitchToWebsite, defaultLoginMode }) 
       setLoginMode(mode);
       sessionStorage.setItem('vgs_login_mode', mode);
       setAuthError('');
-      if (mode === 'employee') {
-        setAuthForm({ email: '', password: '' });
-      } else {
-        setAuthForm({ email: 'admin@vgsfinance.in', password: '' });
-      }
+      setAuthForm({ email: '', password: '' });
     };
 
     return (
-      <div className="min-h-screen bg-slate-50/60 text-slate-900 flex items-center justify-center p-4">
-        <div className="bg-white border border-slate-200 rounded-3xl p-8 max-w-md w-full space-y-5 shadow-2xl shadow-[#0A5C80]/10">
-          <div className="text-center space-y-2.5">
-            <div className="relative inline-flex items-center justify-center mx-auto">
-              <div className="absolute -inset-2 rounded-full bg-gradient-to-tr from-[#0A5C80]/20 via-[#6EA928]/20 to-transparent blur-md pointer-events-none" />
-              <img
-                src={logoImg}
-                alt="VGS Finance Logo"
-                className="relative w-16 h-16 object-contain drop-shadow-[0_4px_14px_rgba(10,92,128,0.28)]"
-              />
-            </div>
-            <h2 className="text-2xl font-black text-[#041E2B] tracking-tight">
-              VGS <span className="text-[#0A5C80]">{loginMode === 'employee' ? 'Employee' : 'Admin'}</span> <span className="text-[#6EA928]">Portal</span>
-            </h2>
-            <p className="text-xs text-slate-500">
-              {loginMode === 'employee'
-                ? 'Loan Officers & Credit Managers • Handle Leads, Follow-ups & Bank Routing'
-                : 'VGS Financial Services • Full Admin Control & Staff Management'}
-            </p>
-          </div>
-
-          {/* Admin vs Employee Mode Switcher */}
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 border border-slate-200">
-            <button
-              type="button"
-              onClick={() => handleSwitchLoginMode('admin')}
-              className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${loginMode === 'admin'
-                ? 'bg-[#041E2B] text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
-                }`}
-            >
-              🔒 Admin Login
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSwitchLoginMode('employee')}
-              className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${loginMode === 'employee'
-                ? 'bg-[#0A5C80] text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
-                }`}
-            >
-              👔 Employee Login
-            </button>
-          </div>
-
-          {authError && (
-            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 text-xs text-center font-semibold">
-              ⚠️ {authError}
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                {loginMode === 'employee' ? 'Employee Email Address' : 'Admin Email Address'}
-              </label>
-              <input
-                type="email"
-                required
-                placeholder={loginMode === 'employee' ? 'Employee email' : 'admin@vgsfinance.in'}
-                value={authForm.email}
-                onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0A5C80]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  placeholder="Enter password"
-                  value={authForm.password}
-                  onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-4 pr-11 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-[#0A5C80]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#0A5C80] p-1 rounded-lg cursor-pointer transition-colors"
-                  title={showPassword ? 'Hide password' : 'Show password'}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? (
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                    </svg>
-                  ) : (
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={authLoading}
-              className="w-full py-3 bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#6EA928] hover:opacity-95 text-white font-bold text-xs rounded-xl shadow-lg shadow-[#0A5C80]/25 transition-all cursor-pointer"
-            >
-              {authLoading
-                ? 'Verifying Credentials...'
-                : loginMode === 'employee'
-                  ? '👔 Sign In to Employee Workspace'
-                  : '🔒 Sign In to Admin Desk'}
-            </button>
-          </form>
-
-          <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
-            <span className="text-slate-500 text-[11px]">
-              {loginMode === 'employee' ? 'Employee access' : 'Secured Admin Access • admin@vgsfinance.in'}
-            </span>
-            <button
-              type="button"
-              onClick={onSwitchToWebsite}
-              className="text-emerald-700 hover:underline font-bold cursor-pointer"
-            >
-              Return to Website ➔
-            </button>
-          </div>
-        </div>
-      </div>
+      <PortalLogin portal={loginMode} form={authForm} setForm={setAuthForm}
+        onSubmit={handleLogin} loading={authLoading} error={authError}
+        onBack={onSwitchToWebsite} onModeChange={handleSwitchLoginMode} />
     );
   }
 

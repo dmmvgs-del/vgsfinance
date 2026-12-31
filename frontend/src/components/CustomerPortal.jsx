@@ -1,3 +1,4 @@
+import PortalLogin from './PortalLogin';
 import { useState, useEffect } from 'react';
 import { API_BASE_URL } from '../config/api';
 import logoImg from '../assets/Logo.jpeg';
@@ -23,7 +24,6 @@ export default function CustomerPortal({ products = [], categories = [], onBackT
     }
   });
   const [authTab, setAuthTab] = useState('login'); // 'login' | 'register'
-  const [showPass, setShowPass] = useState(false);
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
@@ -120,6 +120,9 @@ export default function CustomerPortal({ products = [], categories = [], onBackT
       const data = await res.json();
       if (res.ok && data.success) {
         localStorage.setItem('vgs_customer_user', JSON.stringify(data.customer));
+        setLoginForm({ identifier: '', password: '' });
+        setRegisterForm(prev => ({ ...prev, password: '' }));
+        setAuthTab('login');
         setCustomer(data.customer);
       } else {
         setAuthError(data.message || 'Invalid credentials.');
@@ -144,6 +147,9 @@ export default function CustomerPortal({ products = [], categories = [], onBackT
       const data = await res.json();
       if (res.ok && data.success) {
         localStorage.setItem('vgs_customer_user', JSON.stringify(data.customer));
+        setLoginForm({ identifier: '', password: '' });
+        setRegisterForm(prev => ({ ...prev, password: '' }));
+        setAuthTab('login');
         setCustomer(data.customer);
       } else {
         setAuthError(data.message || 'Registration failed.');
@@ -272,144 +278,15 @@ export default function CustomerPortal({ products = [], categories = [], onBackT
   // STEP 1 & 2: CUSTOMER REGISTER & LOGIN SCREEN
   // =========================================================================
   if (!customer) {
+    const registering = authTab === 'register';
     return (
-      <div className="min-h-screen bg-slate-50/70 flex items-center justify-center p-4 font-sans">
-        <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl shadow-[#0A5C80]/10 space-y-5">
-          <div className="text-center space-y-2">
-            <img src={logoImg} alt="VGS Finance" className="w-16 h-16 object-contain mx-auto drop-shadow-md" />
-            <h2 className="text-2xl font-black text-[#041E2B]">
-              VGS <span className="text-[#0A5C80]">Customer</span> <span className="text-[#6EA928]">Portal</span>
-            </h2>
-            <p className="text-xs text-slate-500">
-              Register or Sign In to apply for loans, upload KYC, track approval & pay EMIs
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 border border-slate-200">
-            <button
-              type="button"
-              onClick={() => { setAuthTab('login'); setAuthError(''); }}
-              className={`py-2 rounded-xl text-xs font-bold cursor-pointer ${authTab === 'login' ? 'bg-[#041E2B] text-white shadow-sm' : 'text-slate-600'}`}
-            >
-              🔐 Login
-            </button>
-            <button
-              type="button"
-              onClick={() => { setAuthTab('register'); setAuthError(''); }}
-              className={`py-2 rounded-xl text-xs font-bold cursor-pointer ${authTab === 'register' ? 'bg-[#0A5C80] text-white shadow-sm' : 'text-slate-600'}`}
-            >
-              📝 Register
-            </button>
-          </div>
-
-          {authError && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold text-center">
-              ⚠️ {authError}
-            </div>
-          )}
-
-          {authTab === 'login' ? (
-            <form onSubmit={handleLogin} className="space-y-4 text-xs">
-              <div>
-                <label className="font-bold text-slate-600 uppercase block mb-1">Email or Mobile Number *</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. suresh.kumar@example.com or +91 98480 12345"
-                  value={loginForm.identifier}
-                  onChange={(e) => setLoginForm({ ...loginForm, identifier: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900"
-                />
-              </div>
-              <div>
-                <label className="font-bold text-slate-600 uppercase block mb-1">Password *</label>
-                <div className="relative">
-                  <input
-                    type={showPass ? 'text' : 'password'}
-                    required
-                    placeholder="Enter password"
-                    value={loginForm.password}
-                    onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-4 pr-10 py-2.5 text-slate-900"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPass(!showPass)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 cursor-pointer"
-                  >
-                    {showPass ? '🙈' : '👁️'}
-                  </button>
-                </div>
-              </div>
-              <button
-                type="submit"
-                disabled={authLoading}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-[#041E2B] via-[#0A5C80] to-[#6EA928] text-white font-bold cursor-pointer shadow-md"
-              >
-                {authLoading ? 'Signing In...' : '🔐 Login to Customer Portal'}
-              </button>
-              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 flex items-center justify-between gap-2">
-                <span>Demo: <strong>suresh.kumar@example.com</strong> / <strong>customer123</strong></span>
-                <button
-                  type="button"
-                  onClick={() => setLoginForm({ identifier: 'suresh.kumar@example.com', password: 'customer123' })}
-                  className="px-2 py-1 rounded bg-white border border-slate-300 font-bold text-[#0A5C80] cursor-pointer"
-                >
-                  Fill
-                </button>
-              </div>
-            </form>
-          ) : (
-            <form onSubmit={handleRegister} className="space-y-3 text-xs">
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="font-bold text-slate-600 block mb-1">Full Name *</label>
-                  <input type="text" required value={registerForm.fullName} onChange={(e) => setRegisterForm({ ...registerForm, fullName: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-                </div>
-                <div>
-                  <label className="font-bold text-slate-600 block mb-1">Mobile *</label>
-                  <input type="text" required value={registerForm.phone} onChange={(e) => setRegisterForm({ ...registerForm, phone: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-                </div>
-              </div>
-              <div>
-                <label className="font-bold text-slate-600 block mb-1">Email Address</label>
-                <input type="email" value={registerForm.email} onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-              </div>
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="font-bold text-slate-600 block mb-1">City</label>
-                  <input type="text" value={registerForm.city} onChange={(e) => setRegisterForm({ ...registerForm, city: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-                </div>
-                <div>
-                  <label className="font-bold text-slate-600 block mb-1">Monthly Income (₹)</label>
-                  <input type="number" value={registerForm.monthlyIncome} onChange={(e) => setRegisterForm({ ...registerForm, monthlyIncome: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-                </div>
-              </div>
-              <div>
-                <label className="font-bold text-slate-600 block mb-1">Create Password *</label>
-                <input type="password" required value={registerForm.password} onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })} className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
-              </div>
-              <button
-                type="submit"
-                disabled={authLoading}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-[#0A5C80] to-[#6EA928] text-white font-bold cursor-pointer shadow-md"
-              >
-                {authLoading ? 'Creating Account...' : '📝 Register & Continue'}
-              </button>
-            </form>
-          )}
-
-          <div className="pt-2 border-t border-slate-200 text-center">
-            <button type="button" onClick={onBackToWebsite} className="text-xs font-bold text-[#0A5C80] hover:underline cursor-pointer">
-              ← Back to Public Website
-            </button>
-          </div>
-        </div>
-      </div>
+      <PortalLogin portal="customer" registering={registering}
+        form={registering ? registerForm : loginForm} setForm={registering ? setRegisterForm : setLoginForm}
+        onSubmit={registering ? handleRegister : handleLogin} loading={authLoading} error={authError}
+        onBack={onBackToWebsite} onModeChange={mode => { setAuthTab(mode); setAuthError(''); }} />
     );
   }
 
-  // =========================================================================
   // LOGGED-IN CUSTOMER PORTAL (STEPS 3 TO 10)
   // =========================================================================
   const currentFlowIndex =
